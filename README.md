@@ -16,7 +16,7 @@ Companion interactive parameter calculator: https://brave.new/proximity
 ### Paper II: The Local-Derivative Wall for Plain Reed-Solomon Proximity
 
 - **Title:** The Local-Derivative Wall for Plain Reed-Solomon Proximity: Characteristic-2 Collapse, Codimension-2 Jet Elimination, and the Complete Obstruction Atlas
-- **PDF (33 pages, blank metadata, linearized):** [Hertner_2026_Local_Derivative_Wall_Plain_RS.pdf](papers/paper2_plain_rs_local_derivative_wall/Hertner_2026_Local_Derivative_Wall_Plain_RS.pdf)
+- **PDF (36 pages, blank metadata, linearized):** [Hertner_2026_Local_Derivative_Wall_Plain_RS.pdf](papers/paper2_plain_rs_local_derivative_wall/Hertner_2026_Local_Derivative_Wall_Plain_RS.pdf)
 - **Self-contained pdfLaTeX source:** [main.tex](papers/paper2_plain_rs_local_derivative_wall/main.tex)
 - **Lean 4.36.0 artifact (`PlainRSJetTheorems/`, 3,978 flagship / 17,221 total LOC across 16 modules):** verifies linear Hasse ODE bounds (`O3LinearFixed.lean`), codimension-2 symbolic-power jet elimination closing all 53/53 order-4 bins at 72.00 bits (`O3B2Crack.lean`), and free-line reductions (`K72FreeL16.lean`), alongside the characteristic-2 four-square elimination, corrected Reed-Muller non-saturation (`dim C_tr^perp >= 26,929`), Dickson zero-list theorem, globally optimal `V_21*` list-size records (`L = 134, 48, 11`) and 56-bit Gold collapse, five-line multivariate Johnson barrier, higher-order Casoratian period descent, rank-1 one-pole birational collapse, and the synchronized 27-route Obstruction Atlas.
 
@@ -43,12 +43,12 @@ Expected results:
 
 The 16 modules under `PlainRSJetTheorems/` target Lean `v4.36.0` against the public Proximity Prize repository (`https://github.com/proximity-prize/proximity-prize`). See [PlainRSJetTheorems/README.md](PlainRSJetTheorems/README.md) for exact drop-in build and `#print axioms` commands.
 
-## Release Artifact SHA-256 Digests (`v1.0.0`)
+## Release Artifact SHA-256 Digests (`v1.0.1`)
 
 | Artifact | Size (Bytes) | SHA-256 |
 | :--- | ---: | :--- |
-| `Hertner_2026_Escaping_Local_Derivative_Wall.pdf` | `366,661` | `f2c8edbbb074ed8dfd0a027283ad11e8c7a2084c134c24538f0459332eb77127` |
-| `Hertner_2026_Local_Derivative_Wall_Plain_RS.pdf` | `460,781` | `96b0da0c65bca8042aa73178d27de6f2838f748cc06a92974ecfd452e0ec5ff6` |
+| `Hertner_2026_Escaping_Local_Derivative_Wall.pdf` | `374,744` | `700fb936cdd1b385e9f92ec7e66122267d5b6c5fa8a47a892aa4fa68385b3c23` |
+| `Hertner_2026_Local_Derivative_Wall_Plain_RS.pdf` | `444,512` | `a5e52d56ee9db55f25ec3cc85b5836780eafb0611c11c3d52cd8584b62735d85` |
 | `FRSKernel_lean4_v1.0.tar.gz` | `131,352` | `0a8e2cbfff36b7eddd90d41f54cdffb9c961ea377732304275ea87f4446334ef` |
 | `PlainRSJetTheorems_lean4_v1.0.tar.gz` | `212,959` | `b74413e8e9fe9d710d780af3dc50cbc2e8f20d9b6eb6253cd3972c6d23088b42` |
 
