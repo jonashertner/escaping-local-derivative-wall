@@ -57,7 +57,7 @@
 \titlespacing*{\section}{0pt}{1.35em}{0.55em}
 \titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
 
-% Theorem environments (clean monochrome academic style; 7 headline Theorems)
+% Theorem environments (clean monochrome academic style; 8 headline Theorems)
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
@@ -79,7 +79,7 @@
 \newcommand{\spn}{\mathrm{span}}
 \newcommand{\adj}{\mathrm{adj}}
 \newcommand{\poly}{\mathrm{poly}}
-\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
 \newcommand{\us}{\_\allowbreak}
 \newcommand{\intuition}[1]{\par\noindent\textbf{Intuition and impact.} #1\par\smallskip}
 
@@ -99,9 +99,9 @@
 \thispagestyle{plain}
 
 \begin{center}
-  {\LARGE\bfseries Escaping the Local-Derivative Wall:\\[0.3em]
-  Machine-Checked $O(1/|K|)$ Folded Proximity Gaps and\\[0.25em]
-  Zero-Change Singleton-Capacity FRI\par}
+  {\Large\bfseries Escaping the Local-Derivative Wall:\\[0.3em]
+  Machine-Checked $O(1/|K|)$ Curve-Explained Proximity Gaps for\\[0.25em]
+  Folded Reed-Solomon Codes and Zero-Change Round-0/1 FRI\par}
   \vspace{1.0em}
   {\normalsize Jonas Hertner\par}
   \vspace{0.25em}
@@ -118,9 +118,9 @@
 
 \begin{abstract}
 \noindent
-Hash-based zkVMs rely on Reed-Solomon proximity tests to verify large computations succinctly, yet plain Reed-Solomon codes hit a local-derivative wall past the Johnson bound. Over prime fields, higher-order jet interpolation incurs $O(N^{r+1}/|K|)$ soundness loss, forcing 128-bit systems into wide degree-six extensions and exhausting field width at $N = 2^{24}$. Over binary fields, ordinary derivatives vanish on squares, pinning 64-bit binary proofs near the Johnson bound.
+Hash-based zkVMs rely on Reed-Solomon proximity tests to verify large computations succinctly, yet plain Reed-Solomon codes hit a local-derivative wall past the Johnson bound. Over prime fields, higher-order jet interpolation incurs $O(N^{r+1}/|K|)$ soundness loss, forcing $128$-bit systems into wide degree-six extensions and exhausting field width at $N = 2^{24}$. Over binary fields, ordinary derivatives vanish on squares, pinning plain Reed-Solomon proofs over \code{BF64} near the Johnson bound.
 
-We prove two derivative-free escapes from this wall. First, for base-field commitments, adding one zero-extra-query check on the already-opened Round-1 sibling delivers unconditional Singleton-capacity soundness with zero $N$-loss against arbitrarily malicious provers across both Round~0 and Round~1 of unmodified two-fold FRI. Second, over any prime or binary field, we establish explicit, constant-free mutual correlated agreement for shift-chain folded Reed-Solomon codes and characteristic-2 affine-shifted folded codes, achieving $O(1/|K|)$ error independent of $N$ and capacity-optimal $O(N/|K|)$ error. We machine-check every positive theorem of both escapes and twenty-eight concrete zkVM certificates in 11,972 lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0. Honest deduplicated Merkle modeling shows constant-rate folded FRI loses on proof size, whereas Round-0 folded WHIR/STIR drops \code{KoalaBear.Ext6} to \code{Ext5} at 128-bit zero-PoW security and lifts \code{BF64.Ext3} from $64.64$ to $99.58$ bits.
+We prove two derivative-free escapes from this wall. First, for base-field commitments, adding one zero-extra-query check on the already-opened Round-1 sibling delivers unconditional Singleton-capacity query soundness with zero $N$-loss against arbitrarily malicious provers across both Round~0 and Round~1 of unmodified two-fold FRI (and three rounds on $\F_{p^8}$). Second, over any prime or binary field, we establish explicit, constant-free \emph{curve-explained correlated agreement} bounds for shift-chain folded Reed-Solomon codes ($\FRS_{s,\omega}$) and characteristic-$2$ affine-shifted folded codes ($\AFRS_{s,\gamma}$, supplying both $\gamma = x$ for $s \le 64 - m$ and an explicit weight-$2$ primitive multiplier $\gamma_* = x^{19} + 1$ in literal \code{BF64} covering widths up to $s = 256$, including $s = 64$ and $s = 128$). Theorems~A and~B bound the number of unexplained good curve parameters $r \in K$ for which an agreeing codeword $f_r$ is not realized as $F(r)$ by any degree-$\le d$ codeword curve $F$ having global agreement $|S^*(F)| \ge A_{\mathrm{CA}}$, without requiring $S^*(F)$ to coincide with $r$'s proximity witness set; this directly implies standard correlated agreement with proximity slack $A - A_{\mathrm{CA}}$, while being strictly weaker than mutual correlated agreement in the sense of WHIR Definition~4.8. Under \emph{proportional proximity slack} ($A - A_{\mathrm{CA}} + 1 \ge \eta M$ for a fixed constant $\eta > 0$), Theorem~A achieves $O(1/|K|)$ error independent of $N$ (and $O(N/(s|K|))$ at zero slack), whereas Theorem~B approaches capacity with strictly linear $O(N/|K|)$ error (and $O(N^2/(s|K|))$ at zero slack). We machine-check the positive theorems of both escapes (Theorems~1 to~3, Theorem~5 Parts~1 and~2, and Theorems~A and~B) and twenty-eight concrete parameter certificates in $11{,}972$ lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0. Deduplicated Merkle modeling shows constant-rate folded FRI loses on proof size, whereas for Round-0 folded WHIR/STIR architectures our single-round algebraic parameter certificates and modeled proof-size estimates indicate that \code{KoalaBear.Ext5} can replace \code{Ext6} at $128$-bit zero-PoW parameter targets and lift single-round binary \code{BF64.Ext3} $128$-query certificates from the $64.64$-bit plain-RS baseline up to $99.58$ bits (at $s = 128$ using $\gamma_*$); complete end-to-end interactive security reductions for the modified multi-round protocols remain open.
 \end{abstract}
 
 \vspace{0.4em}
@@ -139,7 +139,7 @@ When engineers push plain Reed-Solomon (RS) codes past $\delta_J$ on production 
   \item \textbf{The characteristic-2 derivative wall in binary fields.} Over the Binius64 binary field $\code{BF64} = \F_2[x]/(x^{64}+x^4+x^3+x+1)$ evaluated on an additive $\F_2$-subspace $V_{21}$ of size $N = 2^{21}$, ordinary derivatives vanish identically on every square: $D_1(X^2) = 0$. Differential-equation uniqueness breaks down whenever $\mathrm{char}(K)$ does not exceed the polynomial dimension $k$, pinning plain RS on \code{BF64.Ext3} ($|K| = 2^{192}$) near the Johnson bound. In the public Ethereum Foundation Proximity Prize~\cite{ProxPrize}, the binary lower bound sits at $64.64$ bits (merged PR~\#891), only $0.64$ bits past Johnson, whereas KoalaBear reaches $71.00$ and $71.01$ bits (merged PR~\#887 and PR~\#892).
 \end{enumerate}
 
-This paper shows how to escape the local-derivative wall cleanly and without asymptotic hidden constants. Rather than fighting derivatives on plain Reed-Solomon codes, we exploit two exact algebraic mechanisms that require \emph{no derivatives whatsoever}: $\F_p$-linear subspace descent for unmodified FRI, and characteristic-free shift-chain folded codes for next-generation WHIR and STIR provers.
+This paper shows how to escape the local-derivative wall cleanly and without asymptotic hidden constants. Rather than fighting derivatives on plain Reed-Solomon codes, we exploit two exact algebraic mechanisms that require \emph{no derivatives whatsoever}: $\F_p$-linear subspace descent for unmodified Round-0/1 FRI, and characteristic-free shift-chain folded codes for Round-0 curve-explained proximity testing. (Throughout, we distinguish carefully between the \emph{curve-explained correlated agreement} proved in Theorems~\ref{thm:thmA} and~\ref{thm:thmB} and the stronger mutual correlated agreement of Hab\"ock~\cite{Hab24} and WHIR~\cite[Definition~4.8]{ACFY25}; see Remark~\ref{rem:whir-mca}.)
 
 \subsection{Intuition in Plain English}
 \label{sec:intuition}
@@ -172,7 +172,7 @@ To defeat the local-derivative wall at \emph{all} ranks and in characteristic~$2
   \text{Shift-chain } (\ord(\omega) \ge k):&\quad \omega^0, \omega^1, \dots, \omega^{k-1} \text{ all distinct} \;\Longrightarrow\; \dim_K \ker L_Q \le t - 1,\\
   \text{FRI coset } (\zeta^s = 1):&\quad \zeta^{s r} = 1 \text{ for every } 0 \le r < \lfloor k/s \rfloor \;\Longrightarrow\; \dim_K \ker L_Q \ge \lfloor k/s \rfloor.
 \end{align*}
-No derivatives appear anywhere in this identity: it holds identically in characteristic~$2$ and prime fields alike. Even better, if the shift operator $(A_1(X), \dots, A_t(X))$ is chosen \emph{independent of the curve parameter $Z$} (our Theorem~A), its kernel basis $H_1(X), \dots, H_m(X)$ has \emph{zero $Z$-denominators}. That single choice collapses the MCA soundness error from $O(N^2/|K|)$ down to strictly sub-$N/|K|$ at zero proximity slack, and to $O(1/|K|)$ completely independent of $N$ with a tiny slack $\eta$.
+No derivatives appear anywhere in this identity: it holds identically in characteristic~$2$ and prime fields alike. Even better, if the shift operator $(A_1(X), \dots, A_t(X))$ is chosen \emph{independent of the curve parameter $Z$} (our Theorem~A), its kernel basis $H_1(X), \dots, H_m(X)$ has \emph{zero $Z$-denominators}. That single choice collapses the unexplained-parameter error to strictly sub-linear $O(N/(s|K|))$ at zero proximity slack, and to $O(1/|K|)$ completely independent of $N$ under proportional proximity slack $A - A_{\mathrm{CA}} + 1 \ge \eta M$.
 
 \paragraph{A concrete four-line picture.}
 Both escapes become immediate on tiny numbers:
@@ -242,15 +242,15 @@ Both escapes become immediate on tiny numbers:
 We organize our results into eight headline theorems and a complete pure-kernel formalization:
 
 \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
-  \item \textbf{Zero-prover-change Singleton-capacity FRI through Round~1 (Sec.~\ref{sec:descent}, Thms.~\ref{thm:round0} to~\ref{thm:descent-limits}; machine-checked in Lean~4).} For any base-field commitment over $\F_p$ folded with challenges in $\F_{p^m}$, two-fold FRI retains unconditional correlated agreement all the way to literal Singleton capacity with zero $N$-loss across both Round~0 ($2^{-154.94}$ on \code{KoalaBear.Ext6}) and Round~1 ($2^{-92.97}$). Against arbitrarily malicious interactive provers who corrupt Round-1 oracles, we prove sparse-perturbation resilience, a sharp single-point break of unmodified verifiers at capacity, and a zero-extra-query check on the already-opened Round-1 sibling that restores unconditional capacity soundness completely (extending through three rounds on \code{Ext8}). We also establish the exact onset of full-rank interaction in Round~2 and prove sharp lower bounds showing where base-field descent stops.
-  \item \textbf{Shift-chain folded RS, characteristic-2 $\AFRS_{s,x}$, and explicit constant-free MCA (Sec.~\ref{sec:frs}, Thms.~\ref{thm:separation} to~\ref{thm:thmB}; machine-checked in Lean~4).} We prove an exact kernel separation between shift-chain leaf packing and standard FRI cosets (zero extra NTT butterflies, exact local block folding) and construct a characteristic-2 escape $\AFRS_{s,x}$ on literal \code{BF64} from pairwise-disjoint scaled affine $\F_2$-cosets compatible with native additive NTTs. Over \emph{every} commutative field (prime or characteristic~$2$), we prove and formalize end-to-end in Lean~4.36.0 both Theorem~A ($O(1/|K|)$ error independent of $N$ via a parameter-independent shift operator) and Theorem~B (capacity-optimal strictly linear $O(N/|K|)$ error at the full Guruswami-Wang / Chen-Zhang radius).
-  \item \textbf{Honest deduplicated Merkle engineering and complete $11{,}972$-LOC Lean~4.36.0 verification (Sec.~\ref{sec:engineering}).} Replicating the exact deduplicated Merkle estimator of our companion calculator~\cite{ProximitySite} to $0.00$~KiB parity, we first document an honest negative result: constant-rate $\FRS_s$-FRI bloats proof sizes by $5\times$ to $8\times$. Pairing Round-0 base-field shift-chains with rate-halving STIR or WHIR produces a clean U-shaped Pareto optimum that drops \code{KoalaBear.Ext6} to \code{Ext5} at $128$-bit zero-PoW security ($229.69$~KiB across $N = 2^{20}$ to $2^{24}$), saves up to $31.07$~KiB on \code{KoalaBear.Ext6}, and lifts binary \code{BF64.Ext3} up to $99.58$ bits. Every positive theorem of both escapes and twenty-eight concrete zkVM certificates are machine-checked in $11{,}972$ lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0.
+  \item \textbf{Zero-prover-change Singleton-capacity FRI through Round~1 (Sec.~\ref{sec:descent}, Thms.~\ref{thm:round0} to~\ref{thm:descent-limits}; positive Thms.~\ref{thm:round0} to~\ref{thm:malicious-fri} and four \code{Ext4/5/6/8} certificates machine-checked in Lean~4).} For any base-field commitment over $\F_p$ folded with challenges in $\F_{p^m}$, two-fold FRI retains unconditional correlated agreement all the way to literal Singleton capacity with zero $N$-loss across both Round~0 ($2^{-154.94}$ on \code{KoalaBear.Ext6}) and Round~1 ($2^{-92.97}$). Against arbitrarily malicious interactive provers who corrupt Round-1 oracles, we prove sparse-perturbation resilience, a sharp single-point break of unmodified verifiers at capacity, and a zero-extra-query check on the already-opened Round-1 sibling that restores unconditional capacity query soundness completely (extending through three rounds on \code{Ext8}). We also establish the exact onset of full-rank interaction in Round~2 and prove sharp lower bounds (Thm.~\ref{thm:descent-limits}) showing where base-field descent stops.
+  \item \textbf{Shift-chain folded RS, characteristic-2 $\AFRS_{s,\gamma}$, and explicit constant-free curve-explained correlated agreement (Sec.~\ref{sec:frs}, Thms.~\ref{thm:separation} to~\ref{thm:thmB}; Thm.~\ref{thm:separation} Parts~1 and~2, Thms.~\ref{thm:thmA} and~\ref{thm:thmB}, and $24$ parameter certificates machine-checked in Lean~4).} We prove an exact kernel separation between shift-chain leaf packing and standard FRI cosets (zero extra NTT butterflies, exact local block folding) and construct a characteristic-$2$ escape $\AFRS_{s,\gamma}$ on literal \code{BF64} from pairwise-disjoint scaled affine $\F_2$-cosets compatible with native additive NTTs, supplying both $\gamma = x$ ($s \le 64 - m$) and an explicit weight-$2$ primitive multiplier $\gamma_* = x^{19} + 1 = \code{0x0000000000080001}$ verified by exact $\F_2$ linear algebra up to $s = 256$ (explicitly covering $s = 64$ and $s = 128$). Over \emph{every} commutative field (prime or characteristic~$2$), we prove and formalize end-to-end in Lean~4.36.0 both Theorem~A and Theorem~B for \emph{curve-explained correlated agreement} (bounding unexplained good parameters and directly implying standard correlated agreement with slack $A - A_{\mathrm{CA}}$, while clearly contrasting this property with WHIR Definition~4.8 mutual correlated agreement in Remark~\ref{rem:whir-mca}). Under proportional proximity slack ($A - A_{\mathrm{CA}} + 1 \ge \eta M$), Theorem~A achieves $O(1/|K|)$ error independent of $N$ ($O(N/(s|K|))$ at zero slack), while Theorem~B approaches the Guruswami-Wang / Chen-Zhang radius with strictly linear $O(N/|K|)$ error ($O(N^2/(s|K|))$ at zero slack).
+  \item \textbf{Honest deduplicated Merkle modeling, qualified protocol targets, and complete $11{,}972$-LOC Lean~4.36.0 verification (Sec.~\ref{sec:engineering}).} Replicating the exact deduplicated Merkle estimator of our companion calculator~\cite{ProximitySite} to $0.00$~KiB parity, we first document an honest negative result: constant-rate $\FRS_s$-FRI bloats proof sizes by $5\times$ to $8\times$. Pairing Round-0 base-field shift-chains with rate-halving STIR or WHIR produces a clean U-shaped Pareto curve in our deduplicated Merkle model: single-round algebraic parameter certificates and modeled proof-size estimates indicate that \code{KoalaBear.Ext5} can replace \code{Ext6} at $128$-bit zero-PoW parameter targets ($229.69$~KiB modeled across $N = 2^{20}$ to $2^{24}$), save up to $31.07$~KiB on \code{KoalaBear.Ext6}, and lift single-round binary \code{BF64.Ext3} $128$-query certificates from the $64.64$-bit plain-RS baseline up to $99.58$ bits (at $s = 128$ via $\gamma_*$). We emphasize that these protocol-level comparisons rest on single-round parameter certificates and proof-size models rather than complete end-to-end interactive security reductions for modified multi-round WHIR/STIR. Every positive theorem of both escapes (Theorems~\ref{thm:round0} to~\ref{thm:malicious-fri}, Theorem~\ref{thm:separation} Parts~1 and~2, and Theorems~\ref{thm:thmA} and~\ref{thm:thmB}) and twenty-eight concrete parameter certificates are machine-checked in $11{,}972$ lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0.
   \item \textbf{Why plain Reed-Solomon stalls (Sec.~\ref{sec:wall}).} Section~\ref{sec:wall} summarizes the twenty-seven-route plain-RS obstruction atlas proved in full in our companion paper~\cite{Paper2}, clarifying why escaping via base-field descent and shift-chain folding is structurally necessary.
 \end{enumerate}
 
-\begin{practicalbox}{What a zkVM Engineer Can Change Tomorrow}
+\begin{practicalbox}{What a zkVM Engineer Can Change Today vs.\ Next-Gen Research Targets}
 \textbf{Path 1: Zero-Prover-Change Today (Unmodified Prover + One-Line Verifier Check in Plonky3 / SP1 / WHIR / STIR).}
-If your execution trace is committed in the base field $\F_p$ (e.g.\ \code{KoalaBear} $p = 2^{31} - 2^{24} + 1$) and folded with extension challenges in $\F_{p^m}$, you can immediately replace heuristic or Johnson-bound folding errors in \emph{both} Round~0 and Round~1 with unconditional malicious-prover Singleton-capacity bounds ($1 - \delta = \rho + O(1/N)$, zero $N$-loss):
+If your execution trace is committed in the base field $\F_p$ (e.g.\ \code{KoalaBear} $p = 2^{31} - 2^{24} + 1$) and folded with extension challenges in $\F_{p^m}$, Theorem~\ref{thm:malicious-fri} allows you to immediately replace heuristic or Johnson-bound folding errors in \emph{both} Round~0 and Round~1 with unconditional malicious-prover Singleton-capacity query-soundness bounds ($1 - \delta = \rho + O(1/N)$, zero $N$-loss):
 \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=2pt]
   \item \textbf{Round~0 (2-fold or $\le m$-fold batching):} $\varepsilon_0 \le 2^{-92.97}$ (\code{Ext4}), $2^{-123.95}$ (\code{Ext5}), $2^{-154.94}$ (\code{Ext6}).
   \item \textbf{Round~1 (2-fold FRI, arbitrarily malicious prover):} $\varepsilon_1 \le 2^{-30.99}$ (\code{Ext4}), $2^{-61.98}$ (\code{Ext5}), $2^{-92.97}$ (\code{Ext6}), extending to three full rounds ($2^{-30.99}$) on \code{Ext8} and mixed $2 \times 3$-fold schedules ($2^{-30.99}$) on \code{Ext6}.
@@ -258,11 +258,11 @@ If your execution trace is committed in the base field $\F_p$ (e.g.\ \code{Koala
 \end{itemize}
 
 \smallskip
-\textbf{Path 2: Next-Gen Protocol Upgrade (Round-0 Shift-Chain $\FRS_s$-WHIR / $\AFRS_{s,x}$-STIR).}
-Do \emph{not} deploy constant-rate $\FRS_s$-FRI (inner extension leaves bloat proofs by $5\times$ to $8\times$). Instead, switch Round~0 leaf ordering from bit-reversed cosets to natural-order shift-chains of width $s$ ($0.00\%$ extra NTT butterflies), and keep standard rate-halving $s = 1$ in Rounds $\ge 1$:
+\textbf{Path 2: Next-Gen Protocol Target (Round-0 Shift-Chain $\FRS_s$-WHIR / $\AFRS_{s,\gamma}$-STIR; Parameter Certificates \& Modeled Estimates).}
+Do \emph{not} deploy constant-rate $\FRS_s$-FRI (inner extension leaves bloat proofs by $5\times$ to $8\times$). Instead, switching Round-0 leaf ordering from bit-reversed cosets to natural-order shift-chains of width $s$ ($0.00\%$ extra NTT butterflies) while keeping standard rate-halving $s = 1$ in Rounds $\ge 1$ yields the following Round-0 algebraic parameter certificates and modeled deduplicated Merkle estimates (note that a complete end-to-end multi-round interactive soundness reduction for the modified WHIR/STIR protocols remains open, as existing WHIR reductions~\cite{ACFY25} invoke WHIR Definition~4.8 MCA):
 \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=2pt]
-  \item \textbf{Prime-field zkVMs (\code{KoalaBear}, $128$-bit zero-PoW):} Drop from \code{Ext6} to \code{Ext5} with $s = 32, t = 5$ ($229.69$~KiB at $N = 2^{20}$, $-18.87$~KiB vs.\ \code{Ext6} Johnson, $-16.7\%$ folded RAM, zero $N = 2^{24}$ cliff), or keep \code{Ext6} with $s = 32, t = 4$ ($224.44$~KiB, $-24.12$ to $-31.07$~KiB).
-  \item \textbf{Binary-field zkVMs (\code{BF64.Ext3}, $128$-bit zero-PoW):} Commit on scaled affine $\F_2$-cosets $C_i = x^i (x^m + V_m)$ with $s = 16, t = 3$ ($239.69$~KiB, $-9.87$ to $-13.16$~KiB, $-1{,}198$ to $-1{,}303$ hashes), shattering the $64.64$-bit char-2 wall to $79.80$ bits (Theorem~A) and up to $99.58$ bits (Theorem~B, both Lean-certified) at larger $s$.
+  \item \textbf{Prime-field zkVMs (\code{KoalaBear}, $128$-bit zero-PoW parameter targets):} Modeled proof sizes drop \code{Ext6} to \code{Ext5} at $s = 32, t = 5$ ($229.69$~KiB at $N = 2^{20}$, $-18.87$~KiB vs.\ \code{Ext6} Johnson, $-16.7\%$ folded RAM, zero $N = 2^{24}$ cliff), or keep \code{Ext6} at $s = 32, t = 4$ ($224.44$~KiB, $-24.12$ to $-31.07$~KiB).
+  \item \textbf{Binary-field zkVMs (\code{BF64.Ext3}, $128$-bit zero-PoW parameter targets):} Committing on scaled affine $\F_2$-cosets $C_i = \gamma^i (x^m + V_m)$ ($\gamma = x$ for $s \le 64 - m$; $\gamma_* = x^{19} + 1$ for $s \le 256$) gives modeled proof size $239.69$~KiB at $s = 16, t = 3$ ($-9.87$ to $-13.16$~KiB, $-1{,}198$ to $-1{,}303$ hashes), and single-round $128$-query algebraic parameter certificates reach $79.80$ bits (Theorem~A, $s = 64$, $\gamma_*$), $87.19$ bits (Theorem~B, $s = 46$, $\gamma = x$), and $99.58$ bits (Theorem~B, $s = 128$, $\gamma_*$), compared with the $64.64$-bit plain-RS ($s = 1$) char-2 baseline.
 \end{itemize}
 \end{practicalbox}
 
@@ -274,17 +274,17 @@ Do \emph{not} deploy constant-rate $\FRS_s$-FRI (inner extension leaves bloat pr
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{}l l l l >{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Work} & \textbf{Code Family} & \textbf{Radius} & \textbf{Char.\ Req.} & \textbf{Soundness / Concrete zkVM Impact} \\
+\textbf{Work} & \textbf{Code Family} & \textbf{Radius} & \textbf{Char.\ Req.} & \textbf{Soundness / Concrete Impact} \\
 \midrule
 BCIKS20~\cite{BCIKS20} & Plain RS & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ lines; universal baseline, leaves capacity gap. \\
-Hab24 / WHIR~\cite{Hab24,ACFY25} & Plain RS (MCA) & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ proven; conjectured to capacity. \\
+Hab24 / WHIR~\cite{Hab24,ACFY25} & Plain RS (MCA) & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ proven MCA (Def.~4.8); conjectured to capacity. \\
 BCHKS25~\cite{BCHKS25} & Plain RS & Beyond Johnson & Explicit & Counterexamples and structural limits near capacity. \\
 Prox.\ Prize~\cite{ProxPrize} & Plain RS & $71.01$b / $64.64$b & $\mathrm{char} > k$ & PR~\#887 ($71.00$b), PR~\#892 ($71.01$b) KB; PR~\#891 ($64.64$b) \code{BF64}. \\
 BCPZZ26~\cite{BCPZZ26} & Plain RS & $1 - \rho - \varepsilon$ & $p \gg N^{O(d^2)}$ & Hidden Hasse derivatives; inapplicable to $31$-bit primes / \code{BF64}. \\
-GW13 / CZ25~\cite{GW13,CZ25} & $\FRS_s$ / $\mathrm{MRS}_s$ & $\frac{t}{t+1}(1 - \frac{s\rho}{s-t+1})$ & Any ($\FRS_s$) & Optimal single-word list size $O(1/\varepsilon)$; no zkVM MCA or Merkle design. \\
+GW13 / CZ25~\cite{GW13,CZ25} & $\FRS_s$ / $\mathrm{MRS}_s$ & $\frac{t}{t+1}(1 - \frac{s\rho}{s-t+1})$ & Any ($\FRS_s$) & Optimal single-word list size $O(1/\varepsilon)$; no curve CA or Merkle model. \\
 GG25 / JLR26~\cite{GG25,JLR26} & Subspace / $\FRS_s$ & $1 - \rho - \varepsilon$ & Any & Asymptotic $O((n/\eta + 1/\eta^3)/|K|)$ constants; possible rate overhead. \\
-\textbf{This work} & \textbf{Base FRI (R0 to R2)} & \textbf{Capacity $1 - \rho$} & \textbf{Any $\F_{p^m}$} & \textbf{Zero prover change; free sibling check; $2{,}922$-LOC Lean~4 + $4$ certs, zero $N$-loss.} \\
-\textbf{This work} & \textbf{$\FRS_{s,\omega}$ / $\AFRS_{s,x}$} & \textbf{Thm~A \& Thm~B} & \textbf{Any (incl.\ 2)} & \textbf{Constant-free $O(1/|K|)$ \& $O(N/|K|)$; $11{,}972$-LOC Lean~4 + $28$ certs ($100\%$ verified); Merkle Pareto.} \\
+\textbf{This work} & \textbf{Base FRI (R0 to R1/R2)} & \textbf{Capacity $1 - \rho$} & \textbf{Any $\F_{p^m}$} & \textbf{Zero prover change; free sibling check; $2{,}922$-LOC Lean~4 + $4$ certs, zero $N$-loss.} \\
+\textbf{This work} & \textbf{$\FRS_{s,\omega}$ / $\AFRS_{s,\gamma}$} & \textbf{Thm~A \& Thm~B} & \textbf{Any (incl.\ 2)} & \textbf{Constant-free curve-explained CA: $O(1/|K|)$ \& $O(N/|K|)$ under prop.\ slack; $11{,}972$-LOC Lean~4 + $28$ certs; Merkle model.} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -308,14 +308,14 @@ $\F_p \subset K = \F_{p^m}$ & Base field $\F_p$ and degree-$m$ extension $K$ (Se
 $D$, $N$, $k_{\mathrm{RS}}$ or $k$, $\rho$ & Evaluation domain $D$ of size $N$, polynomial dimension $k_{\mathrm{RS}}$ (Sec.~\ref{sec:descent}) or $k$ (Sec.~\ref{sec:frs}), and code rate $\rho = k/N$. \\
 $A$, $r$, $e$, $\delta$ & Agreement threshold $A = k_{\mathrm{RS}} + r$ (margin $r \ge 1$, misses $e = N - A$) and proximity radius $\delta = 1 - A/M$ (effective $\delta_{\mathrm{ver}} = 1 - A_{\mathrm{ver}}/M$). \\
 $U_1$, $\mathcal{R}(U_0, U_1)$ & Round-1 folded $\F_p$-subspace $U_1 = \F_p + z_0 \F_p$ and ratio set $\{0\} \cup \{x/y : x \in U_0 \setminus \{0\},\; y \in U_1 \setminus \{0\}\}$. \\
-$\FRS_{s,\omega}$, $\AFRS_{s,x}$ & Shift-chain folded RS code of block width $s$ ($N = s M$ points, $M$ blocks) and its characteristic-2 affine-shifted realization on \code{BF64}. \\
+$\FRS_{s,\omega}$, $\AFRS_{s,\gamma}$ & Shift-chain folded RS code of block width $s$ ($N = s M$ points, $M$ blocks) and its characteristic-$2$ affine-shifted realization on \code{BF64} ($\gamma = x$ or $\gamma_* = x^{19} + 1$). \\
 $t$, $d$, $D_Z$ & Interpolation window width $1 \le t \le s$, curve degree $d \ge 1$ ($d = 1$ for lines), and $Z$-degree of the shift operator ($D_Z = 0$ in Thm.~A; $D_Z \ge 1$ in Thm.~B). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \paragraph{Reader's roadmap.}
-\emph{zkVM engineers and protocol designers} can start with the callout box, read the sibling check in Section~\ref{sec:malicious-fri}, and jump to Section~\ref{sec:engineering} for Merkle Pareto sizing and Lean~4 certificates. \emph{Coding theorists and cryptographers} will find base-field descent and its sharp boundaries in Section~\ref{sec:descent}, shift-chain folding and Theorems~A and~B in Section~\ref{sec:frs}, and complete proofs in Appendices~\ref{app:frs-proofs} and~\ref{app:descent}. \emph{Formal-verification readers} should consult Section~\ref{sec:lean}, Remarks~\ref{rem:k4-catch} and~\ref{rem:thmB-lean-catches}, and Appendix~\ref{app:certs-pareto} for \code{FRSKernel} and its $28$ zero-axiom certificates.
+\emph{zkVM engineers and protocol designers} can start with the callout box, read the sibling check in Section~\ref{sec:malicious-fri}, and jump to Section~\ref{sec:engineering} for Merkle Pareto sizing and Lean~4 certificates. \emph{Coding theorists and cryptographers} will find base-field descent and its sharp boundaries in Section~\ref{sec:descent}, shift-chain folding and Theorems~A and~B in Section~\ref{sec:frs}, and complete proofs in Appendices~\ref{app:frs-proofs} and~\ref{app:descent}. \emph{Formal-verification readers} should consult Section~\ref{sec:lean}, Remarks~\ref{rem:k4-catch},~\ref{rem:whir-mca}, and~\ref{rem:thmB-lean-catches}, and Appendix~\ref{app:certs-pareto} for \code{FRSKernel} and its $28$ zero-axiom certificates.
 
 \paragraph{Attribution and companion resources.}
 Every theorem, Lean~4 module, finite-field verification, and Merkle benchmark in this paper is independently proved and audited from first principles. Public baselines from the Ethereum Foundation Proximity Prize are cited from its official repository (\href{https://github.com/proximity-prize/proximity-prize}{github.com/proximity-prize/proximity-prize})~\cite{ProxPrize}. Our interactive deduplicated Merkle calculator is maintained at \href{https://brave.new/proximity}{brave.new/proximity}~\cite{ProximitySite}, and the complete \code{FRSKernel} Lean~4 source archive is hosted at \href{https://github.com/jonashertner/escaping-local-derivative-wall}{github.com/jonashertner/escaping-local-derivative-wall}.
@@ -352,7 +352,7 @@ Let $D \subset \F_p$ be any domain of size $N$, and let $A \in [k_{\mathrm{RS}} 
   \[
     \varepsilon \;\le\; \frac{1}{p^m} \sum_{\substack{d \mid m \\ d < \ell}} p^d.
   \]
-  In particular, when $m$ is prime (such as \code{KoalaBear.Ext5}), $\varepsilon \le p^{-(m-1)}$ for every $\ell \le m$; for \code{KoalaBear.Ext6} ($m = 6$), $\varepsilon \le (p^3 + p^2)/p^6 \approx 2^{-92.97}$ for $\ell \le 6$ and $\varepsilon \le p^{-5} = 2^{-154.94}$ for $\ell = 2$.
+  In particular, when $m$ is prime (such as \code{KoalaBear.Ext5}), $\varepsilon \le p^{-(m-1)}$ for every $\ell \le m$; for \code{KoalaBear.Ext6} ($m = 6$), $\varepsilon \le (p^3 + p^2 - p)/p^6 \approx 2^{-92.97}$ for $\ell \le 6$ (since $\F_p \subset \F_{p^2} \cap \F_{p^3}$) and $\varepsilon \le p^{-5} = 2^{-154.94}$ for $\ell = 2$.
   \item \textbf{Mixed lines of sub-full rank:} If $u_0 \in \F_p^N$ and $u_1 \in \F_{p^m}^N$ spans an $\F_p$-subspace $U_1 \subseteq \F_{p^m}$ of dimension $k \le m - 1$, then for non-CA $(u_0, u_1)$,
   \[
     \varepsilon \;\le\; \frac{p^k}{p^m} \;=\; p^{-(m - k)}.
@@ -530,16 +530,16 @@ Fix any domain $D \subset \F_p$ of size $N$, parity dimension $M = N - k_{\mathr
 \end{enumerate}
 \end{theorem}
 
-The complete proof of Theorem~\ref{thm:descent-limits} and exhaustive finite-field tables across primes $p \in \{37, \dots, 2{,}130{,}706{,}433\}$ appear in App.~\ref{app:descent}. The architectural conclusion is crystal clear: base-field descent gives an immediate, zero-cost Singleton-capacity upgrade for FRI Rounds~0 and~1, while escaping the local-derivative wall at full rank and in characteristic~$2$ calls for the co-designed folded codes of Section~\ref{sec:frs}.
+The complete proof of Theorem~\ref{thm:descent-limits} and exhaustive finite-field verification tables for primes $p \in \{37, \dots, 2{,}130{,}706{,}433\}$ appear in App.~\ref{app:descent}. The architectural conclusion is crystal clear: base-field descent gives an immediate, zero-cost Singleton-capacity upgrade for FRI Rounds~0 and~1, while escaping the local-derivative wall at full rank and in characteristic~$2$ calls for the co-designed folded codes of Section~\ref{sec:frs}.
 
 \FloatBarrier
 
 % =============================================================================
-\section{Shift-Chain Folded RS, Characteristic-2 \texorpdfstring{$\AFRS_{s,x}$}{AFRS}, and Exact \texorpdfstring{$O(1/|K|)$}{O(1/|K|)} MCA}
+\section{Shift-Chain Folded RS, Characteristic-2 \texorpdfstring{$\AFRS_{s,\gamma}$}{AFRS}, and Curve-Explained Correlated Agreement}
 \label{sec:frs}
 % =============================================================================
 
-We now develop our characteristic-free escape: unmodified, rate-preserving shift-chain folded Reed-Solomon codes over both prime fields and binary fields, together with explicit, constant-free mutual correlated agreement theorems achieving $O(1/|K|)$ error (Theorem~A) and capacity-optimal $O(N/|K|)$ error (Theorem~B).
+We now develop our characteristic-free escape: unmodified, rate-preserving shift-chain folded Reed-Solomon codes over both prime fields and binary fields, together with explicit, constant-free \emph{curve-explained correlated agreement} theorems achieving $O(1/|K|)$ error (Theorem~A) and capacity-approaching $O(N/|K|)$ error (Theorem~B) under proportional proximity slack.
 
 \subsection{Shift-Chain \texorpdfstring{$\FRS_{s,\omega}$}{FRS} Versus FRI Cosets}
 \label{sec:shift-vs-coset}
@@ -582,41 +582,64 @@ For Part~(2), each $g_r(X) = X^{sr}$ has degree $sr < k$ and satisfies $g_r(\zet
 For Part~(3), the anchors of sibling blocks $j + c(M/a)$ satisfy $\alpha_{j + c(M/a)} = \omega^{s j + c s M/a} = \zeta_a^c \alpha_j$. Hence for each fixed coordinate $i \in \{0, \dots, s - 1\}$, the $i$-th entries across those $a$ sibling blocks are $\{f(\zeta_a^c \omega^i \alpha_j)\}_{c=0}^{a-1}$, an exact $a$-coset of $\zeta_a$. Applying the $a$-point inverse DFT coordinate-wise yields $f_\beta((\omega^i \alpha_j)^a) = f_\beta((\omega^a)^i \alpha_j^a)$, which is identically block $j$ of $\FRS_{s,\omega^a}(H^a, k/a)$.
 \end{proof}
 
-\subsection{Characteristic-2 Escape: Affine-Shifted Folded RS \texorpdfstring{$\AFRS_{s,x}$}{AFRS} on \code{BF64}}
+\subsection{Characteristic-2 Escape: Affine-Shifted Folded RS \texorpdfstring{$\AFRS_{s,\gamma}$}{AFRS} on \code{BF64}}
 \label{sec:afrs}
 
 Binary-field zkVMs such as Binius~\cite{DP24} evaluate polynomials on $\F_2$-linear subspaces $V_m \subset \F_{2^{64}}$ using additive NTTs. In characteristic~$2$, naive additive coset grouping $x + W$ fails for the exact same reason as multiplicative FRI cosets: the vanishing polynomial $q_W(X) = \prod_{w \in W}(X - w)$ is $W$-invariant, forcing every composition $g(q_W(X))$ into the difference kernel ($\dim \ge \lfloor k/s \rfloor$).
 
-\intuition{Our shift-chain theorems never require the block anchors $\{\alpha_j\}$ to form a multiplicative subgroup, nor do they ever assume $\mathrm{char}(K) > k$. They require only $\ord(\gamma) \ge k$ and disjointness of the $s$ scaled slices $\gamma^i C_0$. In literal \code{BF64}, multiplying an affine $\F_2$-subspace $C_0 = x^m + V_m$ by $x^i$ shifts its polynomial degree by $i$, making all slices $100\%$ disjoint up to $s = 64 - m$ while keeping every slice compatible with native Binius additive NTTs.}
+\intuition{Our shift-chain theorems never require the block anchors $\{\alpha_j\}$ to form a multiplicative subgroup, nor do they ever assume $\mathrm{char}(K) > k$. They require only $\ord(\gamma) \ge k$ and disjointness of the $s$ scaled slices $\gamma^i C_0$. In literal \code{BF64}, multiplying an affine $\F_2$-subspace $C_0 = x^m + V_m$ by $x^i$ shifts its polynomial degree by $i$, making all slices $100\%$ disjoint up to $s = 64 - m$; replacing $x$ by the explicit weight-$2$ primitive multiplier $\gamma_* = x^{19} + 1$ extends exact disjointness past $s = 256$ (explicitly covering $s = 64$ and $s = 128$) while keeping every slice compatible with native Binius additive NTTs.}
 
-\begin{theorem}[Characteristic-2 Escape: $\AFRS_{s,x}$ on \code{BF64}]
+\begin{theorem}[Characteristic-2 Escape: $\AFRS_{s,\gamma}$ on \code{BF64}]
 \label{thm:afrs}
-Let $\code{BF64} = \F_2[x]/(x^{64} + x^4 + x^3 + x + 1)$.
+Let $\code{BF64} = \F_2[x]/(x^{64} + x^4 + x^3 + x + 1)$. For any $1 \le m \le 63$, define $V_m := \spn_{\F_2}(1, x, \dots, x^{m-1})$ and the affine coset $C_0 := x^m + V_m$ ($|C_0| = 2^m$, $0 \notin C_0$).
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Primitive shift and disjoint affine slices:} The indeterminate $\gamma = x \in \code{BF64}^*$ is primitive of exact order $2^{64} - 1 = 3 \cdot 5 \cdot 17 \cdot 257 \cdot 641 \cdot 65537 \cdot 6700417$. For any $1 \le m \le 63$, define $V_m := \spn_{\F_2}(1, x, \dots, x^{m-1})$ and the affine coset $C_0 := x^m + V_m$ ($|C_0| = 2^m$, $0 \notin C_0$). For every folding parameter $s \le 64 - m$, the $s$ scaled affine $\F_2$-cosets
-  \[
-    C_i \;:=\; x^i \cdot C_0 \qquad (0 \le i < s)
-  \]
-  are $100\%$ pairwise disjoint (in particular, $s \le 46$ for $m = 18$, $s \le 47$ for $m = 17$, and $s \le 48$ for $m = 16$, covering the entire Pareto-optimal regime $s \in \{8, 16, 32\}$ for $N = 2^{20}$ and $N = 2^{21}$). More generally, for larger $s \in \{64, 128\}$, any primitive $\gamma \in \code{BF64}^*$ with $\gamma^i C_0 \cap C_0 = \emptyset$ for $1 \le i < s$ defines an identical shift-chain $\AFRS_{s,\gamma}$ code.
-  \item \textbf{Native additive NTT encoding:} Each slice $C_i = x^i (x^m + V_m)$ is an affine $\F_2$-subspace of dimension $m = \log_2 M$. Evaluating $f \in \code{BF64}[X]_{< k}$ on $C_i$ reduces via sparse linearized remainder modulo $q_{C_i}(X)$ ($m + 1$ nonzero terms) to $s$ native additive NTTs of size $M = N/s$, requiring $N \log_2(N/s) / 2$ field multiplications (fewer butterfly multiplications than a single $N$-point additive NTT).
-  \item \textbf{Characteristic-2 multiplicative $3$-to-$1$ block folding:} Since $3 \mid (2^{64} - 1)$, \code{BF64} contains the exact primitive cube root of unity $\zeta_3 = \code{0x19c9369f278adc02} \in \F_4^*$. On the $\F_4$-closed subspace $V_{18} = \{1, \zeta_3\} \cdot \spn_{\F_2}(1, x, \dots, x^8)$ (simultaneously an $\F_2$-subspace and closed under $\zeta_3$), $V_{18} \setminus \{0\}$ partitions into disjoint $3$-orbits $\{y, \zeta_3 y, \zeta_3^2 y\}$. Because $3 = 1 \ne 0$ in characteristic~$2$, $3 \times 3$ Vandermonde inversion folds $\AFRS_{s,\gamma}$ locally into $\FRS_{s,\gamma^3}$ with $k \mapsto k/3$ (verified live in \code{BF64} for $\gamma = x^{23} + 1$, giving $33$ pairwise-disjoint shifts).
+  \item \textbf{Primitive shifts and disjoint affine slices ($s \le 64 - m$ and explicit $s \le 256$):}
+  \begin{enumerate}[leftmargin=1.4em, itemsep=1pt, label=(\alph*)]
+    \item The indeterminate $\gamma = x = \code{0x0000000000000002} \in \code{BF64}^*$ is primitive of exact order $2^{64} - 1 = 3 \cdot 5 \cdot 17 \cdot 257 \cdot 641 \cdot 65537 \cdot 6700417$. For every $s \le 64 - m$, the $s$ scaled affine $\F_2$-cosets
+    \[
+      C_i \;:=\; x^i \cdot C_0 \qquad (0 \le i < s)
+    \]
+    are $100\%$ pairwise disjoint (in particular, $s \le 46$ for $m = 18$, $s \le 47$ for $m = 17$, and $s \le 48$ for $m = 16$, covering the Pareto-optimal regime $s \in \{8, 16, 32\}$ for $N \in \{2^{20}, 2^{21}, 2^{24}\}$ as well as the $s = 46$ certificate at $87.19$ bits).
+    \item The explicit weight-$2$ element
+    \[
+      \gamma_* \;:=\; x^{19} + 1 \;=\; \code{0x0000000000080001} \;\in\; \code{BF64}^*
+    \]
+    is likewise primitive of exact order $2^{64} - 1$, and for every $m \in \{14, 15, \dots, 20\}$ and every $s \le 256$, the $s$ scaled affine $\F_2$-cosets $C_i := \gamma_*^i \cdot C_0$ ($0 \le i < s$) are $100\%$ pairwise disjoint and avoid $0$. In particular, $\AFRS_{s,\gamma_*}$ explicitly realizes:
+    \begin{itemize}[leftmargin=1.3em, itemsep=0.5pt, topsep=1pt]
+      \item $s = 64, m = 15, C_0 = x^{15} + V_{15}, N = 64 \cdot 2^{15} = 2^{21}$ (underlying the $79.80$-bit Thm.~A and $91.73$-bit Thm.~B certificates);
+      \item $s = 128, m = 14, C_0 = x^{14} + V_{14}, N = 128 \cdot 2^{14} = 2^{21}$ (underlying the $99.58$-bit Thm.~B certificate); and
+      \item $s = 64, m = 14, C_0 = x^{14} + V_{14}, N = 64 \cdot 2^{14} = 2^{20}$ (underlying the $100$-bit \code{BF64.Ext2} certificate and Table~\ref{tab:pareto-main} $s = 64$ row).
+    \end{itemize}
+  \end{enumerate}
+  \item \textbf{Native additive NTT encoding:} For either $\gamma = x$ or $\gamma = \gamma_*$, each slice $C_i = \gamma^i (x^m + V_m)$ is an affine $\F_2$-subspace of dimension $m = \log_2 M$ (since multiplication by $\gamma^i$ is an $\F_2$-linear bijection on \code{BF64}). Evaluating $f \in \code{BF64}[X]_{< k}$ on $C_i$ reduces via sparse linearized remainder modulo $q_{C_i}(X)$ (at most $m + 2$ nonzero terms: $m + 1$ linearized powers $X^{2^j}$ plus one constant term) to $s$ native additive NTTs of size $M = N/s$, requiring $N \log_2(N/s) / 2$ field multiplications (fewer butterfly multiplications than a single $N$-point additive NTT).
+  \item \textbf{Characteristic-2 multiplicative $3$-to-$1$ block folding:} Since $3 \mid (2^{64} - 1)$, \code{BF64} contains the exact primitive cube root of unity $\zeta_3 = \code{0x19c9369f278adc02} \in \F_4^*$. On the $\F_4$-closed subspace $V_{18} = \{1, \zeta_3\} \cdot \spn_{\F_2}(1, x, \dots, x^8)$ (simultaneously an $\F_2$-subspace and closed under $\zeta_3$), $V_{18} \setminus \{0\}$ partitions into disjoint $3$-orbits $\{y, \zeta_3 y, \zeta_3^2 y\}$. Because $3 = 1 \ne 0$ in characteristic~$2$, $3 \times 3$ Vandermonde inversion folds $\AFRS_{s,\gamma}$ locally into $\FRS_{s,\gamma^3}$ with $k \mapsto k/3$ (verified by exact $\F_2$ rank check $\dim_{\F_2}(V_{18} + \gamma^i V_{18}) = 36$ for all $1 \le i < 256$ using either $\gamma_* = x^{19} + 1$ or $\gamma_3 = x^{23} + 1 = \code{0x0000000000800001}$).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For (1), exact prime factorization of $2^{64} - 1$ confirms $x^{(2^{64}-1)/q} \ne 1$ in \code{BF64} for every prime factor $q \mid (2^{64} - 1)$, so $\ord(x) = 2^{64} - 1$. Every element of $C_i = x^i(x^m + V_m)$ has exact polynomial degree $m + i$ in $x$ whenever $m + i \le 63$ (no reduction modulo $x^{64} + x^4 + x^3 + x + 1$ occurs). Distinct degrees $m + i$ force $C_i \cap C_{i'} = \emptyset$ for all $0 \le i < i' < 64 - m$. Parts~(2) and~(3) follow directly from $\F_2$-linearity of multiplication by $x^i$ and invertibility of the $3 \times 3$ Vandermonde matrix over $\F_4$ in characteristic~$2$, and were verified live in exact $\F_{2^{16}}$ and \code{BF64} arithmetic.
+For (1)(a), exact prime factorization of $2^{64} - 1$ confirms $x^{(2^{64}-1)/q} \ne 1$ in \code{BF64} for every prime factor $q \mid (2^{64} - 1)$, so $\ord(x) = 2^{64} - 1$. Every element of $C_i = x^i(x^m + V_m)$ has exact polynomial degree $m + i$ in $x$ whenever $m + i \le 63$ (no reduction modulo $x^{64} + x^4 + x^3 + x + 1$ occurs). Distinct degrees $m + i$ force $C_i \cap C_{i'} = \emptyset$ for all $0 \le i < i' < 64 - m$.
+
+For (1)(b), exact arithmetic in \code{BF64} verifies $\gamma_*^{(2^{64}-1)/q} \ne 1$ for all seven prime factors $q \in \{3, 5, 17, 257, 641, 65537, 6700417\}$ of $2^{64} - 1$, proving $\ord(\gamma_*) = 2^{64} - 1$. For any $0 \le j < i < s$, multiplication by $\gamma_*^{-j} \in \code{BF64}^*$ and characteristic~$2$ give the exact equivalence
+\[
+  \gamma_*^i C_0 \cap \gamma_*^j C_0 = \emptyset
+  \;\Longleftrightarrow\;
+  \gamma_*^{i-j} C_0 \cap C_0 = \emptyset
+  \;\Longleftrightarrow\;
+  (\gamma_*^{i-j} + 1) x^m \notin V_m + \gamma_*^{i-j} V_m.
+\]
+Exact $64$-bit $\F_2$ reduced row-echelon Gaussian elimination (zero sampling), independently certified by an explicit dual linear functional $\ell_r \in (\F_2^{64})^*$ satisfying $\ell_r(V_m + \gamma_*^r V_m) = \{0\}$ and $\ell_r((\gamma_*^r + 1)x^m) = 1$, verifies $(\gamma_*^r + 1)x^m \notin V_m + \gamma_*^r V_m$ for every $1 \le r < 256$ and every $m \in \{14, 15, \dots, 20\}$ (and literal full-domain enumeration independently confirms all $2^{21} = 2{,}097{,}152$ nonzero points in $\code{BF64}^*$ are pairwise distinct for both $(s = 64, m = 15)$ and $(s = 128, m = 14)$, reproducible via the companion verification script \code{verify\_bf64\_multipliers.py}). Since $0 \notin C_0$ and $\gamma_* \ne 0$, every $C_i$ avoids $0$. Parts~(2) and~(3) follow directly from $\F_2$-linearity of multiplication by $\gamma^i$ and invertibility of the $3 \times 3$ Vandermonde matrix over $\F_4$ in characteristic~$2$, with exact $\F_2$ rank verification in \code{BF64}.
 \end{proof}
 
-\subsection{Theorem~A: Explicit Constant-Free Constant-Operator MCA (\texorpdfstring{$D_Z = 0$}{DZ = 0})}
+\subsection{Theorem~A: Constant-Operator Curve-Explained CA (\texorpdfstring{$D_Z = 0$}{DZ = 0})}
 \label{sec:thmA}
 
-We now state our flagship mutual correlated agreement theorem for curves of degree $d \ge 1$ over any shift-chain code $\FRS_{s,\omega}$ (including characteristic-2 $\AFRS_{s,x}$). Fix received words $u_0, \dots, u_d \in (K^s)^M$, defining the parameter curve $u(r) := \sum_{\ell = 0}^d r^\ell u_\ell \in (K^s)^M$ for $r \in K$. A codeword curve $F(Z) = \sum_{\ell = 0}^d Z^\ell F_\ell$ ($F_\ell \in K[X]_{< k}$) agrees globally with $u$ on block $j$ if $\Enc(F_\ell)_j = (u_\ell)_j$ for every $\ell = 0, \dots, d$; write $S^*(F)$ for the set of globally agreeing blocks.
+We now state our flagship curve-explained correlated agreement theorem for curves of degree $d \ge 1$ over any shift-chain code $\FRS_{s,\omega}$ (including characteristic-$2$ $\AFRS_{s,\gamma}$). Fix received words $u_0, \dots, u_d \in (K^s)^M$, defining the parameter curve $u(r) := \sum_{\ell = 0}^d r^\ell u_\ell \in (K^s)^M$ for $r \in K$. A codeword curve $F(Z) = \sum_{\ell = 0}^d Z^\ell F_\ell$ ($F_\ell \in K[X]_{< k}$) agrees globally with $u$ on block $j$ if $\Enc(F_\ell)_j = (u_\ell)_j$ for every $\ell = 0, \dots, d$; write $S^*(F)$ for the set of globally agreeing blocks.
 
-\intuition{In standard bivariate interpolation, allowing the shift operator $(A_1, \dots, A_t)$ to depend on the curve parameter $Z$ creates a determinant denominator $P(Z)$ of degree $O(k D_Z)$, forcing an $O(N/|K|)$ error term. If instead we keep the shift operator completely \emph{constant} in $Z$ ($D_Z = 0$), the linear-algebraic kernel basis $H_1(X), \dots, H_m(X)$ has zero $Z$-denominators! That drops the MCA soundness error to strictly sub-$N/|K|$ at zero proximity slack and $O(1/|K|)$ completely independent of $N$ with tiny slack $\eta$, eliminating the $N = 2^{24}$ field-width cliff and unlocking \code{KoalaBear.Ext5} at $128$-bit security. The entire proof is machine-checked in Lean~4.36.0.}
+\intuition{In standard bivariate interpolation, allowing the shift operator $(A_1, \dots, A_t)$ to depend on the curve parameter $Z$ creates a determinant denominator $P(Z)$ of degree $O(k D_Z)$, forcing an $N$-dependent error numerator. If instead we keep the shift operator completely \emph{constant} in $Z$ ($D_Z = 0$), the linear-algebraic kernel basis $H_1(X), \dots, H_m(X)$ has zero $Z$-denominators! That drops the unexplained-parameter bound to strictly sub-linear $O(N/(s|K|))$ at zero proximity slack, and to $O(1/|K|)$ completely independent of $N$ under proportional proximity slack $A - A_{\mathrm{CA}} + 1 \ge \eta M$. The entire proof is machine-checked in Lean~4.36.0.}
 
-\begin{theorem}[Theorem~A: Constant-Operator MCA, Machine-Checked in Lean~4]
+\begin{theorem}[Theorem~A: Constant-Operator Curve-Explained Correlated Agreement]
 \label{thm:thmA}
-Let $K$ be any commutative field (prime or characteristic~$2$), and let $C = \FRS_{s,\omega}(\alpha, k)$ be a shift-chain code with $M$ blocks ($N = s M$, $1 \le k < N$, $\ord(\omega) \ge k$, and $s M$ distinct points $\omega^i \alpha_j$). Fix $1 \le t \le s$, curve degree $d \ge 1$, and received curve $u(r) = \sum_{\ell=0}^d r^\ell u_\ell \in (K^s)^M$. Choose integers $D \ge 0$ and $1 \le A_{\mathrm{CA}} \le A \le M$ satisfying
+Let $K$ be any commutative field (prime or characteristic~$2$), and let $C = \FRS_{s,\omega}(\alpha, k)$ be a shift-chain code of $M$ folded blocks ($N = s M$, $1 \le k < N$, $\ord(\omega) \ge k$, with $s M$ distinct points $\omega^i \alpha_j$). Fix $1 \le t \le s$, curve degree $d \ge 1$, and received curve $u(r) = \sum_{\ell=0}^d r^\ell u_\ell \in (K^s)^M$. Choose integers $D \ge 0$ and $1 \le A_{\mathrm{CA}} \le A \le M$ satisfying
 \begin{equation}
 \label{eq:thmA-cond}
   (d + 1) M (s - t + 1) \;<\; (d + 1)(D + k) + t (D + 1), \qquad
@@ -629,18 +652,34 @@ Let $G \subseteq K$ be any finite set of \emph{unexplained good parameters} $r \
 \end{equation}
 \end{theorem}
 
-\begin{corollary}[Zero-Slack Sub-$N/|K|$ and $\eta$-Slack $O(1/|K|)$ Soundness]
+\begin{corollary}[Proportional-Slack $O(1/|K|)$, Zero-Slack $O(N/(s|K|))$, and Standard Correlated Agreement]
 \label{cor:thmA}
 Write $\alpha := A / M$, $\rho := k / N$, and $\delta := 1 - \alpha$. Condition~\eqref{eq:thmA-cond} is satisfied up to the exact decoding radius
 \[
   \delta \;<\; \frac{t}{t + d + 1}\!\left(1 - \frac{s \rho}{s - t + 1}\right).
 \]
-For any finite field $K$, bound~\eqref{eq:thmA-bound} yields explicit, constant-free soundness:
+For any finite field $K$, bound~\eqref{eq:thmA-bound} yields explicit, constant-free error bounds:
 \begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
-  \item \textbf{Zero proximity slack ($A_{\mathrm{CA}} = A$):} $\displaystyle \frac{|G|}{|K|} \;\le\; \frac{d}{s \cdot (\alpha - \rho)^{t - 1}} \cdot \frac{N}{|K|}$ (strictly sub-$N/|K|$ by $1/s$).
-  \item \textbf{$\eta$-slack ($A - A_{\mathrm{CA}} + 1 \ge \eta M$):} $\displaystyle \frac{|G|}{|K|} \;\le\; \frac{d}{(\alpha - \rho)^{t - 1} \cdot \eta} \cdot \frac{1}{|K|}$ ($O(1/|K|)$, independent of $N$).
+  \item \textbf{Proportional proximity slack ($A - A_{\mathrm{CA}} + 1 \ge \eta M$ for fixed $\eta > 0$):}
+  \[
+    \frac{|G|}{|K|} \;\le\; \frac{d}{(\alpha - \rho)^{t - 1} \cdot \eta} \cdot \frac{1}{|K|} \;=\; O\!\left(\frac{1}{|K|}\right) \qquad (\text{independent of } N).
+  \]
+  \item \textbf{Zero proximity slack ($A_{\mathrm{CA}} = A$):}
+  \[
+    \frac{|G|}{|K|} \;\le\; \frac{d}{s \cdot (\alpha - \rho)^{t - 1}} \cdot \frac{N}{|K|} \;=\; O\!\left(\frac{N}{s |K|}\right) \qquad (\text{strictly sub-linear in } N \text{ by } 1/s).
+  \]
+  \item \textbf{Implied standard correlated agreement:} Whenever a finite set $G_0 \subseteq K$ of good parameters (each admitting $f_r \in K[X]_{< k}$ agreeing with $u(r)$ on $\ge A$ blocks) exceeds the bound in~\eqref{eq:thmA-bound}, there exists a degree-$\le d$ codeword curve $F$ with $|S^*(F)| \ge A_{\mathrm{CA}}$ (machine-checked directly in \code{FRSKernel.frs\us constant\us operator\us ca}).
 \end{enumerate}
 \end{corollary}
+
+\begin{remark}[Comparison with WHIR Definition~4.8 Mutual Correlated Agreement and Lean Naming]
+\label{rem:whir-mca}
+It is important to distinguish the exact property proved by Theorems~\ref{thm:thmA} and~\ref{thm:thmB} from \emph{mutual correlated agreement} (MCA) in its standard sense (e.g.\ Hab\"ock~\cite{Hab24} and WHIR~\cite[Definition~4.8]{ACFY25}).
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{What Theorems~\ref{thm:thmA} and~\ref{thm:thmB} prove:} Outside the bounded set $G$ of unexplained parameters, every good parameter $r \in K$ and every codeword $f_r \in K[X]_{< k}$ agreeing with $u(r)$ on some witness block set $S_r$ ($|S_r| \ge A$) equals $F(r)$ for some degree-$\le d$ codeword curve $F$ whose global agreement set $S^*(F)$ has size $|S^*(F)| \ge A_{\mathrm{CA}}$. However, $S^*(F)$ is \emph{not} guaranteed to equal or contain $r$'s individual witness set $S_r$. In contrast, WHIR~\cite[Definition~4.8]{ACFY25} requires the global correlated-agreement set to witness proximity mutually with the per-parameter agreement sets. Our curve-explained correlated agreement is therefore strictly weaker than WHIR Definition~4.8 MCA, while strictly stronger than bare correlated agreement (which it implies immediately as Corollary~\ref{cor:thmA}(3) and Corollary~\ref{cor:thmB}(3)).
+  \item \textbf{Transparent Lean identifier note:} In our accompanying Lean~4.36.0 codebase \code{FRSKernel/}, several files and theorems retain the historical substring \code{MCA} or \code{mca}, namely \code{Linear\allowbreak MCA\allowbreak Reduction.lean}, \code{Theorem\allowbreak BMCA.lean}, \code{frs\us constant\us operator\us mca}, \code{frs\us linear\us operator\us mca\us theorem\us b}, \code{cert\allowbreak TheoremA\us implies\us mca\us soundness}, and \code{cert\allowbreak TheoremB\us implies\us mca\us soundness}. Every one of these declarations formalizes the exact curve-explained correlated agreement (unexplained-parameter) statement of Theorems~\ref{thm:thmA} and~\ref{thm:thmB}, while \code{frs\us constant\us operator\us ca} and \code{frs\us linear\us operator\us ca\us theorem\us b} formalize the implied standard correlated agreement statement.
+\end{enumerate}
+\end{remark}
 
 \paragraph{Proof overview (five steps, all formalized in \code{FRSKernel}).}
 The complete self-contained proof in App.~\ref{app:thmA-proof} follows five clean algebraic steps:
@@ -652,40 +691,60 @@ The complete self-contained proof in App.~\ref{app:thmA-proof} follows five clea
   \item \emph{Left inverse and double-counting:} Apply a $Z$-independent left inverse $B_T$ to define a canonical candidate curve $F^{(T)}(Z, X)$ for each full-rank $T$. Every unexplained $r \in G$ disagrees with $F^{(T)}$ on at least $A - A_{\mathrm{CA}} + 1$ blocks of $S_r$, while each fixed $(T, j)$ with $j \notin S^*(F^{(T)})$ holds for at most $d$ values of $r$. Double-counting pairs $(r, (T, j))$ yields~\eqref{eq:thmA-bound}.
 \end{enumerate}
 
-\subsection{Theorem~B: Capacity-Optimal Strictly Linear-in-\texorpdfstring{$N$}{N} MCA (\texorpdfstring{$D_Z \ge 1$}{DZ >= 1})}
+\subsection{Theorem~B: Capacity-Approaching Curve-Explained CA (\texorpdfstring{$D_Z \ge 1$}{DZ >= 1})}
 \label{sec:thmB}
 
-At $d = 1$ (lines), Theorem~A reaches radius $\frac{t}{t + 2}(1 - \frac{s\rho}{s - t + 1})$, which already surpasses both the Johnson bound and $72.00$ bits on \code{KoalaBear.Ext5} and \code{BF64.Ext3}. On wider fields such as \code{KoalaBear.Ext6} ($185.93$ bits) and \code{BF64.Ext3} ($192.00$ bits), allowing the shift operator $(A_1(Z, X), \dots, A_t(Z, X))$ to have a small constant $Z$-degree $D_Z \ge 1$ upgrades the leading factor from $\frac{t}{t + 2}$ to the full Guruswami-Wang / Chen-Zhang capacity radius $\frac{t}{t + 1}$ at moderate folding widths $s \in \{16, 32\}$.
+At $d = 1$ (lines), Theorem~A reaches radius $\frac{t}{t + 2}(1 - \frac{s\rho}{s - t + 1})$, which already surpasses both the Johnson bound and $72.00$ bits on \code{KoalaBear.Ext5} and \code{BF64.Ext3}. On wider fields such as \code{KoalaBear.Ext6} ($185.93$ bits) and \code{BF64.Ext3} ($192.00$ bits), allowing the shift operator $(A_1(Z, X), \dots, A_t(Z, X))$ to have a small constant $Z$-degree $D_Z \ge 1$ upgrades the leading factor from $\frac{t}{t + 2}$ to the full Guruswami-Wang / Chen-Zhang capacity-approaching radius $\frac{t}{t + 1}$ at moderate folding widths $s \in \{16, 32\}$.
 
-\intuition{Letting the shift operator vary slowly with $Z$ (degree $D_Z = O(d/\varepsilon_c)$) recovers the full capacity-approaching radius $\frac{t}{t+1}(1 - \frac{s\rho}{s-t+1})$ over any field. Naive rational back-substitution would blow up the $Z$-degree quadratically to $O(k^2 D_Z)$; instead, clearing the lower-triangular product denominator $P(Z)$ inductively keeps the numerator degree strictly linear at $k D_Z + d$, and clearing matrix inverses via the adjugate preserves every bad point without losing singular fibers.}
+\intuition{Letting the shift operator vary slowly with $Z$ (degree $D_Z = O(d/\varepsilon_c)$) recovers the capacity-approaching radius $\frac{t}{t+1}(1 - \frac{s\rho}{s-t+1})$ over any field. Naive rational back-substitution would blow up the $Z$-degree quadratically to $O(k^2 D_Z)$; instead, clearing the lower-triangular product denominator $P(Z)$ inductively keeps the numerator degree strictly linear at $k D_Z + d$, and clearing matrix inverses via the adjugate preserves every bad point without losing singular fibers. Under proportional proximity slack $A - A_{\mathrm{CA}} + 1 \ge \eta M$, this yields strictly linear $O(N/|K|)$ error.}
 
-\begin{theorem}[Theorem~B: Capacity-Optimal Strictly Linear-in-$N$ MCA, Machine-Checked in Lean~4]
+\begin{theorem}[Theorem~B: Capacity-Approaching Curve-Explained Correlated Agreement]
 \label{thm:thmB}
 Under the setup of Theorem~\ref{thm:thmA}, let $R := M (s - t + 1)$ and choose integers $D \ge 0$, $D_Z \ge 1$, and $1 \le A_{\mathrm{CA}} \le A \le M$ such that $\Delta := (t + 1) D + k + t - R > 0$, $D + k \le A (s - t + 1)$, $k \le A_{\mathrm{CA}} s$ (automatic whenever $A_{\mathrm{CA}} = A$), and
 \begin{equation}
 \label{eq:thmB-cond}
   d \cdot (R - D - k) \;<\; \Delta \cdot (D_Z + 1).
 \end{equation}
-Then over any commutative field $K$ (prime or characteristic~$2$), every finite set $G \subseteq K$ of unexplained good parameters satisfies the exact linear-in-$N$ bound
+Then over any commutative field $K$ (prime or characteristic~$2$), every finite set $G \subseteq K$ of unexplained good parameters satisfies the exact bound
 \begin{equation}
 \label{eq:thmB-bound}
   |G| \;\le\; \left(1 + \frac{t \cdot M / (A - A_{\mathrm{CA}} + 1) + (t - 1)}{\bigl((A - \lfloor (k - 1)/s \rfloor)/M\bigr)^{t - 1}}\right) \cdot \bigl(k D_Z + d\bigr).
 \end{equation}
 \end{theorem}
 
-Asymptotically,~\eqref{eq:thmB-cond} holds for every $\delta < \frac{t}{t+1}(1 - \frac{s\rho}{s - t + 1}) - \varepsilon_c$ with $D_Z = O(d / \varepsilon_c)$ independent of $N$, yielding strictly linear $O(N / |K|)$ MCA soundness across both prime and binary fields. Theorem~\ref{thm:thmB} is fully formalized end-to-end in \code{FRSKernel/TheoremBMCA.lean} ($5{,}006$ LOC, $204$ declarations, zero external dependencies, passing \code{leanchecker} and \code{leanchecker-paranoid}), with the complete proof (cleared-numerator induction, adjugate pole-clearing, Lagrange polynomiality descent, and three subtleties closed by Lean~4) given in App.~\ref{app:thmB-proof}.
+\begin{corollary}[Proportional-Slack $O(N/|K|)$, Zero-Slack $O(N^2/(s|K|))$, and Standard Correlated Agreement]
+\label{cor:thmB}
+Write $\alpha := A / M$, $\rho := k / N$, and $\delta := 1 - \alpha$. Condition~\eqref{eq:thmB-cond} holds for every $\delta < \frac{t}{t+1}(1 - \frac{s\rho}{s - t + 1}) - \varepsilon_c$ with $D_Z = O(d / \varepsilon_c)$ independent of $N$ (approaching capacity $1 - \rho$ as $t, s/t \to \infty$). For any finite field $K$, bound~\eqref{eq:thmB-bound} yields:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{Proportional proximity slack ($A - A_{\mathrm{CA}} + 1 \ge \eta M$ for fixed $\eta > 0$):} $M / (A - A_{\mathrm{CA}} + 1) \le 1/\eta$, giving strictly linear-in-$N$ error
+  \[
+    \frac{|G|}{|K|} \;\le\; \left(1 + \frac{t / \eta + (t - 1)}{(\alpha - \rho)^{t - 1}}\right) \cdot \frac{\rho N D_Z + d}{|K|} \;=\; O\!\left(\frac{N}{|K|}\right).
+  \]
+  \item \textbf{Zero proximity slack ($A_{\mathrm{CA}} = A$):} $M / (A - A_{\mathrm{CA}} + 1) = M = N/s$, giving
+  \[
+    \frac{|G|}{|K|} \;\le\; \left(1 + \frac{t (N / s) + (t - 1)}{(\alpha - \rho)^{t - 1}}\right) \cdot \frac{\rho N D_Z + d}{|K|} \;=\; O\!\left(\frac{N^2}{s |K|}\right),
+  \]
+  which still fits comfortably inside $186$b to $192$b fields on concrete domains $N \in \{2^{20}, 2^{21}, 2^{24}\}$ in our zero-axiom Lean~4 certificates.
+  \item \textbf{Implied standard correlated agreement:} Whenever a finite set $G_0 \subseteq K$ of good parameters exceeds~\eqref{eq:thmB-bound}, there exists a degree-$\le d$ codeword curve $F$ with $|S^*(F)| \ge A_{\mathrm{CA}}$ (machine-checked directly in \code{FRSKernel.TheoremBMCA.frs\us linear\us operator\us ca\us theorem\us b}).
+\end{enumerate}
+\end{corollary}
+
+Theorem~\ref{thm:thmB} is fully formalized end-to-end in \code{FRSKernel/TheoremBMCA.lean} ($5{,}006$ LOC, $204$ declarations, zero external dependencies, passing \code{leanchecker} and \code{leanchecker-paranoid}), with the complete proof (cleared-numerator induction, adjugate pole-clearing, Lagrange polynomiality descent, and three subtleties closed by Lean~4) given in App.~\ref{app:thmB-proof}.
 
 \paragraph{Why both Theorems~A and~B are structurally essential.}
-In Theorem~\ref{thm:thmB} ($D_Z \ge 1$), the linear factor $k D_Z + d \ge 2^{19}$ absorbs at least $19$ bits of field width at $N = 2^{20}, \rho = 1/2$, requiring $\ge 174.53$ bits at $128$-bit zero-PoW security (strictly exceeding \code{KoalaBear.Ext5}'s $154.94$ bits). Consequently, Theorem~\ref{thm:thmA} ($D_Z = 0$, $O(1/|K|)$) is what unlocks the flagship \code{KoalaBear.Ext6} $\to$ \code{Ext5} field-width drop at $128$-bit zero-PoW ($229.69$~KiB across $N = 2^{20}$ to $2^{24}$), whereas Theorem~\ref{thm:thmB} ($D_Z \ge 1$, $O(N/|K|)$) delivers the sharpest capacity-optimal bounds on \code{KoalaBear.Ext5} at $100$-bit zero-PoW ($176.19$~KiB), \code{KoalaBear.Ext6} at $128$-bit zero-PoW ($224.44$~KiB at $N = 2^{20}$ and $325.84$~KiB at $N = 2^{24}$), and characteristic-2 \code{BF64.Ext3} up to $99.58$ bits ($+34.94$ bits above the $64.64$-bit char-2 wall).
+In Theorem~\ref{thm:thmB} ($D_Z \ge 1$), the linear factor $k D_Z + d \ge 2^{19}$ absorbs at least $19$ bits of field width at $N = 2^{20}, \rho = 1/2$, pushing every beyond-Johnson configuration ($s \ge 16$) strictly above \code{KoalaBear.Ext5}'s $154.94$ bits at $\lambda = 128$-bit zero-PoW targets (requiring $\ge 159$ bits even at maximal slack $A_{\mathrm{CA}} = \lceil k/s \rceil$, and $176.13$ to $179.03$ bits at zero slack for the Pareto-optimal $s \in \{16, 32\}$ entries of Table~\ref{tab:pareto-main}). Consequently, Theorem~\ref{thm:thmA} ($D_Z = 0$) is what enables $128$-bit zero-PoW parameter certificates on \code{KoalaBear.Ext5} across $N = 2^{20}$ to $2^{24}$ ($229.69$~KiB modeled proof size at $N = 2^{20}$), whereas Theorem~\ref{thm:thmB} ($D_Z \ge 1$) delivers the sharpest capacity-approaching parameter certificates on \code{KoalaBear.Ext5} at $100$-bit zero-PoW ($176.19$~KiB modeled), \code{KoalaBear.Ext6} at $128$-bit zero-PoW ($224.44$~KiB at $N = 2^{20}$ and $325.84$~KiB at $N = 2^{24}$ modeled), and characteristic-$2$ \code{BF64.Ext3} up to $99.58$ bits ($+34.94$ bits above the $64.64$-bit plain-RS char-2 baseline, using $\gamma_* = x^{19} + 1$ at $s = 128$).
 
 \FloatBarrier
 
 % =============================================================================
-\section{Honest Merkle Engineering and Pure-Kernel Lean~4.36.0 Verification}
+\section{Honest Merkle Modeling and Pure-Kernel Lean~4.36.0 Verification}
 \label{sec:engineering}
 % =============================================================================
 
-Mathematical radius alone does not shrink a zkVM proof: packing $s$ field elements into one Merkle leaf cuts tree height by $\log_2 s$ hashes per query, but increases leaf payload by $s$ field words. A serious systems evaluation must measure net deduplicated Merkle proof size apples-to-apples, including honest negative results.
+Mathematical radius alone does not shrink a zkVM proof: packing $s$ field elements into one Merkle leaf cuts tree height by $\log_2 s$ hashes per query, but increases leaf payload by $s$ field words. A serious systems evaluation must measure net deduplicated Merkle proof size apples-to-apples, including honest negative results and clear scoping of what is proved versus modeled.
+
+\paragraph{Scope of parameter certificates and modeled protocol estimates.}
+All proof-size comparisons and bit-score benchmarks in Sections~\ref{sec:honest-negative} and~\ref{sec:pareto} (and Appendix~\ref{app:certs-pareto}) combine (i)~machine-checked \emph{single-round algebraic parameter certificates} for Round-0 curve-explained correlated agreement ($|G| \cdot 2^\lambda \le |K|$ from Theorems~\ref{thm:thmA} and~\ref{thm:thmB}) together with single-round spot-check query bounds ($(A_{\mathrm{ver}}/M)^q \le 2^{-\lambda}$), and (ii)~a \emph{deduplicated Merkle proof-size model} for Round-0 folded WHIR/STIR architectures using standard rate-halving $s = 1$ inner rounds. These results do \emph{not} constitute a complete end-to-end interactive security reduction for modified multi-round WHIR or STIR protocols: existing WHIR soundness reductions~\cite{ACFY25} invoke mutual correlated agreement in the stronger sense of WHIR Definition~4.8 (Remark~\ref{rem:whir-mca}), plus full multi-round out-of-domain and folding transcript composition. Likewise, the binary \code{BF64.Ext3} scores ($79.80$b to $99.58$b) compare single-round $128$-query algebraic parameter certificates for modified folded $\AFRS_{s,\gamma}$ codes against the plain-RS ($s = 1$) Proximity Prize benchmark ($64.64$b).
 
 \subsection{Honest Negative Result: Why Constant-Rate \texorpdfstring{$\FRS_s$}{FRS}-FRI Loses}
 \label{sec:honest-negative}
@@ -715,14 +774,14 @@ Table~\ref{tab:neg-fri} exposes a critical systems lesson: \textbf{constant-rate
 \paragraph{The Co-Design Law.}
 Pair shift-chain $\FRS_s$ with \emph{rate-halving} STIR~\cite{ACFY24} or WHIR~\cite{ACFY25} ($\rho_0 \to \rho_0/2 \to \rho_0/4 \to \dots$). Then $\FRS_s$ is used \emph{exclusively in Round~0 on base-field leaves} ($4$~bytes per element in \code{KoalaBear}, $8$~bytes in \code{BF64}). From Round~1 onward, the code rate halves to $\rho_1 \le 1/4$, where standard $s = 1$ Johnson radius ($1 - \sqrt{1/4} = 0.5000$, then $0.6464$, $0.7500$) already exceeds Round~0's folded radius! Every doubling of $s$ in Round~0 saves $32$~bytes of Merkle path per query while adding only $s \cdot w_{\mathrm{base}}$ bytes of base-field leaf, creating a crisp U-shaped Pareto optimum at $s = 32$ for $4$-byte base fields (\code{KoalaBear}) and $s = 16$ for $8$-byte base fields (\code{BF64}).
 
-\subsection{U-Shaped Pareto Optimum and the \code{Ext6} \texorpdfstring{$\to$}{to} \code{Ext5} Field-Width Drop}
+\subsection{U-Shaped Pareto Curve and Modeled \code{Ext6} \texorpdfstring{$\to$}{to} \code{Ext5} Comparison}
 \label{sec:pareto}
 
-Table~\ref{tab:pareto-main} and Fig.~\ref{fig:pareto} compare Round-0 $\FRS_s$-WHIR/STIR against Plain-RS WHIR/STIR (identical $s = 1, a = 4$ rate-halving inner rounds; Arch~1 opens $1 \cdot s$ base-field leaves in Round~0 versus $1 \cdot 1$ for Plain-RS, while Arch~2 opens $2 \cdot s$ versus $2 \cdot 1$). Every entry enforces strict $\lambda = 128$-bit algebraic MCA soundness (zero PoW on folding) and uses the conservative effective verification radius $\delta_{\mathrm{ver}} = 1 - A_{\mathrm{ver}}/M$.
+Table~\ref{tab:pareto-main} and Fig.~\ref{fig:pareto} compare modeled Round-0 $\FRS_s$-WHIR/STIR proof sizes against Plain-RS WHIR/STIR (identical $s = 1, a = 4$ rate-halving inner rounds; Arch~1 opens $1 \cdot s$ base-field leaves in Round~0 versus $1 \cdot 1$ for Plain-RS, while Arch~2 opens $2 \cdot s$ versus $2 \cdot 1$). Every folded entry enforces a strict $\lambda = 128$-bit zero-PoW single-round curve-explained correlated agreement parameter certificate (using $\gamma = x$ for $s \le 48$ and $\gamma_* = x^{19} + 1$ of Theorem~\ref{thm:afrs} for $s = 64$ on \code{BF64}) and uses the conservative effective verification radius $\delta_{\mathrm{ver}} = 1 - A_{\mathrm{ver}}/M$.
 
 \begin{table}[htbp]
 \centering
-\caption{Deduplicated Merkle Pareto comparison for Round-0 $\FRS_s$-WHIR / $\AFRS_{s,x}$-STIR ($N = 2^{20}$, $\rho = 1/2$, $\lambda = 128$-bit zero-PoW; \code{KB} denotes \code{KoalaBear}). Bold rows mark the Arch~1 Pareto optimum per field. Full multi-rate ($\rho \in \{1/2, 1/4, 1/8\}$), multi-domain ($N \in \{2^{20}, 2^{22}, 2^{24}\}$), and $100$-bit tables appear in App.~\ref{app:certs-pareto}.}
+\caption{Modeled deduplicated Merkle Pareto comparison for Round-0 $\FRS_s$-WHIR / $\AFRS_{s,\gamma}$-STIR ($N = 2^{20}$, $\rho = 1/2$, $\lambda = 128$-bit zero-PoW single-round algebraic parameter certificates; \code{KB} denotes \code{KoalaBear}; \code{BF64} $s = 64$ uses $\gamma_* = x^{19} + 1$ from Thm.~\ref{thm:afrs}). Bold rows mark the Arch~1 modeled optimum per field. Full multi-rate ($\rho \in \{1/2, 1/4, 1/8\}$), multi-domain ($N \in \{2^{20}, 2^{22}, 2^{24}\}$), and $100$-bit tables appear in App.~\ref{app:certs-pareto}.}
 \label{tab:pareto-main}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
@@ -829,21 +888,22 @@ Table~\ref{tab:pareto-main} and Fig.~\ref{fig:pareto} compare Round-0 $\FRS_s$-W
     \end{tabular}
   };
 \end{tikzpicture}
-\caption{U-shaped deduplicated Merkle Pareto curve for Round-0 $\FRS_s$-WHIR / $\AFRS_{s,x}$-STIR ($N = 2^{20}$, $\rho = 1/2$, $128$-bit zero-PoW). Shorter authentication paths and fewer queries drive proof size down to an exact optimum ($s = 32$ for $4$-byte \code{KoalaBear}; $s = 16$ for $8$-byte \code{BF64}) before base-field leaf width rises at $s = 64$.}
+\caption{Modeled U-shaped deduplicated Merkle Pareto curve for Round-0 $\FRS_s$-WHIR / $\AFRS_{s,\gamma}$-STIR ($N = 2^{20}$, $\rho = 1/2$, $128$-bit zero-PoW single-round parameter certificates). Shorter authentication paths and fewer queries drive modeled proof size down to an exact optimum ($s = 32$ for $4$-byte \code{KoalaBear}; $s = 16$ for $8$-byte \code{BF64}) before base-field leaf width rises at $s = 64$.}
 \label{fig:pareto}
 \end{figure}
 
-Three engineering takeaways stand out from Table~\ref{tab:pareto-main} and the full multi-domain matrix in App.~\ref{app:certs-pareto}:
+\FloatBarrier
+Three modeling takeaways stand out from Table~\ref{tab:pareto-main} and the full multi-domain matrix in App.~\ref{app:certs-pareto} (subject to the protocol-reduction scope noted above):
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Dropping \code{KoalaBear.Ext6} to \code{Ext5} at $128$-bit zero-PoW:} Because Theorem~A has $O(1/|K|)$ scaling, \code{KoalaBear.Ext5} ($154.94$ bits, completely blocked in plain-RS beyond-Johnson) unlocks across $N = 2^{20}, 2^{22}, 2^{24}$. At $s = 32, t = 5$, \code{Ext5} achieves $229.69$~KiB at $N = 2^{20}$, beating \code{Ext6} Johnson ($248.56$~KiB) by $18.87$~KiB and even \code{Ext6} $72.00$b ($239.92$~KiB) by $10.23$~KiB, while cutting verifier hashes by $1{,}352$, folded RAM by $16.7\%$, and prover extension multiplications by roughly $30\%$.
-  \item \textbf{Strongest net savings on \code{KoalaBear.Ext6} and \code{BF64.Ext3}:} On \code{KoalaBear.Ext6}, $s = 32, t = 4$ (Theorem~B) cuts proofs to $224.44$~KiB ($-24.12$~KiB at $2^{20}$, $-27.63$~KiB at $2^{22}$, $-31.07$~KiB at $2^{24}$) and removes the $N = 2^{24}$ budget cliff completely. On binary \code{BF64.Ext3}, $s = 16, t = 3$ cuts proofs to $239.69$~KiB ($-9.87$ to $-13.16$~KiB, $-1{,}198$ to $-1{,}303$ hashes).
-  \item \textbf{Honest $100$-bit trade-off on $8$-byte base fields:} At $100$-bit zero-PoW security (App.~\ref{app:certs-pareto}), Theorem~A unlocks \code{KoalaBear.Ext4} ($123.95$b) with net savings ($180.72$~KiB, $-9.81$~KiB, $-1{,}059$ hashes). On $8$-byte $128$-bit fields (\code{Goldilocks.Ext2} and \code{BF64.Ext2}), Theorem~A achieves beyond-Johnson radius ($0.3488$, cutting queries from $200$ to $162$) and saves verifier hashes, but $8$-byte base leaves cause a slight $+1.29$ to $+9.00$~KiB proof-size overhead unless moving to \code{BF64.Ext3}.
+  \item \textbf{Modeled \code{KoalaBear.Ext6} $\to$ \code{Ext5} field-width drop at $128$-bit zero-PoW targets:} Because Theorem~A avoids $Z$-degree denominators, \code{KoalaBear.Ext5} ($154.94$ bits, blocked in plain-RS beyond-Johnson) admits $128$-bit zero-PoW parameter certificates across $N = 2^{20}, 2^{22}, 2^{24}$. At $s = 32, t = 5$, \code{Ext5} yields $229.69$~KiB modeled proof size at $N = 2^{20}$, improving on \code{Ext6} Johnson ($248.56$~KiB) by $18.87$~KiB and on \code{Ext6} $72.00$b ($239.92$~KiB) by $10.23$~KiB, while reducing modeled verifier hashes by $1{,}352$, folded RAM by $16.7\%$, and prover extension multiplications by roughly $30\%$.
+  \item \textbf{Strongest modeled savings on \code{KoalaBear.Ext6} and \code{BF64.Ext3}:} On \code{KoalaBear.Ext6}, $s = 32, t = 4$ (Theorem~B) lowers modeled proofs to $224.44$~KiB ($-24.12$~KiB at $2^{20}$, $-27.63$~KiB at $2^{22}$, $-31.07$~KiB at $2^{24}$) without an $N = 2^{24}$ parameter cliff. On binary \code{BF64.Ext3}, $s = 16, t = 3$ lowers modeled proofs to $239.69$~KiB ($-9.87$ to $-13.16$~KiB, $-1{,}198$ to $-1{,}303$ hashes).
+  \item \textbf{Honest $100$-bit trade-off on $8$-byte base fields:} At $100$-bit zero-PoW parameter targets (App.~\ref{app:certs-pareto}), Theorem~A enables \code{KoalaBear.Ext4} ($123.95$b) certificates with modeled net savings ($180.72$~KiB, $-9.81$~KiB, $-1{,}059$ hashes). On $8$-byte $128$-bit fields (\code{Goldilocks.Ext2} and \code{BF64.Ext2}), Theorem~A certifies beyond-Johnson radius ($0.3488$, cutting modeled queries from $200$ to $162$) and saves verifier hashes, but $8$-byte base leaves cause a slight $+1.29$ to $+9.00$~KiB modeled proof-size overhead unless moving to \code{BF64.Ext3}.
 \end{itemize}
 
 \subsection{Pure-Kernel Lean~4.36.0 Verification (\code{FRSKernel}, 11,972 LOC)}
 \label{sec:lean}
 
-To place \emph{every} positive theorem of both escapes beyond subtle indexing, malicious-prover, rational-descent, or characteristic-2 edge cases, we formalized the entire paper end-to-end from scratch in $11{,}972$ lines of zero-dependency Lean~4.36.0. The suite comprises $11{,}879$ library lines and a $93$-line axiom audit covering $87$ exported declarations, built on Lean's core \code{Init} alone with no Mathlib, no ArkLib, zero \code{sorry}, zero custom axioms, and zero \code{native\_decide}. It covers $100\%$ of both escapes: Round-0/1/2 malicious-prover base-field descent, exact $|\mathcal{R}(U_1, U_1)| = p^3$, Theorem~A ($O(1/|K|)$), Theorem~B ($O(N/|K|)$), FRI-coset separation, and \textbf{twenty-eight} zero-axiom concrete zkVM declarations.
+To place the positive algebraic theorems of both escapes beyond subtle indexing, malicious-prover, rational-descent, or characteristic-$2$ edge cases, we formalized them end-to-end from scratch in $11{,}972$ lines of zero-dependency Lean~4.36.0. The suite comprises $11{,}879$ library lines and a $93$-line axiom audit covering $87$ exported declarations, built on Lean's core \code{Init} alone with no Mathlib, no ArkLib, zero \code{sorry}, zero custom axioms, and zero \code{native\_decide}. It formally verifies Theorems~\ref{thm:round0} to~\ref{thm:malicious-fri} (Round-0/1/2 malicious-prover base-field descent and exact $|\mathcal{R}(U_1, U_1)| = p^3$), Theorem~\ref{thm:separation} Parts~1 and~2 (shift-chain kernel lock and FRI-coset kernel blowup), Theorems~\ref{thm:thmA} and~\ref{thm:thmB} (curve-explained correlated agreement and implied standard correlated agreement; recall Remark~\ref{rem:whir-mca} on Lean identifiers containing \code{mca}), and \textbf{twenty-eight} zero-axiom concrete parameter certificates. (The negative counterexamples of Theorem~\ref{thm:descent-limits}, the NTT/block-folding layout of Theorem~\ref{thm:separation} Part~3, and the explicit \code{BF64} multipliers of Theorem~\ref{thm:afrs} are proved directly in the paper and verified by exact finite-field computation, including \code{verify\_bf64\_multipliers.py}.)
 
 \begin{table}[htbp]
 \centering
@@ -869,9 +929,9 @@ To place \emph{every} positive theorem of both escapes beyond subtle indexing, m
 All abstract algebraic theorems depend strictly on Lean's three standard logical axioms \code{[propext, Classical.choice, Quot.sound]}. Four core ratio-set and sibling-rejection equivalences require \textbf{zero axioms}, \code{fri\_coset\_kernel\_blowup} uses only \code{[propext, Quot.sound]}, and the parity-check and arithmetic soundness reductions use only \code{[propext]}. All \textbf{twenty-eight} concrete zkVM declarations depend on \textbf{zero axioms} (\code{[]}). Headline zero-axiom certificates (full tables in App.~\ref{app:certs-pareto}) include:
 \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
   \item \code{cert\us koalaExt4\us baseFieldDescent}, \code{cert\us koalaExt5\us baseFieldDescent}, \code{cert\us koalaExt6\us baseFieldDescent}, and \code{cert\us koalaExt8\us threeRound\us baseFieldDescent}: four zero-axiom certificates linked end-to-end to malicious-prover Round-0/1/2 FRI soundness, certifying $92.97$b (Round~1 on \code{Ext6}), $61.98$b (\code{Ext5}), $30.99$b (\code{Ext4}), and $30.99$b across three full rounds on \code{Ext8}.
-  \item \code{cert\us koalaExt5\us N20\us s32\us t5\us 128b} and \code{cert\us koalaExt5\us N24\us s32\us t5\us 128b}: end-to-end Theorem~A unlock of \code{KoalaBear.Ext5} at $128$-bit zero-PoW across $N = 2^{20}$ and $N = 2^{24}$ ($229.69$~KiB, eliminating the plain-RS budget cliff), plus \code{cert\us koalaExt5\us N20\us s64\us t7\us 128b} ($\delta = 0.3480 > 0.3229$, beating plain-RS $72.00$b on \code{Ext5} itself).
-  \item \code{cert\us bf64Ext3\us N21\us s64\us t8\us 128b\us thmA} and \code{cert\us thmB\us bf64\us ext3\us s128\us t8\us 99b}: end-to-end Theorem~A and Theorem~B instantiations on literal characteristic-2 \code{BF64.Ext3} ($N = 2^{21}$), certifying $\delta = 0.3509$ ($79.80$b, $+15.16$b above the $64.64$-bit char-2 wall) and $\delta = 0.4168$ ($99.58$b, $+34.94$b above the wall, $q = 165$), alongside \code{cert\us thmB\us bf64\us ext3\us s46\us t5} ($87.19$b on literal max $x^i$-disjoint $\AFRS_{46}$).
-  \item \code{cert\us thmB\us koala\us ext6\us s32\us t4}, \code{cert\us thmB\us koala\us ext6\us N24\us s32\us t4}, and \code{cert\us thmB\us koala\us ext5\us s32\us t4\us 100b}: end-to-end Theorem~B certifications of the Table~\ref{tab:pareto-main} Pareto optima ($224.44$~KiB at $N = 2^{20}$ and $325.84$~KiB at $N = 2^{24}$ on \code{KoalaBear.Ext6} at $128$b zero-PoW; $176.19$~KiB on \code{KoalaBear.Ext5} at $100$b zero-PoW).
+  \item \code{cert\us koalaExt5\us N20\us s32\us t5\us 128b} and \code{cert\us koalaExt5\us N24\us s32\us t5\us 128b}: end-to-end Theorem~A parameter certificates on \code{KoalaBear.Ext5} at $128$-bit zero-PoW across $N = 2^{20}$ and $N = 2^{24}$ ($229.69$~KiB modeled proof size at $N = 2^{20}$, with no $N = 2^{24}$ parameter cliff), plus \code{cert\us koalaExt5\us N20\us s64\us t7\us 128b} ($\delta = 0.3480 > 0.3229$, surpassing the plain-RS $72.00$b radius on \code{Ext5}).
+  \item \code{cert\us bf64Ext3\us N21\us s64\us t8\us 128b\us thmA} and \code{cert\us thmB\us bf64\us ext3\us s128\us t8\us 99b}: end-to-end Theorem~A and Theorem~B parameter certificates on literal characteristic-$2$ \code{BF64.Ext3} ($N = 2^{21}$, instantiated with the explicit primitive multiplier $\gamma_* = x^{19} + 1$ of Theorem~\ref{thm:afrs}), certifying $\delta = 0.3509$ ($79.80$b, $+15.16$b above the $64.64$-bit plain-RS char-2 baseline) and $\delta = 0.4168$ ($99.58$b, $+34.94$b above the plain-RS baseline, $q = 165$), alongside \code{cert\us thmB\us bf64\us ext3\us s46\us t5} ($87.19$b on literal $x^i$-disjoint $\AFRS_{46,x}$).
+  \item \code{cert\us thmB\us koala\us ext6\us s32\us t4}, \code{cert\us thmB\us koala\us ext6\us N24\us s32\us t4}, and \code{cert\us thmB\us koala\us ext5\us s32\us t4\us 100b}: end-to-end Theorem~B parameter certificates underlying the Table~\ref{tab:pareto-main} modeled optima ($224.44$~KiB at $N = 2^{20}$ and $325.84$~KiB at $N = 2^{24}$ on \code{KoalaBear.Ext6} at $128$b zero-PoW; $176.19$~KiB on \code{KoalaBear.Ext5} at $100$b zero-PoW).
 \end{itemize}
 
 \FloatBarrier
@@ -884,25 +944,25 @@ All abstract algebraic theorems depend strictly on Lean's three standard logical
 A natural question remains: why not stay with plain Reed-Solomon codes ($s = 1$) on structured domains $H_N$ and $V_d$ and simply prove tighter beyond-Johnson bounds directly? In our companion paper~\cite{Paper2}, we carry out a systematic algebraic, differential-geometric, and computational audit across twenty-seven distinct proof strategies for plain Reed-Solomon proximity past the Johnson bound. We summarize the four structural barriers here so the motivation for escaping via Sections~\ref{sec:descent} and~\ref{sec:frs} is transparent and self-contained.
 
 \paragraph{1. Explicit post-$0.625$ list-decoding witnesses and fixed-margin exponential lines.}
-Even inside $\alpha \in (0.625, 0.7071)$ on literal zkVM domains, structured subgroups $H_N$ and subspaces $V_d$ admit explicit $O(1)$ list-decoding clusters with no generic-domain analogue. Companion Paper~II constructs explicit twisted coset lifts giving $L = 9$ distinct codewords on literal KoalaBear $H_{18}$ at $69.19$ bits, $L = 12$ on literal \code{BF64} at $65.17$ bits (and $L = 315$ at $86.794$ bits), and multiplicative-coset witnesses with $L = 4$ on \code{BF64} at $\alpha = 0.7000$, alongside a $2$-adic folding equivalence linking FRI rounds directly back to the Johnson geometry. At fixed margin $r = A - k_{\mathrm{RS}} \ge 2$, a twisted capacity-lifting line on $H_N$ pushes $B_p^{\mathrm{non\text{-}CA}}$ exponentially to $2^{\Omega(N/r)}$ ($\approx 249.5\text{M} > 14.87\, N^{r+1}$ on $H_{64}$ at $r = 3$). Meanwhile, the continuous $e$-secant variety $\mathrm{Sec}_e(v_{M-1}(\mathbb{P}^1))$ fills $\mathbb{P}^{M-1}$ for every $\alpha \le 0.75$, blocking continuous secant-pencil Bezout bounds.
+Even inside $\alpha \in (0.625, 0.7071)$ on literal zkVM domains, structured subgroups $H_N$ and subspaces $V_d$ admit explicit $O(1)$ list-decoding clusters with no generic-domain analogue. Companion Paper~II constructs explicit twisted coset lifts giving $L = 9$ distinct codewords on literal KoalaBear $H_{18}$ at $69.19$ bits, $L = 12$ on literal \code{BF64} at $65.17$ bits (and $L = 315$ at $86.794$ bits), and multiplicative-coset witnesses with $L = 4$ on \code{BF64} at $\alpha = 0.7000$, alongside a $2$-adic folding equivalence linking FRI rounds directly back to the Johnson geometry. At fixed margin $r = A - k_{\mathrm{RS}} \ge 2$ over sufficiently large fields, a twisted capacity-lifting line on $H_N$ pushes $B_p^{\mathrm{non\text{-}CA}}$ exponentially to $2^{\Omega(N/r)}$ ($\approx 249.5\text{M} > 14.87\, N^{r+1}$ on $H_{64}$ at $r = 3$). Meanwhile, the continuous $e$-secant variety $\mathrm{Sec}_e(v_{M-1}(\mathbb{P}^1))$ fills $\mathbb{P}^{M-1}$ for every $\alpha \le 0.75$, blocking continuous secant-pencil Bezout bounds.
 
 \paragraph{2. Characteristic-2 canonical 4-square collapse and the surviving degree-5 obstruction.}
 In characteristic~$2$, the first derivative kernel $\ker(D_1)$ is generated by $X^2$, $Y^2$, and the invariant $U_0 = Y + X S$, where $S = Y'$. Companion Paper~II proves a canonical symmetric-square elimination theorem on \code{BF64} ($V_{21}$) that closes every higher-degree prime factor ($k_i \in \{3, 4, 5, 6\}$) and every $S$-independent stratum through $66.83$ bits, isolating a \emph{single} surviving degree-5 differential surface $P_0(X, Y) + P_1(X, Y) S = 0$. Exact $\F_{2^{16}}$ and $\F_{2^8}$ tests then show that one-pole and two-pole residue methods suffer exact pole-order cancellation (falling $1{,}098\times$ to $2{,}200\times$ short of the grid deficit). Sloped polygon boxes telescope to the same threshold, rational $S$-elimination loses $11\%$ to $20\%$ efficiency, and even a new characteristic-2 Hasse symbolic-power theorem leaves the moving-line grid balance strictly negative.
 
 \paragraph{3. Prime-field codimension-2 jet elimination and higher-order prolongation barriers.}
-Over prime fields, Companion Paper~II develops pure-kernel Lean~4.36.0 formalizations of linear Hasse differential-equation bounds and codimension-2 symbolic-power jet elimination ($3{,}978$ lines across three zero-sorry, standard-axiom modules audited by \code{\#print axioms}). These tools resolve linear differential obstructions and eliminate codimension-2 jet strata cleanly up to $71.65$ bits at order~$3$ and across all $53/53$ order-$4$ strata at $72.00$ bits. Closing the remaining nonlinear order-$3$ static-ODE stratum, however, hits sharp algebraic walls: higher-order prolongation boxes ($r = 4$ to $20$) miss symbolic-power exclusion by a constant factor ($< 0.692\times$), non-principal ideals break quotient additivity via site cancellation ($20/20$ in $\F_{1009}$), solution-restricted evaluation rank fails already at degree~$3$, and bivariate base-point perturbation collapses to order~$0$.
+Over prime fields, Companion Paper~II develops pure-kernel Lean~4.36.0 formalizations of linear Hasse differential-equation bounds and order-$3$ codimension-2 symbolic-power jet elimination ($3{,}978$ lines across three zero-sorry, standard-axiom modules audited by \code{\#print axioms}), resolving linear differential obstructions and eliminating order-$3$ codimension-2 jet strata cleanly up to $71.65$ bits, while a separate analytical and Python-verified order-$4$ extension closes all $53/53$ order-$4$ strata at $72.00$ bits. Closing the remaining nonlinear order-$3$ static-ODE stratum, however, hits sharp algebraic walls: higher-order prolongation boxes ($r = 4$ to $20$) miss symbolic-power exclusion by a constant factor ($< 0.692\times$), non-principal ideals break quotient additivity via site cancellation ($20/20$ in $\F_{1009}$), solution-restricted evaluation rank fails already at degree~$3$, and bivariate base-point perturbation collapses to order~$0$.
 
 \paragraph{4. Global matroid, combinatorial, and monodromy barriers.}
 Finally, global methods that avoid local derivatives altogether meet equally sharp walls on explicit domains $H_N$ and $V_d$:
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
   \item \emph{Derandomizing generic-domain matroid proofs~\cite{BGM23,AGL24}:} A one-parameter coset-degeneration theorem collapses all $N$ generic evaluation variables to a single variable $t$ ($750/750$ full-rank trials). Yet non-tight tuples define irreducible higher-degree hypersurfaces whose univariate specialization still vanishes at deterministic domain generators, including pair-free drops on \code{BF64} $V_4 = \F_{16}$ at $\alpha = 0.6875$ and spiked two-pole cyclotomic roots $t^2 - \omega_{16}^2$ on KoalaBear $H_{16}$ surviving $H_8$-equivariance.
   \item \emph{Combinatorial regularity and Berlekamp-Massey camouflage:} Combinatorial regularity thresholds miss $H_{18}$ by a factor of $2^{13{,}718}\times$, while balanced-disguise witnesses saturate full Sylvester rank and exhibit random-Sidon additive and multiplicative energies.
-  \item \emph{Global monodromy and Hurwitz genus:} While the canonical Hankel splitting cover shatters at $e = 2$ on $H_N$ (monodromy $(\Z/2)^{N/2 - 1}$ versus $S_{N-1}$), at every $e \ge 3, r \ge 2$ the cover on $H_N$ is geometrically irreducible with the \emph{exact same} Hurwitz genus and full symmetric monodromy $S_{\binom{N-r}{e-r}}$ as a random domain, with fiber degree exploding to $2^{161{,}813}$ on $H_{18}$ at $76.00$ bits.
-  \item \emph{Shift-chain, Kronecker pencil, line-polarization, hidden-shift, and binary subfield walls:} A five-line Fubini proof establishes a Universal Multivariate Johnson Barrier across all graded error-tolerant shift-chain schedules, and the Kronecker canonical form of the Hankel syndrome pencil stays generic on both $2$D-kernel and $3$-coset $H_{N/3}$ lines. Bivariate line-polarization hits maximal codeword span $s_{\mathrm{cw}} = k_{\mathrm{RS}} = 8$ on $\F_{97}$ $H_{16}$; derivative-free Shift-Casoratians suffer degree overflow $\approx (m/2) N > N$ ($m \ge 3$); and hidden-shift approaches incur non-locality decay ($\alpha^{k+1}$ on $H_N$, doubly exponential $\alpha^{2^k}$ in characteristic~$2$ on $V_d$). On literal \code{BF64}, standard $V_{21}^{\mathrm{std}}$ avoids subfield collisions, whereas trace-orthogonal pullbacks $V_{21}^* = Z_W^{-1}(\F_{2^c})$ admit explicit post-$0.625$ lists ($L = 134$ at $0.6333$, $L = 48$ at $0.6765$, and globally optimal $L = 11$ at $0.7000$ over $\F_{16}^{15}$).
+  \item \emph{Global monodromy and Hurwitz genus:} While the canonical Hankel splitting cover shatters at $e = 2$ on $H_N$ (monodromy $(\Z/2)^{N/2 - 1}$ versus $S_{N-1}$), in audited $e \ge 3, r \ge 2$ regimes ($N \in \{8, 10, 12, 16\}$) the cover on $H_N$ stays geometrically irreducible with the same Hurwitz genus and full symmetric monodromy $S_{\binom{N-r}{e-r}}$ as a random domain, while the fiber degree reaches $2^{161{,}813}$ on $H_{18}$ at $76.00$ bits.
+  \item \emph{Shift-chain, Kronecker pencil, line-polarization, hidden-shift, and binary subfield walls:} In the continuum independent-shift model, a measure-theoretic proof establishes an order-statistic vacuity law across all measurable downward-closed masks and a Multivariate Johnson Barrier for additive-linear schedules $r_k = \lambda k$, while the Kronecker canonical form of the Hankel syndrome pencil stays generic on both $2$D-kernel and $3$-coset $H_{N/3}$ lines. Bivariate line-polarization hits maximal codeword span $s_{\mathrm{cw}} = k_{\mathrm{RS}} = 8$ on $\F_{97}$ $H_{16}$; derivative-free Shift-Casoratians suffer degree overflow $\approx (m/2) N > N$ ($m \ge 3$); and hidden-shift approaches incur non-locality decay ($\alpha^{k+1}$ on $H_N$, doubly exponential $\alpha^{2^k}$ in characteristic~$2$ on $V_d$). On literal \code{BF64}, standard $V_{21}^{\mathrm{std}}$ avoids subfield collisions, whereas trace-orthogonal pullbacks $V_{21}^* = Z_W^{-1}(\F_{2^c})$ admit explicit post-$0.625$ lists ($L = 134$ at $0.6333$, $L = 48$ at $0.6765$, and globally optimal $L = 11$ at $0.7000$ over $\F_{16}^{15}$).
 \end{itemize}
 
 \paragraph{The architectural takeaway.}
-Closing the full-rank plain-RS gap past the Johnson bound on explicit $H_N$ and $V_d$ remains a deep open problem in algebraic coding theory. Fortunately, practical zkVMs do not have to wait for it. Unmodified prime-field provers already achieve unconditional Singleton-capacity soundness through Round~1 via base-field descent (Sec.~\ref{sec:descent}), and a single Round-0 leaf-packing switch to shift-chain $\FRS_{s,\omega}$ or $\AFRS_{s,x}$ inside WHIR/STIR escapes the local-derivative wall entirely across prime and binary fields with machine-checked $O(1/|K|)$ guarantees (Secs.~\ref{sec:frs} and~\ref{sec:engineering}).
+Closing the full-rank plain-RS gap past the Johnson bound on explicit $H_N$ and $V_d$ remains a deep open problem in algebraic coding theory. In the meantime, unmodified prime-field FRI provers already achieve unconditional malicious-prover Singleton-capacity query soundness through Round~1 via base-field descent and the free sibling check (Sec.~\ref{sec:descent}), while switching Round-0 leaf packing to shift-chain $\FRS_{s,\omega}$ or $\AFRS_{s,\gamma}$ escapes the local-derivative wall at the single-round curve-explained correlated agreement level across both prime and binary fields with machine-checked proportional-slack $O(1/|K|)$ and $O(N/|K|)$ guarantees and promising modeled Merkle savings (Secs.~\ref{sec:frs} and~\ref{sec:engineering}). Extending Theorems~\ref{thm:thmA} and~\ref{thm:thmB} to WHIR Definition~4.8 mutual correlated agreement (or proving a complete multi-round interactive soundness reduction directly from curve-explained correlated agreement) is a crisp next step toward full end-to-end protocol security for Round-0 folded WHIR/STIR.
 
 \FloatBarrier
 \appendix
@@ -1095,11 +1155,11 @@ Case-3 counterex.\ 2 & $\F_{7^3}$, $N=7, k=3$ & $A = 5, r = 2$ & $|X_b|/q \appro
 \label{app:certs-pareto}
 % =============================================================================
 
-Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list all twenty-eight zero-axiom pure-kernel declarations in \code{FRSKernel/}: four in \code{BaseFieldDescent.lean}, eleven in \code{ConcreteBounds.lean}, and thirteen in \code{TheoremBMCA.lean}, all verified by \code{lake build} ($16$ jobs), \code{\#print axioms} ($87$ declarations), \code{leanchecker}, and \code{leanchecker-paranoid}. Tables~\ref{tab:pareto-128} and~\ref{tab:pareto-100} report the complete Arch~1 deduplicated Merkle Pareto matrix across rates $\rho \in \{1/2, 1/4, 1/8\}$, domains $N \in \{2^{20}, 2^{22}, 2^{24}\}$, and $128$-bit / $100$-bit security ($0$-bit and $16$-bit PoW).
+Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list all twenty-eight zero-axiom pure-kernel declarations in \code{FRSKernel/}: four in \code{BaseField\allowbreak Descent.lean}, eleven in \code{Concrete\allowbreak Bounds.lean}, and thirteen in \code{Theorem\allowbreak BMCA.lean}, all verified by \code{lake build} ($16$ jobs), \code{\#print axioms} ($87$ declarations), \code{leanchecker}, and \code{leanchecker-\allowbreak paranoid}. Tables~\ref{tab:pareto-128} and~\ref{tab:pareto-100} report the complete modeled Arch~1 deduplicated Merkle Pareto matrix across rates $\rho \in \{1/2, 1/4, 1/8\}$, domains $N \in \{2^{20}, 2^{22}, 2^{24}\}$, and $128$-bit or $100$-bit parameter targets ($0$-bit and $16$-bit PoW).
 
 \begin{table}[htbp]
 \centering
-\caption{All four zero-axiom Lean~4.36.0 malicious-prover Base-Field Descent certificates in \code{FRSKernel/\allowbreak BaseFieldDescent.lean} (\code{KoalaBear}, $p = 2{,}130{,}706{,}433$), linked end-to-end to bad-challenge bounds via \code{certTwoRound\us implies\us bad\us challenge\us bounds} and \code{certThreeRound\us implies\us bad\us challenge\us bounds}.}
+\caption{Four zero-axiom Lean~4.36.0 malicious-prover Base-Field Descent certificates in \code{FRSKernel/\allowbreak BaseField\allowbreak Descent.lean} (\code{KoalaBear}, $p = 2{,}130{,}706{,}433$), linked end-to-end to bad-challenge bounds via \code{cert\allowbreak TwoRound\us implies\us bad\us challenge\us bounds} and \code{cert\allowbreak ThreeRound\us implies\us bad\us challenge\us bounds}.}
 \label{tab:bfd-certs}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -1117,7 +1177,7 @@ Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list a
 
 \begin{table}[htbp]
 \centering
-\caption{Eleven zero-axiom Lean~4.36.0 folded-RS certificates in \code{FRSKernel/ConcreteBounds.lean} ($\rho = 1/2$, zero-PoW algebraic soundness). Certificates 1 to 6 instantiate \code{CertTheoremA} (linked to \code{frs\us constant\us operator\us mca}); certificates 7 to 11 instantiate \code{CertTheoremB} (linked to \code{frs\us linear\us operator\us mca\us theorem\us b} via \code{cert\us existing\us thmB\us all\us rate\us ok}).}
+\caption{Eleven zero-axiom Lean~4.36.0 folded-RS parameter certificates in \code{FRSKernel/\allowbreak Concrete\allowbreak Bounds.lean} ($\rho = 1/2$, zero-PoW single-round curve-explained correlated agreement; \code{BF64} rows with $s \in \{64, 128\}$ use $\gamma_* = x^{19} + 1$ from Thm.~\ref{thm:afrs}). Certificates~1 to~6 instantiate \code{Cert\allowbreak TheoremA} (linked to \code{frs\us constant\us operator\us mca}); certificates~7 to~11 instantiate \code{Cert\allowbreak TheoremB} (linked to \code{frs\us linear\us operator\us mca\us theorem\us b} via \code{cert\us existing\us thmB\us all\us rate\us ok}).}
 \label{tab:all-certs}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -1125,11 +1185,11 @@ Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list a
 \toprule
 \textbf{Lean Theorem Name} & \textbf{Field} & \textbf{$N$} & \textbf{$(s, t, D_Z)$} & \textbf{$A_{\mathrm{CA}} / A_{\mathrm{ver}}$} & \textbf{$\delta_{\mathrm{ver}}$} & \textbf{$128q$ Score} & \textbf{$\lambda$} & \textbf{$q$} \\
 \midrule
-\code{cert\_koalaExt5\_N20\_s32\_t5\_128b} & \code{KB.Ext5} & $2^{20}$ & $(32, 5, 0)$ & $22737 / 22737$ & $0.3061$ & $67.50$b & $128$ & $243$ \\
+\code{cert\_koalaExt5\_N20\_s32\_t5\_128b} & \code{KB.Ext5} & $2^{20}$ & $(32, 5, 0)$ & $22737 / 22737$ & $0.3061$ & $67.49$b & $128$ & $243$ \\
 \code{cert\_koalaExt5\_N20\_s64\_t7\_128b} & \code{KB.Ext5} & $2^{20}$ & $(64, 7, 0)$ & $10672 / 10682$ & $0.3480$ & $78.99$b & $128$ & $208$ \\
-\code{cert\_koalaExt5\_N24\_s32\_t5\_128b} & \code{KB.Ext5} & $2^{24}$ & $(32, 5, 0)$ & $363792 / 363794$ & $0.3061$ & $67.50$b & $128$ & $243$ \\
+\code{cert\_koalaExt5\_N24\_s32\_t5\_128b} & \code{KB.Ext5} & $2^{24}$ & $(32, 5, 0)$ & $363792 / 363794$ & $0.3061$ & $67.49$b & $128$ & $243$ \\
 \code{cert\_bf64Ext3\_N21\_s64\_t8\_128b\_thmA} & \code{BF64.Ext3} & $2^{21}$ & $(64, 8, 0)$ & $21271 / 21271$ & $0.3509$ & $79.80$b & $128$ & $206$ \\
-\code{cert\_koalaExt4\_N20\_s32\_t5\_100b} & \code{KB.Ext4} & $2^{20}$ & $(32, 5, 0)$ & $22737 / 22738$ & $0.3061$ & $67.49$b & $100$ & $190$ \\
+\code{cert\_koalaExt4\_N20\_s32\_t5\_100b} & \code{KB.Ext4} & $2^{20}$ & $(32, 5, 0)$ & $22737 / 22738$ & $0.3061$ & $67.48$b & $100$ & $190$ \\
 \code{cert\_bf64Ext2\_N20\_s64\_t7\_100b} & \code{BF64.Ext2} & $2^{20}$ & $(64, 7, 0)$ & $10672 / 10677$ & $0.3483$ & $79.08$b & $100$ & $162$ \\
 \midrule
 \code{cert\_koalaExt6\_N20\_s32\_t4\_128b} & \code{KB.Ext6} & $2^{20}$ & $(32, 4, 16)$ & $21154 / 21154$ & $0.3544$ & $80.81$b & $128$ & $203$ \\
@@ -1143,7 +1203,7 @@ Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list a
 
 \begin{table}[htbp]
 \centering
-\caption{All thirteen zero-axiom Lean~4.36.0 Theorem~B certificates and rate-check closures in \code{FRSKernel/\allowbreak TheoremBMCA.lean} ($\rho = 1/2$, zero-PoW algebraic soundness, linked end-to-end to \code{frs\us linear\us operator\us mca\us theorem\us b}).}
+\caption{All thirteen zero-axiom Lean~4.36.0 Theorem~B parameter certificates and rate-check closures in \code{FRSKernel/\allowbreak TheoremBMCA.lean} ($\rho = 1/2$, zero-PoW single-round curve-explained correlated agreement, linked end-to-end to \code{frs\us linear\us operator\us mca\us theorem\us b}; \code{BF64} rows with $s \in \{64, 128\}$ use $\gamma_* = x^{19} + 1$ from Thm.~\ref{thm:afrs}).}
 \label{tab:thmb-certs}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
@@ -1171,7 +1231,7 @@ Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list a
 
 \begin{table}[htbp]
 \centering
-\caption{Complete $128$-bit Arch~1 Pareto matrix across $N \in \{2^{20}, 2^{22}, 2^{24}\}$, $\rho \in \{1/2, 1/4, 1/8\}$, and $\mathrm{PoW} \in \{0\text{b}, 16\text{b}\}$ (strict $128$-bit algebraic folding soundness; PoW applies to spot-check queries only).}
+\caption{Complete modeled $128$-bit Arch~1 Pareto matrix across $N \in \{2^{20}, 2^{22}, 2^{24}\}$, $\rho \in \{1/2, 1/4, 1/8\}$, and $\mathrm{PoW} \in \{0\text{b}, 16\text{b}\}$ (strict $128$-bit single-round curve-explained correlated agreement certificates; PoW applies to spot-check queries only; modeled deduplicated Merkle estimates).}
 \label{tab:pareto-128}
 \scriptsize
 \setlength{\tabcolsep}{3.6pt}
@@ -1208,7 +1268,7 @@ $2^{24}$ & $1/2$ & $16$b & \code{BF64.Ext3} & $224$ & $317.03$ & $(16, 3, \text{
 
 \begin{table}[htbp]
 \centering
-\caption{$100$-bit zero-PoW Arch~1 Pareto matrix ($N = 2^{20}$), unlocking \code{KoalaBear.Ext4} with net proof-size savings and exposing the honest $8$-byte leaf trade-off on \code{Goldilocks.Ext2} / \code{BF64.Ext2}.}
+\caption{Modeled $100$-bit zero-PoW Arch~1 Pareto matrix ($N = 2^{20}$), enabling \code{KoalaBear.Ext4} certificates with modeled proof-size savings and exposing the honest $8$-byte leaf trade-off on \code{Goldilocks.Ext2} / \code{BF64.Ext2}.}
 \label{tab:pareto-100}
 \scriptsize
 \setlength{\tabcolsep}{3.8pt}
