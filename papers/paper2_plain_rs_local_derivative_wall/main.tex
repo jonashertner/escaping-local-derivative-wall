@@ -1,0 +1,1274 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[hidelinks,
+  pdftitle={},
+  pdfauthor={},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+]{hyperref}
+
+\linespread{1.04}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\emergencystretch=2.2em
+
+% Generous float limits so figures and tables never stall into a queue
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Crisp monochrome headers matching Paper I
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{The Local-Derivative Wall for Plain Reed-Solomon Proximity}}
+\fancyhead[R]{\footnotesize\textsc{J.~Hertner}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Clean section headings matching Paper I
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.35em}{0.55em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+
+% Theorem environments (clean monochrome academic style; 11 headline Theorems)
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+% Shorthand macros
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\AAff}{\mathbb{A}}
+\newcommand{\Gm}{\mathbb{G}_m}
+\newcommand{\RS}{\mathrm{RS}}
+\newcommand{\RM}{\mathrm{RM}}
+\newcommand{\RIM}{\mathrm{RIM}}
+\newcommand{\Sec}{\mathrm{Sec}}
+\newcommand{\Res}{\mathrm{Res}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\minrk}{\mathrm{minrk}}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\intuition}[1]{\par\noindent\textbf{Intuition and impact.} #1\par\smallskip}
+
+% Monochrome callout box matching Paper I
+\newenvironment{atlasbox}[1]{%
+  \par\medskip\noindent
+  \begin{tikzpicture}
+    \node[draw=black!75, line width=0.6pt, fill=black!3,
+          inner sep=10pt, text width=\dimexpr\textwidth-22pt\relax, align=left] (box) \bgroup
+      \textbf{#1}\par\smallskip\small
+}{%
+    \egroup;
+  \end{tikzpicture}\par\medskip
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries The Local-Derivative Wall for Plain Reed-Solomon Proximity:\\[0.3em]
+  Characteristic-2 Collapse, Codimension-2 Jet Elimination,\\[0.25em]
+  and the Complete Obstruction Atlas\par}
+  \vspace{1.0em}
+  {\normalsize Jonas Hertner\par}
+  \vspace{0.25em}
+  {\small ORCID: \href{https://orcid.org/0009-0009-4575-8521}{0009-0009-4575-8521} \quad$\cdot$\quad
+  Brave New Cryptography \quad$\cdot$\quad
+  \href{https://brave.new/proximity}{https://brave.new/proximity}\par}
+  \vspace{0.35em}
+  {\small December~2026\par}
+\end{center}
+
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent
+Plain Reed-Solomon proximity tests power modern hash-based zkVMs, yet their provable soundness stalls far short of capacity on production domains: near $71.01$ bits on prime-field \code{KoalaBear} ($H_{18}$) and $64.64$ bits on binary \code{BF64} ($V_{21}$). Why do differential, interpolation, finite-difference, and global proofs hit such an abrupt barrier past the Johnson bound?
+
+We answer this question with new positive machinery, sharp domain-geometry records, and a complete twenty-seven-route obstruction atlas. In characteristic~$2$, canonical four-square elimination in $\ker(D_1)$ closes every $U_0$-independent and higher-order ($k_i \in \{3, 4, 5, 6\}$) factor through $66.83$ bits, while a corrected Reed-Muller audit proves non-saturation on \code{BF64} $V_{21}$ ($\dim C_{\mathrm{tr}}^\perp \ge 26{,}929$, $115.6\times$ fix) alongside a positive Dickson zero-list theorem, a subfield split exposing globally optimal $L = 134$ ($0.6333$), $L = 48$ ($0.6765$), and $L = 11$ ($0.7000$) plus a $56$-bit Gold collapse on $V_{21}^*$, and $\Omega(\log N / \log\log N)$ growth at $\alpha = 0.625$. In prime fields, $3{,}978$ lines of pure-kernel Lean~4.36.0 verify linear Hasse bounds, codimension-$2$ jet elimination closing all $53/53$ order-$4$ bins at $72.00$ bits, and free-line reductions. Finally, we prove a five-line multivariate Johnson barrier, higher-order Casoratian period descent ($2.15\%$ to $2.85\%$ on $H_{18}$; $1.55\%$ to $2.30\%$ on $V_{21}$), rank-$1$ one-pole birational collapse, and twenty-seven obstructions converging on one open problem.
+\end{abstract}
+
+\vspace{0.4em}
+
+% =============================================================================
+\section{Introduction: Anatomy of the Plain-RS Post-Johnson Wall}
+\label{sec:intro}
+% =============================================================================
+
+Every hash-based zkVM built on FRI~\cite{BBHR18}, STIR~\cite{ACFY24}, or WHIR~\cite{ACFY25} relies on a clean promise: if a committed vector $w \in K^N$ is far from the Reed-Solomon code $\RS[D, K_{\mathrm{deg}}]$ of polynomials of degree less than $K_{\mathrm{deg}}$, then almost every random linear combination $u_0 + z u_1$ remains equally far from the code. Formalized as \emph{correlated agreement} (CA) and \emph{mutual correlated agreement} (MCA)~\cite{BCIKS20,Hab24}, this promise holds universally up to the classical Johnson bound $\alpha_J = \sqrt{\rho}$ (agreement fraction $\alpha = A/N$, rate $\rho = K_{\mathrm{deg}}/N$). At rate $\rho = 1/2$, the Johnson bound sits at $\alpha_J = 1/\sqrt{2} \approx 0.7071$, giving $-128 \log_2(\alpha_J) = 64.00$ bits of query soundness per $128$ queries, whereas unique capacity sits at $\alpha = 1/2$ ($128.00$ bits).
+
+Throughout this paper, we follow the standard $128$-query bit-score convention at rate $\rho = 1/2$:
+\[
+  \mathrm{score}(\alpha) \;:=\; -128 \log_2(\alpha), \qquad \alpha \;=\; \frac{A}{N} \in \bigl(\tfrac{1}{2}, 1\bigr).
+\]
+Lower agreement $\alpha$ means a harder list-decoding radius and a higher bit-score: unique decoding sits at $\alpha = 3/4$ ($53.12$ bits), Johnson at $\alpha \approx 0.7071$ ($64.00$ bits), $72.00$ bits at $\alpha \approx 0.6771$, $76.00$ bits at $\alpha \approx 0.6626$, and the $5/8$ coset boundary at $\alpha = 0.6250$ ($86.794$ bits).
+
+Two concrete production domains anchor the Ethereum Foundation Proximity Prize~\cite{ProxPrize} and modern zkVM deployments:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Prime-field \code{KoalaBear} ($H_{18}$):} $p = 2{,}130{,}706{,}433 = 127 \cdot 2^{24} + 1$, evaluation domain $D = H_{18} \le \F_p^*$ of size $N = 2^{18} = 262{,}144$, dimension $K_{\mathrm{deg}} = 2^{17} = 131{,}072$ ($k = 131{,}071$), extension field $K = \F_{p^6}$ ($q \approx 2^{185.93}$), full $128$-bit error budget $B_{\mathrm{full}} = \lfloor p^6 / 2^{128} \rfloor \approx 274.98 \times 10^{15}$, and half-budget $137.49 \times 10^{15}$. Public merged lower bounds stand at $71.00$ bits (PR~\#887) and $71.01$ bits (PR~\#892).
+  \item \textbf{Binary-field \code{BF64} ($V_{21}$):} $\F_{2^{64}} = \F_2[x]/(x^{64} + x^4 + x^3 + x + 1)$~\cite{DP24}, evaluation domain $D = V_{21} \subset \F_{2^{64}}$ (a $21$-dimensional $\F_2$-subspace of size $N = 2^{21} = 2{,}097{,}152$), dimension $K_{\mathrm{deg}} = 2^{20} = 1{,}048{,}576$ ($k = 1{,}048{,}575$), extension $K = \F_{2^{192}}$ ($B_{\mathrm{full}} = 2^{64} \approx 18.45 \times 10^{18}$, half-budget $2^{63}$). The public merged lower bound sits at $64.64$ bits (PR~\#891), only $0.64$ bits past Johnson.
+\end{enumerate}
+
+Theoretical breakthroughs have illuminated the boundaries of plain Reed-Solomon codes without resolving these concrete domains. Ben-Sasson, Carmon, Hab\"ock, Kopparty, and Saraf~\cite{BCHKS25} exhibit explicit counterexamples and structural limits near capacity. Brakensiek, Gopi, and Makam~\cite{BGM23}, Guo and Zhang~\cite{GZ23}, and Alrabiah, Guruswami, and Li~\cite{AGL24} prove capacity-achieving list decoding for \emph{randomly punctured} evaluation domains over linear-sized fields. Most recently, Brakensiek, Chen, Putterman, Zhang, and Zheng~\cite{BCPZZ26} achieve algorithmic capacity decoding via hidden Hasse derivatives, but their error scaling $O_r(N^{r+1}/|K|)$ and characteristic requirement $p \gg N^{O(d^2)} 2^{\poly(d)}$ exclude both $31$-bit primes and characteristic~$2$.
+
+In our companion paper~\cite{Paper1} (\emph{Escaping the Local-Derivative Wall}), we show how practical zkVMs can bypass plain Reed-Solomon derivatives completely via base-field descent through Round~1 of unmodified FRI and machine-checked $O(1/|K|)$ and capacity-optimal $O(N/|K|)$ shift-chain folded codes ($\mathrm{FRS}_{s,\omega}$ and characteristic-$2$ $\mathrm{AFRS}_{s,x}$, formalized in $11{,}972$ lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0 with $28$ zero-axiom zkVM certificates reaching $99.58$ bits on \code{BF64.Ext3}). The present paper completes the theoretical picture: we dissect the plain Reed-Solomon wall itself. We push both characteristic-$2$ and prime-field differential algebra as far as they can go (with $3{,}978$ lines of pure-kernel Lean~4.36.0 proofs and exact finite-field certifications), establish sharp post-$0.625$ records and domain-geometry splits on literal $H_{18}$ and $V_{21}$, prove higher-order ($k = 4, 5$) Casoratian period descent, and assemble a complete twenty-seven-route obstruction atlas showing why every local, differential, finite-difference, interpolation, bivariate-polarization, combinatorial, matroid, apolarity, slice-rank, pencil-scroll, and monodromy method stalls before solving the full-rank plain-RS problem.
+
+\paragraph{Attribution and companion tools.}
+Every theorem, Lean~4 module, finite-field verification, and exact algebraic counterexample in this manuscript is independently proved and checked from first principles. Public Proximity Prize benchmarks are cited from the official repository (\href{https://github.com/proximity-prize/proximity-prize}{github.com/proximity-prize/proximity-prize})~\cite{ProxPrize}; our interactive parameter calculator is maintained separately at \href{https://brave.new/proximity}{brave.new/proximity}~\cite{ProximitySite}.
+
+\subsection{Intuition in Plain English}
+\label{sec:intuition}
+
+Before diving into ideals, Hasse derivatives, and Galois monodromy, the entire obstruction atlas comes down to three elementary pictures. Each takes three lines to see.
+
+\paragraph{Aha~1: Why $D_1(X^2) = 0$ collapses binary ODEs onto four squares, yet leaves one degree-$5$ surface alive.}
+In characteristic~$2$, every ordinary derivative kills squares: $D_1(X^2) = 2 X = 0$. Any polynomial $P(X, Y, S)$ annihilated by the first jet derivative $D_1 = \partial_X + S \partial_Y$ therefore splits uniquely over the four-square ring $\F[X^2, Y^2, S^2]$ using the single invariant $U_0 := Y + X S$:
+\[
+  P(X, Y, S) \;=\; A_0 + S A_1 + (B_0 + S B_1) U_0
+  \quad\Longrightarrow\quad
+  P_S \;=\; A_1 + X B_0 + Y B_1, \quad D_1(P_S) \;=\; B_0 + S B_1.
+\]
+Whenever $P$ is $U_0$-independent ($B_0 = B_1 = 0$), $P_S = A_1(X^2, Y^2, S^2)$ is automatically a \emph{pure square}, so its local vanishing order jumps for free from odd $2k_i - 1$ to even $2k_i$, forcing $\Res_S(P, P_S)(X, f) = 0$ immediately up to $68.55$ bits! Pairing this with symmetric-square divided differences annihilates \emph{every} higher-order factor ($k_i \in \{3, 4, 5, 6\}$ and all $k_i \ge 7$) through $66.83$ bits. Exactly \emph{one} irreducible object survives: the degree-$5$ surface $P_0(X, Y) + P_1(X, Y) S = 0$ ($k_i = 2, P_{U_0} \ne 0$). On that surface, one-pole and two-pole residue methods cancel their own leading gain (falling $1{,}098\times$ to $2{,}200\times$ short of the grid deficit), sloped boxes telescope to the same threshold, and even characteristic-$2$ Hasse symbolic powers shift the moving-line grid balance strictly negative.
+
+\paragraph{Aha~2: Why codimension-$2$ symbolic powers shatter prime-field moving prolongations in Lean~4, yet site cancellation blocks higher-order static quotients.}
+In prime fields past $71.01$ bits, jet interpolation over $(U, V, W, Z, E_4, S, T)$ produces two distinct monsters: moving prolongations $P = (F, D_{\mathrm{jet}} F)$ of codimension~$2$, and nonlinear static ODEs $H(X; U, V, W, Z) = 0$. For any moving prolongation that is algebraically independent of the jet axes ($P \cap \Omega[U, \dots, E_4] = 0$), differentiating \emph{only} in the two moving pole variables $(S, T)$ drives every high-weight function straight into the symbolic power $P^{(j)}$ without paying any jet-weight penalty:
+\[
+  \forall a + b < j,\; \partial_S^a \partial_T^b f \in P
+  \;\Longrightarrow\; f \in P^{(j)}
+  \;\Longrightarrow\; f \in (Z - z_0, E_4 - e_{4,0})^j.
+\]
+Switching coordinates from $(S, T)$ to $(Z, E_4)$ bounds the dimension by a single monomial tail count, closing all $53/53$ order-$4$ bins at $72.00$ bits in $2{,}408$ lines of pure-kernel Lean~4! Why can we not do the same for a nonlinear static ODE $H(X; U, V, W, Z) = 0$? Because $H$ contains neither $S$ nor $T$ ($\partial_S H = \partial_T H = 0$), and when we pass to higher-order $0$-pole prolongations $J_H = (H, D_{\mathrm{jet}} H, \dots)$, non-principal combinations such as $H \cdot (4 U E_4) - (D_{\mathrm{jet}} H) \cdot (U Z)$ cancel their leading $t$-terms at every evaluation site, breaking quotient additivity ($20/20$ in $\F_{1009}$) while symbolic-power exclusion falls short by a constant factor ($< 0.692\times$) across all orders $r = 4$ to $20$.
+
+\paragraph{Aha~3: Why twenty-seven local, finite-difference, and global attacks converge on one exact open problem.}
+If infinitesimal Hasse derivatives stall (by small-characteristic collapse and $N^{r+1}$ loss), why not replace them with finite differences ($\Delta_\omega, \Delta_v$, Newton $f[x_0, \dots, x_r]$, Shift-Casoratians), partial shift-chain interpolation, bivariate line-polarization, Kronecker pencil geometry, matroids, Gowers uniformity, apolarity, secant varieties, or monodromy? Every shortcut hits a sharp algebraic wall:
+\begin{align*}
+  \text{Shift-chain interp.:} &\;\; \rho_{\mathrm{vac}}(s,m) = \frac{m(m+1)}{s(s+1)} \;(\tfrac{1}{2}\text{ for }2\text{-of-}3),\;\; V(\mathcal{M}) \le C(\mathcal{M})\;\;(\alpha \le \sqrt{\rho}),\\
+  \text{Finite-diff.\ non-locality:} &\;\; \deg W \approx \tfrac{m}{2}N > N\;(m \ge 3),\;\; \Delta_\omega / \Delta_v \text{ decay } \alpha^{k+1} / \alpha^{2^k},\;\; L \le 2^{c_L(\alpha)N},\\
+  \text{Secant \& monodromy:} &\;\; \Sec_e = \PP^{M-1}\;(\alpha \le 0.75),\;\; \deg(\mathcal{C}_{\mathrm{Hank}} \to \PP^1_c) = \binom{N - r}{e - r} \approx 2^{161{,}813}\;(S_{d_{\mathrm{cov}}}).
+\end{align*}
+Finite-difference operators cure small-characteristic collapse completely ($\Delta_v(X^2) = v \ne 0$) precisely at the cost of destroying single-point locality, while off-site rank-$1$ one-pole pencils birationally pull back $100\%$ to fixed-word ODEs. Random-domain matroids~\cite{BGM23,AGL24} hit roots on $\F_{16}$ and $t^2 - \omega_{16}^2$ on $H_{16}$; fixed-$r$ twisted lines scale as $2^{\Omega(N/r)}$ ($14.87 \cdot N^{r+1}$ on $H_{64}$); generic-KCF $3$-coset lines reach $B_p = N$ with zero CA; and bivariate line-polarization hits maximal span $s_{\mathrm{cw}} = K = 8$ on $\F_{97}$ (yet collapses to $s_{\mathrm{cw}} \le 6$ on every known large-field line, exposing a clean conditional $O(N^{s+1})$ handle). All twenty-seven routes converge on one open problem (Section~\ref{sec:open}).
+
+\begin{atlasbox}{How to Read This Atlas: Positive Machinery vs.\ Sharp Walls}
+\textbf{Positive Theorems and Verified Artifacts (reusable immediately):}
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=2pt]
+  \item \textbf{Characteristic~$2$ and Binary Domain Geometry (Thms.~\ref{thm:witnesses}, \ref{thm:char2-collapse}, \ref{thm:char2-degree5}, \ref{thm:rm-dickson}):} Canonical $4$-square $\ker(D_1)$ collapse annihilating $100\%$ of $U_0$-independent and $k_i \ge 3$ factors through $66.83$b; char-$2$ Hasse Zariski-Nagata theorem with Frobenius loss $\lceil j/2^e \rceil$; positive Dickson pure-monomial zero-list theorem ($|\mathcal{L}(X^A, A)| = 0$ on $(0.625N, 0.75N)$); sharp \code{BF64} $V_{21}^{\mathrm{std}}$ opacity vs.\ $V_{21}^*$ globally optimal records ($L = 134, 48, 11$, $M = 48$ deg-$\le K$, $56$-bit Gold collapse, and $\Omega(\log N/\log\log N)$ at $0.625$).
+  \item \textbf{Prime-field Lean~4.36.0 and Period Descent (Thms.~\ref{thm:lean-suite}, \ref{thm:casoratian}, \ref{thm:monodromy}, App.~\ref{app:lean}):} $3{,}978$ lines of pure-kernel Lean~4.36.0 (zero \code{sorry}, zero \code{native\_decide}, standard axioms only) verifying arbitrary-$\deg_X$ linear Hasse ODE bounds, codim-$2$ jet elimination closing $53/53$ order-$4$ bins at $72.00$b, and free-line reductions; higher-order ($k = 4, 5$) Casoratian period descent ($2.15\%$/$2.85\%$ loss on $H_{18}$, $1.55\%$/$2.30\%$ on $V_{21}$); and conditional subspace-span bound $B_p \le \binom{N}{s_{\mathrm{cw}}+1}$.
+\end{itemize}
+\smallskip
+\textbf{Complete 27-Route Obstruction Atlas (Table~\ref{tab:atlas} and Thms.~\ref{thm:witnesses} to~\ref{thm:monodromy}):}
+Matches Companion Paper~I's $27$-barrier map~\cite{Paper1}, charting every local differential, finite-difference, shift-chain, bivariate-polarization, Gowers, matroid, apolarity, Kronecker-scroll, and monodromy obstruction with exact finite-field witnesses.
+\end{atlasbox}
+
+\begin{table}[htbp]
+\centering
+\caption{Master Obstruction Atlas: all twenty-seven verified plain Reed-Solomon proximity routes grouped into five geometric families (matching Companion Paper~I~\cite{Paper1}). Positive breakthroughs are marked \textbf{Proved}; sharp refutations and structural walls carry their exact verified metrics.}
+\label{tab:atlas}
+\fontsize{6.6}{7.8}\selectfont
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\textwidth}{@{}r l l >{\raggedright\arraybackslash}X l@{}}
+\toprule
+\textbf{\#} & \textbf{Family / Route} & \textbf{Verdict} & \textbf{Exact Verified Theorem, Witness, or Quantitative Wall} & \textbf{Ref.} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Family I: Local Differential, Jet, and Off-Site One-Pole Obstructions (Prime Fields)}} \\
+1 & Linear Hasse ODEs (any $\deg_X$) & \textbf{Proved (Lean~4)} & $768$ LOC Lean~4; zero-axiom bounds $22$ ($71.50$b), $25$ ($71.75$b), $25/68$ ($72.00$b). & Thm.~\ref{thm:lean-suite} \\
+2 & Codim-$2$ axis jet prolongations & \textbf{Proved (Lean~4)} & $2{,}408$ LOC Lean~4; closes $53/53$ order-$4$ bins at $72.00$b ($124.50\text{e}15 < 137.49\text{e}15$). & Thm.~\ref{thm:lean-suite} \\
+3 & Nonlinear static order-$3/4$ ODEs & \textbf{Sharp Wall} & DEP $4\cdot\mathrm{gap}$ ($5{,}951\times$ to $12{,}215\times$); $4h$ guard fails $\forall u \ge 3$; $\PP^1\times\PP^1$ base-pt to $0$. & Thm.~\ref{thm:o34-walls} \\
+4 & $0$-pole prolong.\ \& rank-$1$ $1$-pole & \textbf{Exact + Wall} & Sym-power $< 0.692\times$, cancel $20/20$; $\rank H_1(\beta)=1$ pulls back $100\%$ to fixed ODEs. & Thm.~\ref{thm:o34-walls} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Family II: Binary, Frobenius, Subfield-Tower, and Boolean Slice-Rank Obstructions (Characteristic 2)}} \\
+5 & Canonical $4$-square $\ker(D_1)$ collapse & \textbf{Proved ($66.83$b)} & Kills $100\%$ of $P_{U_0}=0$ ($68.55$b) and all $k_i \ge 3$ through $66.8366$b ($<0.01\%$ of $2^{64}$). & Thm.~\ref{thm:char2-collapse} \\
+6 & Surviving degree-$5$ binary surface & \textbf{Sharp Wall} & $1/2$-pole $2{,}200\times$/$1{,}098\times$ short; Hasse $P^{2^e}$ shift $< 0$; $1$-pole keeps $Q_{U_0} \ne 0$. & Thm.~\ref{thm:char2-degree5},~\ref{thm:o34-walls} \\
+7 & Char-$2$ $\RM(2,d)$ trace-descent & \textbf{Corrected + Proved} & $V_{21}$ non-saturation $\dim C_{\mathrm{tr}}^\perp \ge 26{,}929$ ($115.6\times$ fix); positive Dickson zero-list. & Thm.~\ref{thm:rm-dickson} \\
+8 & Frobenius, Gold, slice-rank, Herm. & \textbf{Sharp Wall} & $0$ Frobenius forms; $57$ masks; slice $2^{213}$; $V_{\mathrm{Herm}}$ rate $1/4$; $56$-bit $V_{21}^*$ Gold ($2^{52.53}$). & Thm.~\ref{thm:rm-dickson},~\ref{thm:witnesses} \\
+9 & \code{BF64} $V_{21}$ split, records, $\RM$ & \textbf{Optimal + $\omega(1)$} & $V_{21}^{\mathrm{std}}$ opaque; $V_{21}^*$ max $L=134, 48, 11$ \& $M=48$ ($\le K$); $\omega(1)$ at $0.625$; $B_q=0.809N$. & Thm.~\ref{thm:witnesses} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Family III: Structured-Domain, Matroid, Shift-Interpolation, Casoratian, Finite-Diff., and Gowers Obstructions}} \\
+10 & Post-$0.625$ lifts \& $H_{2^a}$ Galois & \textbf{Explicit + Wall} & $L=9$ ($H_{18}$), $315$ ($86.79$b), $\mathrm{LD\text{-}MDS}(2,3)$ break; $D_{2^a}$ skips $(0.625, 0.707)$, $H_{16}$ max $3$. & Thm.~\ref{thm:witnesses} \\
+11 & $2$-adic folding \& $H_4$-coset blocks & \textbf{Equiv.\ + Exact} & $\mathbb{E}[b_i] > e - N/4 \Leftrightarrow A > \sqrt{KN}$; $21/21$ ($100\%$) $H_{64}$ drops are $H_4$-coset blocks. & Thm.~\ref{thm:folding-h4} \\
+12 & Derandomizing \cite{BGM23,AGL24} matroids & \textbf{Sharp Wall} & $1$-var coset degen.\ $750/750$, yet pair-free drops on $\F_{16}$ and $t^2-\omega_{16}^2$ at $H_{16}$. & Thm.~\ref{thm:global-walls} \\
+13 & Combinatorial regularity / Schatten & \textbf{Sharp Wall} & $M_{\mathrm{GV}} = 2^{13{,}775}$ ($2^{13{,}718}\times$ gap); $100\%$ distinct XORs; $(K-1)$-pencil locks Schatten. & Thm.~\ref{thm:global-walls} \\
+14 & Partial $m$-of-$s$ \& graded shift-chains & \textbf{Exact Barrier} & Vacuous for $\rho \ge \frac{m(m+1)}{s(s+1)}$ ($2$-of-$3$ vacuous at $\rho=1/2$); $5$-line Fubini locks $\alpha \le \sqrt{\rho}$. & Thm.~\ref{thm:shift-gowers} \\
+15 & Gowers $U^2 / U^3$ \& primitive shifts & \textbf{Sharp Dichotomy} & $m$-fold $Q$-twists boost $U^2$ by $m^{1/4}$, but $H_{16}$ $2$-pole ($L=715$) \& spiked match random. & Thm.~\ref{thm:shift-gowers} \\
+16 & Shift-Casoratians \& $k=4,5$ descent & \textbf{Breakthrough + Wall} & $\deg W \approx \frac{m}{2}N > N$; $k=4,5$ closes $2.15\%$/$2.85\%$ ($H_{18}$) \& $1.55\%$/$2.30\%$ ($V_{21}$); $\tilde{\alpha}_k^* \to 0.50$. & Thm.~\ref{thm:casoratian} \\
+17 & Hidden-shift $\Delta_\omega/\Delta_v$ \& Newton & \textbf{Sharp Wall} & $100\%$ $m=1$ block decoupling; $\alpha^{k+1}$ / char-$2$ $\alpha^{2^k}$ decay; Pad\'e syzygies; anchored $2^{0.1183 N}$. & Thm.~\ref{thm:casoratian} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Family IV: Apolarity, Hankel, and Balanced-Disguise Obstructions}} \\
+18 & Sylvester-RIM duality \& $P$-adic & \textbf{Exact + Wall} & $\ker \RIM_L \cong \ker \widetilde{H}_L$; $P$-adic $\Gamma_w$ cancellation recovers exact Johnson bound $\sqrt{KN}$. & Thm.~\ref{thm:global-walls} \\
+19 & Balanced-disguise pole camouflage & \textbf{Sharp Wall} & $L \ge 2^{180{,}518}$ ($H_{18}, r=1$), $L=12$ ($H_{16}, r=2$), full Sylvester rank, Sidon $E_+/B^2 = 1.94$. & Thm.~\ref{thm:global-walls} \\
+20 & Fixed-word cyclotomic apolarity $X_y$ & \textbf{Sharp Dichotomy} & $\sigma_{16}$ detects twisted lifts ($6/7$ vs.\ $2/7$), but $H_{16}$ $L=12$ \& $\F_{97}$ $L=4$ match random $6/6$. & Thm.~\ref{thm:global-walls} \\
+21 & Prime-order Chebotarev \& Rosenlicht & \textbf{Sharp Wall} & $H_{127}$ (zero proper subgroups) still has $L \approx 2^{117}$ ($r=1$); odd-$s$ torus invisible mod $2, p, \mathbb{R}$. & Thm.~\ref{thm:global-walls} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Family V: Global Polarization, Pencil-Scroll, Secant-Variety, Subspace-Rank, and Monodromy Obstructions}} \\
+22 & Fixed-$r$ $B_p^{\mathrm{non\text{-}CA}}$ scaling on $H_N$ & \textbf{Exp.\ Refutation} & Universal $\Omega(N^2/r)$; twisted cap-lift hits $2^{\Omega(N/r)}$ ($14.87 \cdot N^{r+1}$ on $H_{64}, r=3$). & Thm.~\ref{thm:global-walls} \\
+23 & Continuous secant-variety B\'ezout & \textbf{Sharp Wall} & Sharp $B_q \le e+1$ for $\alpha > 0.75$, then $\Sec_e(v_{M-1}(\PP^1)) = \PP^{M-1}$ saturates $\forall \alpha \le 0.75$. & Thm.~\ref{thm:global-walls} \\
+24 & Bivariate polarization \& $\dim \spn\{f_c\}$ & \textbf{Cond.\ + Wall} & $B_p \le \binom{N}{s_{\mathrm{cw}}+1}$ ($s_{\mathrm{cw}} \le 6$ known), yet $\F_{97}$ hits $s_{\mathrm{cw}}=8$; $Q(C,X,Y)$ circular/Johnson. & Thm.~\ref{thm:monodromy} \\
+25 & Kronecker pencil KCF \& scroll B\'ezout & \textbf{Exact + Wall} & $16/16$ KCF; conic $18/18$; $3$-coset $B_p=N$ ($0$ CA, generic KCF); scroll $r(A+1)^{\Theta(N)}$. & Thm.~\ref{thm:monodromy} \\
+26 & Round-$\ge 2$ subspace \& $d=2$ entropy & \textbf{Sharp Wall} & $\dim(U_2 \cap z U_2) \in \{4,3,2\}$; $|Z| \le e_2^{m/2}$ lifts \code{BF64.Ext3} $33$b, $3$D-ker caps \code{KB.Ext6} $85.58$b. & Thm.~\ref{thm:global-walls} \\
+27 & Canonical Hankel cover monodromy & \textbf{Sharp Transition} & $d_{\mathrm{cov}} = \binom{N-r}{e-r} \to 2^{161{,}813}$; $e=2$ shatters to $(\Z/2)^3$, every $e \ge 3$ locks to full $S_{d_{\mathrm{cov}}}$. & Thm.~\ref{thm:monodromy} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Explicit Post-0.625 Structured Witnesses and Folding Geometry}
+\label{sec:witnesses}
+% =============================================================================
+
+Before analyzing why proof systems stall, we measure the ground truth of the plain Reed-Solomon Hamming ball strictly inside the open zkVM window $\alpha \in (0.625, 0.7071)$. Pure subgroup pullbacks ($d$-coset-minus-one clusters) on $2$-adic domains $H_{18}$ or $V_{21}$ land at $\alpha = \frac{1}{2} + \frac{1}{2^b} - \frac{1}{N}$, jumping completely over $(0.625, 0.75)$. A natural hope was that the interval $(0.625, 0.7071)$ might contain no structured list-decoding clusters at all. Theorem~\ref{thm:witnesses} refutes that hope on both literal \code{KoalaBear} $H_{18}$ and literal \code{BF64} $V_{21}$, while proving that every known algebraic mechanism strictly above $0.625$ stays $O(1)$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  % =========================================================================
+  % Panel (a): Full Post-Capacity Macro Spectrum alpha in [0.50, 0.75]
+  % x = (alpha - 0.50) * 54.0  => 0.50 -> 0.00, 0.5322 -> 1.74, 0.5625 -> 3.375,
+  %                               0.625 -> 6.75, 0.7071 -> 11.18, 0.750 -> 13.50
+  % =========================================================================
+  \def\xmacro{54.0}
+  \node[font=\footnotesize\bfseries, anchor=west] at (0, 8.22) {(a) Full Post-Capacity Agreement Spectrum $\alpha = A/N \in [0.50, 0.75]$ at Rate $\rho = 1/2$};
+  \draw[black!45, line width=0.45pt] (0, 7.96) -- (14.4, 7.96);
+
+  % Shaded zoom bracket for [0.625, 0.750]
+  \fill[black!6] (6.75, 5.20) rectangle (13.50, 6.72);
+  \draw[black!55, dashed, line width=0.5pt] (6.75, 5.20) rectangle (13.50, 6.72);
+  \node[font=\scriptsize\itshape, text=black!65] at (10.125, 6.46) {Zoomed in Panel~(b)};
+
+  % Macro horizontal axis
+  \draw[->, line width=0.8pt] (-0.15, 5.95) -- (14.10, 5.95) node[right, font=\footnotesize\bfseries] {$\alpha$};
+
+  % Macro axis ticks
+  \foreach \a/\lbl/\bits in {
+    0.50/{$0.500$}/{$128$b},
+    0.5625/{$0.5625$}/{$106.3$b},
+    0.625/{$0.625$}/{$86.8$b},
+    0.7071/{$0.707$}/{$64.0$b},
+    0.75/{$0.750$}/{$53.1$b}
+  } {
+    \pgfmathsetmacro{\xx}{(\a - 0.50)*\xmacro}
+    \draw[line width=0.6pt] (\xx, 5.85) -- (\xx, 6.05);
+    \node[below=2pt, align=center, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (\xx, 5.85) {\lbl\\[-1.5pt]{\tiny(\bits)}};
+  }
+
+  % Macro milestone callouts above axis (4 spacious non-overlapping boxes)
+  \fill[black] (1.74, 5.95) circle (2.0pt);
+  \draw[black!75, line width=0.5pt] (1.74, 6.02) -- (1.74, 6.92);
+  \node[above=0pt, align=center, draw=black!55, fill=white, inner sep=2.5pt] at (1.55, 6.92) {Coset cluster\\$L \ge 2^{90.2}$ ($0.532$)};
+
+  \fill[black] (3.375, 5.95) circle (2.0pt);
+  \draw[black!75, line width=0.5pt] (3.375, 6.02) -- (4.20, 6.92);
+  \node[above=0pt, align=center, draw=black!55, fill=white, inner sep=2.5pt] at (4.25, 6.92) {$16$-coset$-1$\\$L = 3{,}433$};
+
+  \fill[black] (6.75, 5.95) circle (2.3pt);
+  \draw[black, line width=0.6pt] (6.75, 6.02) -- (7.45, 6.92);
+  \node[above=0pt, align=center, draw=black!80, fill=white, inner sep=2.5pt] at (7.65, 6.92) {\textbf{$5/8$ boundary ($86.8$b)}\\$L = 21$; $L = 315$ ($Q$-twist)};
+
+  \fill[black] (13.50, 5.95) circle (2.3pt);
+  \draw[black, line width=0.6pt] (13.50, 6.02) -- (12.85, 6.92);
+  \node[above=0pt, align=center, draw=black!80, fill=white, inner sep=2.5pt] at (12.60, 6.92) {\textbf{$4$-coset$-1$ ($53.1$b)}\\$L = 3$; $\Sec_e = \PP^{M-1}$};
+
+  % Horizontal separator between panels
+  \draw[black!35, dashed, line width=0.5pt] (0, 4.78) -- (14.4, 4.78);
+
+  % =========================================================================
+  % Panel (b): Zoomed Post-0.625 Window alpha in [0.620, 0.755]
+  % x = (alpha - 0.620) * 100.0 => 1.0 cm per 0.01 in alpha!
+  % =========================================================================
+  \def\xzoom{100.0}
+  \node[font=\footnotesize\bfseries, anchor=west] at (0, 4.44) {(b) Zoomed Post-$0.625$ Window $\alpha \in [0.620, 0.755]$: Witnesses (Above) vs.\ Walls (Below)};
+  \draw[black!45, line width=0.45pt] (0, 4.18) -- (14.4, 4.18);
+
+  % Shaded open post-0.625 to Johnson window (0.625 -> 0.50, 0.7071 -> 8.71)
+  \fill[black!5] (0.50, -2.92) rectangle (8.71, 3.68);
+  \draw[black!45, densely dotted, line width=0.6pt] (8.71, -2.92) -- (8.71, 3.68);
+  \node[font=\scriptsize\itshape, text=black!65] at (4.45, 3.88) {Open post-$0.625$ to Johnson window};
+  \node[font=\scriptsize\bfseries, text=black!80] at (9.60, 3.88) {Johnson ($0.707$, $64.0$b)};
+
+  % Zoomed horizontal axis at y = 0.75
+  \draw[->, line width=0.8pt] (-0.15, 0.75) -- (14.10, 0.75) node[right, font=\footnotesize\bfseries] {$\alpha$};
+
+  % Zoomed axis ticks (spaced clear of all below-axis stems)
+  \foreach \a/\lbl/\bits in {
+    0.625/{$0.625$}/{$86.8$b},
+    0.650/{$0.650$}/{$79.5$b},
+    0.725/{$0.725$}/{$59.4$b},
+    0.750/{$0.750$}/{$53.1$b}
+  } {
+    \pgfmathsetmacro{\xx}{(\a - 0.620)*\xzoom}
+    \draw[line width=0.6pt] (\xx, 0.65) -- (\xx, 0.85);
+    \node[below=2pt, align=center, fill=white, fill opacity=0.9, text opacity=1, inner sep=1pt] at (\xx, 0.65) {\lbl\\[-1.5pt]{\tiny(\bits)}};
+  }
+
+  % === ABOVE AXIS (Panel b): 5 Staggered Witness Callouts (ZERO overlap) ===
+  % 1. 0.6250 (x = 0.50) -> high tier
+  \fill[black] (0.50, 0.75) circle (2.3pt);
+  \draw[black, line width=0.6pt] (0.50, 0.82) -- (0.50, 2.62);
+  \node[anchor=south west, align=left, draw=black!80, fill=white, inner sep=2.5pt] at (0.00, 2.62) {\textbf{$5/8$ boundary ($86.8$b)}\\$L = 21$; $L = 315$ ($Q$-twist)};
+
+  % 2. 0.6333 (x = 1.33) -> low tier
+  \fill[black] (1.33, 0.75) circle (2.0pt);
+  \draw[black!75, line width=0.5pt] (1.33, 0.82) -- (1.33, 1.72) -- (2.05, 1.72);
+  \node[anchor=west, align=left, draw=black!80, fill=white, inner sep=2.5pt] at (2.05, 1.72) {\textbf{\code{BF64} $V_{21}^*$ $H_{15}$ ($84.4$b)}\\$L = 134$ (max); $L = 39$ ($0.629$)};
+
+  % 3. 0.6875 (x = 6.75) -> high tier
+  \fill[black] (6.75, 0.75) circle (2.4pt);
+  \draw[black, line width=0.6pt] (6.75, 0.82) -- (6.75, 2.62);
+  \node[anchor=south, align=center, draw=black!80, fill=white, inner sep=2.5pt] at (6.75, 2.62) {\textbf{Twisted / $H_{17}$ ($69.2$ to $72.2$b)}\\$L = 9$ ($H_{18}$), $48$ ($0.676$), $M = 48$};
+
+  % 4. 0.7000 (x = 8.00) -> low tier
+  \fill[black] (8.00, 0.75) circle (2.0pt);
+  \draw[black!75, line width=0.5pt] (8.00, 0.82) -- (8.00, 1.72) -- (8.75, 1.72);
+  \node[anchor=west, align=left, draw=black!80, fill=white, inner sep=2.5pt] at (8.75, 1.72) {\textbf{\code{BF64} $V_{21}^*$ $H_{15}$ ($65.9$b)}\\$L = 11$ ($0.7000$, global max)};
+
+  % 5. 0.7500 (x = 13.00) -> high tier
+  \fill[black] (13.00, 0.75) circle (2.3pt);
+  \draw[black, line width=0.6pt] (13.00, 0.82) -- (13.00, 2.62);
+  \node[anchor=south east, align=center, draw=black!80, fill=white, inner sep=2.5pt] at (14.35, 2.62) {\textbf{$4$-coset$-1$ ($53.13$b)}\\$L = 3$, breaks $\mathrm{LD\text{-}MDS}(2,3)$};
+
+  % === BELOW AXIS (Panel b): 6 Strictly Nested Wall Callouts (ZERO crossing) ===
+  % Left nesting: 4.26 (shallow), 5.71 (medium), 6.08 (deep)
+  \draw[black!70, dashed, line width=0.55pt] (4.26, 0.68) -- (4.26, -0.58) -- (3.60, -0.58);
+  \node[anchor=east, align=right, draw=black!55, fill=white, inner sep=2.5pt] at (3.60, -0.58) {$76.00$b target ($0.663$)\\$d_{\mathrm{cov}} \approx 2^{161{,}813}$};
+
+  \draw[black, line width=0.65pt] (5.71, 0.68) -- (5.71, -1.62) -- (4.85, -1.62);
+  \node[anchor=east, align=right, draw=black!80, fill=white, inner sep=2.5pt] at (4.85, -1.62) {\textbf{Lean~4 O4 ($72.00$b, $0.677$)}\\$53/53$ codim-$2$ closed};
+
+  \draw[black!65, line width=0.55pt] (6.08, 0.68) -- (6.08, -2.38);
+  \node[anchor=north, align=center, draw=black!55, fill=white, inner sep=2.5pt] at (6.08, -2.38) {KB PR~\#892 ($71.01$b, $0.681$)};
+
+  % Right nesting: 8.47 (shallow), 7.62 (medium), 13.00 (far right)
+  \draw[black!65, line width=0.55pt] (8.47, 0.68) -- (8.47, -0.58) -- (8.90, -0.58);
+  \node[anchor=west, align=left, draw=black!55, fill=white, inner sep=2.5pt] at (8.90, -0.58) {\code{BF64} PR~\#891 ($64.64$b)};
+
+  \draw[black, line width=0.65pt] (7.62, 0.68) -- (7.62, -1.62) -- (8.25, -1.62);
+  \node[anchor=west, align=left, draw=black!80, fill=white, inner sep=2.5pt] at (8.25, -1.62) {\textbf{Char-$2$ $k_i \ge 3$ ($66.83$b)}\\only deg-$5$ survives};
+
+  \draw[black, line width=0.65pt] (13.00, -0.04) -- (13.00, -1.24);
+  \node[anchor=north east, align=center, draw=black!80, fill=white, inner sep=2.5pt] at (14.35, -1.24) {$\Sec_e = \PP^{M-1}$\\wall ($\alpha \le 0.75$)};
+\end{tikzpicture}
+\caption{The plain Reed-Solomon agreement spectrum at rate $\rho = 1/2$. \textbf{(a)}~Macro view across $\alpha \in [0.50, 0.75]$, showing subgroup pullback clusters and the $5/8$ boundary. \textbf{(b)}~Zoomed view across the post-$0.625$ zkVM window $\alpha \in [0.620, 0.755]$: above the axis, explicit structured witnesses on literal \code{KoalaBear} $H_{18}$ and binary \code{BF64} $V_{21}$ (Theorem~\ref{thm:witnesses}) penetrate the entire window with $O(1)$ lists; below the axis, public Proximity Prize records, our characteristic-$2$ and Lean~4.36.0 frontiers, and the secant-variety saturation wall.}
+\label{fig:spectrum}
+\end{figure}
+
+\subsection{Twisted Coset Lifts, the \texorpdfstring{\code{BF64}}{BF64} Subfield Split, Multi-Radical Packing, and the \texorpdfstring{$H_{2^a}$}{H2a} Galois Wall}
+\label{sec:twisted-cosets}
+
+\intuition{Pulling a base polynomial back through an $m$-to-$1$ coset map leaves $m - 1$ unused degrees below $K_{\mathrm{deg}}$. Spending those degrees on a partial-fiber vanishing twist $Q(X)$ promotes agreement into the heart of $(0.625, 0.7071)$ while removing all shared misses with a single-point edit. Inside binary \code{BF64}, we expose a sharp security split between the standard polynomial subspace $V_{21}^{\mathrm{std}}$ (opaque to every subfield and immune to Gold rank collapse) and trace-orthogonal pullback subspaces $V_{21}^* = Z_W^{-1}(\F_{2^{16}})$, which exploit the odd divisors $15, 17 \mid 65{,}535$ to reach globally optimal $L = 134$ at $0.6333$, zero-spike Galois-symmetric $L = 48$ at $0.6765$, globally optimal $L = 11$ at $0.7000$, degree-$\le K$ $M = 48$ at $0.6875$, a $56$-bit Gold quadratic moment collapse, and unbounded $\Omega(\log N / \log\log N)$ multi-radical $\RM(2, d)$ growth at exact $0.625$. By contrast, \code{KoalaBear} $H_{18}$ is sealed by a pure power-of-$2$ Galois wall that skips $(0.625, 0.7071)$ completely.}
+
+\begin{theorem}[Structured-Domain Witnesses, \code{BF64} Subfield Split, Multi-Radical $\RM(2, d)$ Growth, and $H_{2^a}$ Galois Wall]
+\label{thm:witnesses}
+Let $\rho = K_{\mathrm{deg}}/N = 1/2$, with evaluation domain $D = H_N \le \F_p^*$ (multiplicative) or $D = V_d \subset \F_{2^{64}}$ (additive).
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Generalized $d$-coset-minus-one clusters and sharpest $\mathrm{LD\text{-}MDS}(2, 3)$ break:} For every even $d \mid N$ ($d = 2^b \ge 4$ on $H_{18}$), partitioning $D$ into $d$ cosets $C_0, \dots, C_{d-1}$ of size $m = N/d$, deleting one point $x_* \in C_{d-1}$, setting $Q(X) = (X^m - u_{d-1})/(X - x_*)$, and setting $w = Q \cdot \mathbf{1}_{C_0}$ yields
+  \[
+    L_{\mathrm{dist}} \;=\; 1 + \binom{d - 2}{d/2 - 1} \quad\text{distinct codewords in }\RS[D, N/2]
+    \quad\text{at }\alpha \;=\; \frac{1}{2} + \frac{1}{d} - \frac{1}{N}.
+  \]
+  At $d = 4$, this breaks $\mathrm{LD\text{-}MDS}(2, 3)$ on literal \code{KoalaBear} $H_{18}$ at the exact sharpest integer past unique decoding ($\alpha = 3/4 - 1/2^{18} = 0.749996$, $53.13$ bits, $3$ distinct codewords). At $d = 8, 16, 64$ it yields $L = 21$ ($86.794$ bits), $L = 3{,}433$ ($106.25$ bits), and $L \approx 4.65 \times 10^{17} > 2^{58.6}$ ($122.37$ bits).
+  \item \textbf{Twisted coset lifts ($|\bigcap E_i| = 0$) and the \code{KoalaBear} $H_{2^a}$ Galois wall:} Let $\pi : D \to D_0$ be a degree-$m$ polynomial map with uniform size-$m$ fibers ($N = m N_0$, $K_{\mathrm{deg}} = m K_0$). Given $L_{\mathrm{tw}}$ codewords $g_0, \dots, g_{L_{\mathrm{tw}}-1} \in \RS[D_0, K_0 - k + 1]$ agreeing with $w_0$ on $A'_0 = K_0 - k + 1 + r'_0$ points whose miss-sets share $\{y_1, \dots, y_k\} = \bigcap E_i(w_0)$, picking $x_* \in \pi^{-1}(y_1)$, defining $Q(X) := \prod_{j=1}^k (\pi(X) - y_j)/(X - x_*)$, setting $w(x) = Q(x) w_0(\pi(x))$ for $x \ne x_*$, and editing $w(x_*) := Q(x_*) g_0(y_1)$ yields $L_{\mathrm{tw}}$ distinct codewords $f_i(X) = Q(X) g_i(\pi(X)) \in \RS[D, K_{\mathrm{deg}}]$ with $|\bigcap E_i(w)| = 0$ and agreement
+  \[
+    \alpha \;=\; \frac{1}{2} + \frac{r'_0 + 1}{N_0} - \frac{1}{N}.
+  \]
+  Instantiated bit-for-bit ($N_0 = 16, k = 1$), this yields $L = 9$ on literal \code{KoalaBear} $H_{18}$ at $180{,}223/262{,}144 = 0.6874962$ ($69.19$ bits), $L = 12$ on literal \code{BF64} $V_6^{\F_{16}}$ ($43/64 = 0.671875$, lifted to $V_{21}$ at $1{,}441{,}791/2^{21} = 0.6874995$, $69.19$ bits), and $L = 315$ at $\alpha = 5/8 - 1/N$ ($86.794$ bits) on both $H_{18}$ and $V_{21}$. On \code{KoalaBear} $H_{2^a}$, however, three exact obstructions seal further amplification inside $(0.625, 0.7071)$:
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+    \item \emph{Nested $Q$-twist collapse:} Any $t$-level nested twist $Q_1(x) Q_2(x^{m_1}) \cdots Q_t(x^{m_1\cdots m_{t-1}}) g(x^m)$ ($m = m_1 \cdots m_t$) has total degree and exact zero count $\sum_{j=1}^t (m_1\cdots m_{j-1})(m_j - 1) = m - 1$, identical to a $1$-level twist.
+    \item \emph{Power-of-$2$ Galois gap:} Every subgroup $G \le \mathrm{Aut}_{\PP^1}(H_{2^a}) = D_{2^a}$ has power-of-$2$ order $2^b$, so both cyclic ($x \mapsto x^m$) and unramified dihedral-Chebyshev ($\phi(x) = x + \omega/x$) capacity-lifted covers jump directly from $0.625$ ($N_0 = 16$) to $0.75$ ($N_0 = 8$), skipping $(0.625, 0.7071)$ completely. Moreover, a $262{,}144$-point audit of degree-$3, 5, 6$ rational covers on $H_{18}$ finds $0$ full fibers for every non-dihedral map (and only $7$ size-$6$ fibers for the $S_3$ $j$-invariant).
+    \item \emph{Exact $H_{16}$ cover ceiling:} Exhaustively testing all $\binom{21}{2} = 210$ non-degenerate lines in $\PP^2$ on literal \code{KoalaBear} $H_{16}$ at $\alpha = 0.6875$ proves exact global maximum true-distinct $L_{\mathrm{dist}} = 3$ for both $\phi(x) = x + \omega/x$ and $\phi(x) = x^2$.
+  \end{itemize}
+  \item \textbf{Sharp \code{BF64} $V_{21}^{\mathrm{std}}$ vs.\ $V_{21}^*$ subfield split and $\F_{2^{16}}$ odd-divisor records ($L = 134, 15, 8$):} On literal \code{BF64} $= \F_2[x]/(x^{64} + x^4 + x^3 + x + 1)$:
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+    \item \emph{Standard polynomial $V_{21}^{\mathrm{std}} = \spn_{\F_2}(1, x, \dots, x^{20})$ is subfield-opaque:} $\dim_{\F_2}(V_{21}^{\mathrm{std}} \cap \F_{2^k}) = 1$ for every $k \in \{1, 2, 4, 8, 16, 32\}$ (and across $200$ multiplicative shifts $v^{-1} V_{21}^{\mathrm{std}}$). Across all $7$ tested codimensions $c \in \{4, 5, 6, 8, 10, 12, 16\}$ (prefix, suffix, even-first, and $30$ random $W \subset V_{21}^{\mathrm{std}}$ each), normalized $U' = u_0^{-1} Z_W(V_{21}^{\mathrm{std}})$ satisfies $\max \dim(U' \cap \F_{2^k}) = 1$ and $\max |U' \cap \mu_{65535}| = 1$.
+    \item \emph{Constructive subfield-aligned $V_{21}^* = Z_W^{-1}(\F_{2^c})$:} Starting from $V^{(0)} = \F_{2^c}$ and inductively choosing $a_j \in \F_{2^{64}}^*$ with $a_j^{-2}$ trace-orthogonal to $V^{(j-1)}$ (a space of dimension $\ge 64 - 20 = 44$) guarantees $V^{(j-1)} \subseteq \mathrm{Im}(X^2 + a_j X)$, yielding explicit $21$-dimensional subspaces $V_{21}^* \subset \F_{2^{64}}$ with $Z_W(V_{21}^*) = \F_{2^c}$ identically ($100\%$ verified for $c = 4, 8, 16$, i.e.\ $\F_{16}, \F_{256}, \F_{2^{16}}$).
+    \item \emph{All-time odd-divisor records, global optimality on $H_{15}$, degree-$\le K$ $M = 48$, char-$2$ line scaling, and $56$-bit Gold collapse:} Composing $Z_W : V_{21}^* \to \F_{2^{16}}$ with $\pi(y) = y^{d_{\mathrm{mul}}}$ for $15, 17 \mid 65{,}535$ ($d_{\mathrm{mul}} = 4{,}369$, $K_0 = 8$, $2{,}184$ free degrees for $Q_1(y)$ on $\pi^{-1}(1)$; or $d_{\mathrm{mul}} = 3{,}855$, $K_0 = 9$, $1{,}927$ free degrees) plus a degree-$31$ lift $Q_2(X)$ (exact degree $31 + 32(2{,}184 + 7 \cdot 4{,}369) = 2^{20} - 1 = K_{\mathrm{deg}} - 1$) produces three Lagrange-verified zero-spike records on literal \code{BF64} $V_{21}^*$:
+    \textbf{$L = 134$} at $1{,}328{,}191/2^{21} = 0.633331$ ($84.35$ bits; $H_{15}$ $2$-pole $z^{14} + z^8$, \textbf{proved exact global maximum} over all $33{,}554{,}431$ projective syndromes in $\PP^6(\F_{16})$);
+    \textbf{$L = 48$} at $1{,}418{,}655/2^{21} = 0.676467$ ($72.18$ bits; $H_{17}$ $4$-consecutive-pole $z^{16} + z^{15} + z^{14} + z^{13}$, $6$ full $\mathrm{Gal}(\F_{256}/\F_2)$-orbits of size~$8$, all $48$ deg $\le 8$); and
+    \textbf{$L = 11$} at $1{,}467{,}999/2^{21} = 0.699996$ ($65.87$ bits; $H_{15}$ $3$-consecutive-pole $z^{14} + z^{13} + z^{12}$, \textbf{proved exact global maximum} over all $268{,}435{,}455$ nonzero syndromes in $\F_{16}^7$).
+    Allowing degree $\le K_{\mathrm{deg}}$ on $V_4 = \F_{16} \subset \F_{2^{64}}$, $w(x) = x^{12}$ hits \textbf{$M = 48$} ($b_\beta = 48$, $b_\infty = 16$, $H(b) = 47.95$) at $0.6875$, lifting via $L_{V_{17}}$ to $V_{21}^*$ at $1{,}441{,}792$ hits (exceeding both $76.00$b and $72.00$b). On char-$2$ non-CA lines, a Sparse-Top $Z_W$-Coset kernel achieves \textbf{$B_q = 207 = 0.8086 N$} on $\F_{256} \subset \F_{2^{16}}$ at $0.6914$ (exact zero global CA, working on both $V_{21}^*$ and $V_{21}^{\mathrm{std}}$, yet capped by $|\bigcup F_k| \le N = \Theta(N)$), while Hermitian subcodes $V_{\mathrm{Herm}} \subset \RS[\F_{q^2}, q^2/2]$ have rate $1/4$ (Johnson $0.50$). Finally, $V_{21}^* = Z_{W_5}^{-1}(\F_{2^{16}})$ collapses cumulative Gold quadratic moment $\F_2$-ranks by \textbf{$56$ bits} ($154$ vs.\ $210$ at $r = 4$), lifting expected Gold locators from $0$ to $2^{17.53}$ (and $2^{52.53}$ on quotiented $\F_{2^{16}}$), yet still falling $11.47$ bits short of $106.24$b's $2^{64} + 1$ threshold. Every fixed $\alpha > 0.625$ lift still forces $N_0 = O_\alpha(1)$, keeping $L = O_\alpha(1)$ and $B_q = \Theta_\alpha(N)$.
+  \end{itemize}
+  \item \textbf{Unbounded $\Omega(\log N / \log\log N)$ multi-radical $\RM(2, d)$ growth at exact $\alpha = 0.625$:} For any $(d - 3)$-dimensional subspace $K_L \subset \F_{2^d}$ ($N = 2^d, K_{\mathrm{deg}} = 2^{d-1}$) and $\beta \in \F_{2^d}$, the explicit degree-$0.625 N$ word
+  \[
+    w(Y) \;:=\; Y^{2^{d-1}} \bigl(Z_{K_L}(Y) + \beta\bigr)
+  \]
+  simultaneously packs all $2^{d-3} - 1 = N/8 - 1$ distinct hyperplanes $R \subset K_L$ onto one word at exact $\alpha = 0.625$. Every non-$K_L$-coset set $E = Z_R^{-1}(E_4)$ ($|E_4| = 6$, $\sum E_4 = b_1(R)$, $e_2(E_4) + b_1(R)^2 = \beta$) has exact additive translation stabilizer $R$, guaranteeing $100\%$ distinctness across all hyperplanes $R$ ($\approx 62.5 \cdot 2^d$ distinct codewords distributed across $2^d$ buckets $\beta$), forcing balls-into-bins extreme-value growth $L(w, 0.625 N) = \Omega(\log N / \log\log N)$. Verified distinct counts climb monotonically: $L_0 = 32$ ($\F_{16}$) $\to 63$ ($\F_{64}$) $\to 104$ ($\F_{256}$, $100\%$ brute-force verified on all $256$ points) $\to 108$ ($\F_{1024}$) $\to 112$ ($\F_{4096}$). Lifting $\F_{256}$ via $Q$-twist to $V_{21}^* = Z_W^{-1}(\F_{256})$ yields \textbf{$L = 39$} at $1{,}318{,}911/2^{21} = 0.628906$ ($85.64$ bits, $3.5\times$ prior $11$), while staying $O_\varepsilon(1)$ at every fixed constant $\alpha = 0.625 + \varepsilon > 0.625$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), each $f_T(X) = Q(X) \prod_{j \in T}(X^m - u_j)/(u_0 - u_j)$ ($|T| = d/2 - 1$, $T \subset \{1, \dots, d-2\}$) has degree $(d/2 - 1)m + (m - 1) = N/2 - 1$ and matches $w$ on $C_0$, all $d/2 - 1$ cosets $C_j$ ($j \in T$), and $C_{d-1} \setminus \{x_*\}$, totaling $(1/2 + 1/d)N - 1$ hits; together with $f_0 \equiv 0$ this gives $1 + \binom{d-2}{d/2-1}$ codewords. At $d = 4$, $e = N/4 + 1$ is the smallest integer exceeding the unique-decoding radius $\lfloor (d_{\min}-1)/2 \rfloor = N/4$.
+
+For (2), $\deg f_i \le (km - 1) + m(K_0 - k) = K_{\mathrm{deg}} - 1$. Every $f_i$ agrees with $w$ on all $m A'_0$ preimages of its base agreement set plus all $k m - 1$ zeros of $Q$ inside $\pi^{-1}(\{y_1, \dots, y_k\}) \setminus \{x_*\}$, giving $m(A'_0 + k) - 1$ agreements; editing $w(x_*) := Q(x_*) g_0(y_1)$ promotes $f_0$ to $m(A'_0 + k)$ agreements and removes the sole shared miss $x_*$, yielding $|\bigcap E_i(w)| = 0$ and $\alpha = 1/2 + (r'_0 + 1)/N_0 - 1/N$. For nested twists, telescoping $(m_j - 1)\prod_{i < j} m_i = \prod_{i \le j} m_i - \prod_{i < j} m_i$ sums to $m - 1$. Since $|\mathrm{Aut}_{\PP^1}(H_{2^a})| = 2^{a+1}$ has only power-of-$2$ subgroups, every cyclic or unramified dihedral quotient has $N_0 = 2^{a-b}$, so $\frac{1}{2} + \frac{2}{N_0}$ jumps directly from $0.625$ to $0.75$.
+
+For (3), $v \in \mathrm{Im}(X^2 + a_j X)$ holds over $\F_{2^{64}}$ iff $\Tr_{\F_{2^{64}}/\F_2}(v / a_j^2) = 0$ (Hilbert's Theorem~90 in characteristic~$2$). Since $\dim V^{(j-1)} \le 20$, the trace-orthogonal complement has dimension $\ge 44$, so each pullback doubles the subspace size and increases $\dim$ by $1$ until $Z_W(V_{21}^*) = \F_{2^c}$ holds identically. On $\F_{2^{16}}$, choosing $K_0 = 8$ for $d_{\mathrm{mul}} = 4{,}369$ ($H_{15}$) leaves $32{,}767 - 7 \cdot 4{,}369 = 2{,}184$ degrees for $Q_1(y)$ vanishing on $2{,}184$ points of $\pi^{-1}(1)$, giving $4{,}369 A_0 + 2{,}184$ agreements on $\F_{2^{16}}$ (and $32(4{,}369 A_0 + 2{,}184) + 31$ on $V_{21}^*$; analogously $1{,}927$ free degrees for $H_{17}$).
+
+For (4), writing $Z_{K_L}(Y) = Z_R(Y)^2 + b_1(R) Z_R(Y)$ ($b_1(R) \in Z_R(K_L) \setminus \{0\}$) and $U_4(R) = Z_R(\F_{2^d})$ (size~$16$), every $6$-element error set $E_4 \subset U_4(R)$ with $\sum_{z \in E_4} z = b_1(R)$ and $e_2(E_4) + b_1(R)^2 = \beta$ lifts to $A = Z_R^{-1}(U_4(R) \setminus E_4)$ of exact size $10 \cdot 2^{d-4} = 0.625 N$ with $Z_A(Y) = Z_R(Y)^8(Z_{K_L}(Y) + \beta) + (\deg < 2^{d-1}) \equiv w(Y) \pmod{\deg < K_{\mathrm{deg}}}$, since all cross terms of $(Z_R(Y)^8 - Y^{2^{d-1}}) Z_{K_L}(Y)$ have degree $\le 2^{d-2} + 2^{d-3} = 0.375 N < K_{\mathrm{deg}}$. Outside the $7$ $K_L$-coset-union sets, the translation stabilizer of $Z_R^{-1}(E_4)$ equals $R$ uniquely, making all $\approx 500$ lifted sets per hyperplane pairwise distinct across all $2^{d-3} - 1$ hyperplanes $R$. Distributing $\approx 62.5 \cdot 2^d$ distinct sets across $2^d$ values of $\beta$ forces the maximum bucket load to grow as $\Omega(d / \log d) = \Omega(\log N / \log\log N)$.
+\end{proof}
+
+\noindent\textbf{Cryptographic domain-selection note for binary \code{BF64} zkVMs.}
+Theorem~\ref{thm:witnesses}(3) delivers an immediately actionable design guideline: binary-field proof systems over $\F_{2^{64}}$ should retain the subfield-opaque standard polynomial subspace $V_{21}^{\mathrm{std}} = \spn_{\F_2}(1, x, \dots, x^{20})$ and avoid choosing any evaluation subspace $V_{21}$ admitting a small-codimension subspace polynomial into $\F_{2^{16}}$ or $\F_{2^8}$, which immediately exposes globally optimal $L = 134$ at $0.6333$, $L = 48$ at $0.6765$, $L = 11$ at $0.7000$, $L = 39$ at $0.6289$, degree-$\le K$ $M = 48$ at $0.6875$, and a $56$-bit collapse in Gold quadratic moment ranks ($154$ vs.\ $210$).
+
+\subsection{2-Adic Folding-Johnson Equivalence and Complete \texorpdfstring{$H_4$}{H4}-Coset Classification}
+\label{sec:folding-h4}
+
+\intuition{Splitting a word on $H_N$ into even and odd folds tests whether opposite pairs $\{x, -x\}$ cluster inside the error sets $E_i$. Exact computation shows that random error sets carry enough opposite pairs to descend below capacity if and only if $A > \sqrt{K_{\mathrm{deg}} N}$, recovering the exact Johnson bound! Below Johnson, unpaired sets pass $2$-adic splitting cleanly, yet an exhaustive search across $N = 32$ and $N = 64$ finds that $100\%$ of all non-degenerate large-field Sylvester rank drops still collapse to subgroup cosets.}
+
+\begin{theorem}[$2$-Adic Folding-Johnson Equivalence and Complete $H_4$-Coset Classification]
+\label{thm:folding-h4}
+Let $D = H_N$ ($N = 2^n$, $K_{\mathrm{deg}} = N/2$, $M = N/2$, $e = N - A$, $r = A - K_{\mathrm{deg}}$).
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Exact $2$-adic folding-Johnson equivalence:} Split $w \in K^N$ into even and odd folds $w_{\mathrm{ev}}(x^2) = (w(x) + w(-x))/2$ and $w_{\mathrm{od}}(x^2) = (w(x) - w(-x))/(2x)$ on $H_{N/2}$. For any $f_i \in \mathcal{L}(w, A)$ with error set $E_i$ ($|E_i| = e$) containing $b_i := |\{\{x, -x\} \subseteq E_i\}|$ opposite pairs, the folded codewords agree with $(w_{\mathrm{ev}}, w_{\mathrm{od}})$ on $A_{\mathrm{fold}} = N/2 - e + b_i$ points, exceeding the folded Singleton capacity $N/4$ if and only if $b_i > e - N/4$. For a uniform $e$-subset,
+  \[
+    \mathbb{E}[b_i] \;=\; \frac{e(e - 1)}{2(N - 1)} \;>\; e - \frac{N}{4}
+    \quad\Longleftrightarrow\quad
+    (N - e)^2 \;>\; \frac{N^2}{2} \;=\; K_{\mathrm{deg}} N
+    \quad\Longleftrightarrow\quad
+    A \;>\; \sqrt{K_{\mathrm{deg}} N}.
+  \]
+  On literal $H_{18}$, the pair-heavy probability is at most $2^{-1{,}572.8}$ at $72.00$ bits and $2^{-3{,}051.7}$ at $76.00$ bits, while pair-free sets ($b_i = 0$) achieve $20/20$ full Sylvester rank on $H_{32}$ and $H_{64}$ with zero obstruction below Johnson.
+  \item \textbf{Berlekamp-Massey floor, pairwise-overlap law, and $100\%$ $H_{64}$ classification:} Every word with $|\mathcal{L}(w, A)| \ge 2$ satisfies Berlekamp-Massey complexity $d_1(w) \ge r + 1$ (saturated with equality by our \code{BF64} $d_{\mathrm{mul}} = 5$ witnesses). For any two $e$-sets $E_0, E_1$ with $c_{01} = |E_0 \cap E_1| > 2e - M$, the multi-polynomial Sylvester matrix $\widetilde{H}_2(E_0, E_1)$ drops rank automatically, yet generically $\ker(\widetilde{H}_2) = H(E_0 \cap E_1)$ yields only duplicate codewords ($f_0 \equiv f_1$, verified $120/120$ on $H_{64}$). Across $1{,}500$ disjoint-cap $H_4$-coset triples on literal \code{KoalaBear} $H_{64}$ ($e = 21, L = 3$, $\alpha = 0.6719$), $100.0\%$ ($21/21$) of all true-distinct non-degenerate rank drops decompose into pure $H_4$-coset DFT blocks ($17/21$ shared-spike plus weight-$20$, $1/21$ double weight-$20$, $3/21$ $4$-coset-minus-one; $0/21$ unstructured), and over $290{,}000$ exact $N = 32$ and $N = 64$ tests produce $0$ unstructured super-threshold drops in large fields.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact live-verified structured-domain witnesses, globally optimal \code{BF64} records, and char-$2$ line audits ($\rho = 1/2$). All witnesses below pass exact Lagrange / zero-remainder parity checks over their full literal domains.}
+\label{tab:witnesses}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{@{}l l r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Witness / Audit} & \textbf{Literal Domain} & \textbf{Exact $A/N$} & \textbf{Score} & \textbf{$L_{\mathrm{dist}}$} & \textbf{Structure and Optimality / Common-Miss Status} \\
+\midrule
+$4$-coset-minus-one & \code{KB} $H_{18}$ & $196{,}607 / 2^{18}$ & $53.13$b & $3$ & Sharpest $\mathrm{LD\text{-}MDS}(2,3)$ break ($\alpha = 3/4 - 1/N$). \\
+$H_{15}$ $3$-pole + part-$Q$ & \code{BF64} $\F_{2^{16}} \to V_{21}^*$ & $1{,}467{,}999 / 2^{21}$ & $65.87$b & $\mathbf{11}$ & \textbf{Global max} over all $268{,}435{,}455$ $\F_{16}^7$ syndromes ($0.7000$). \\
+Sparse-Top $Z_W$-Coset line & \code{BF64} $\F_{256}$ ($V_{21}^{\mathrm{std}}$) & $177 / 256$ ($0.6914$) & $68.15$b & $B_q = \mathbf{207}$ & First char-$2$ line record ($0.809 N$, $0$ global CA, $\Theta(N)$). \\
+Twisted coset lift & \code{KB} $H_{18}$ & $180{,}223 / 2^{18}$ & $69.19$b & $9$ & $3$-spike-on-$2$-pole lift; $|\bigcap E_i| = 0$ exact. \\
+$w(x) = x^{12}$ ($\deg \le K$) & \code{BF64} $\F_{16} \to V_{21}^*$ & $1{,}441{,}792 / 2^{21}$ & $69.19$b & $M = \mathbf{48}$ & Degree-$\le K$ record ($b_\beta = 48, b_\infty = 16, H(b) = 47.95$). \\
+$H_{17}$ $4$-pole + part-$Q$ & \code{BF64} $\F_{2^{16}} \to V_{21}^*$ & $1{,}418{,}655 / 2^{21}$ & $72.18$b & $\mathbf{48}$ & $6$ full $\mathrm{Gal}(\F_{256}/\F_2)$-orbits of size~$8$ ($3.2\times$ prior $15$). \\
+$H_{15}$ $2$-pole + part-$Q$ & \code{BF64} $\F_{2^{16}} \to V_{21}^*$ & $1{,}328{,}191 / 2^{21}$ & $84.35$b & $\mathbf{134}$ & \textbf{Global max} over all $33{,}554{,}431$ $\PP^6(\F_{16})$ syndromes ($0.6333$). \\
+Multi-radical $\RM(2,8)$ + $Q$ & \code{BF64} $Z_W^{-1}(\F_{256})$ & $1{,}318{,}911 / 2^{21}$ & $85.64$b & $\mathbf{39}$ & $\alpha = 0.628906$ ($3.5\times$ dihedral $L=11$). \\
+Multi-radical $\RM(2, d)$ & $\F_{16} \to \F_{4096}$ & $0.6250$ exact & $86.79$b & $\mathbf{32 \to 112}$ & Unbounded $\Omega(\log N/\log\log N)$ at exact $0.625$. \\
+$8$-coset / Twisted $2$-pole & \code{KB} $H_{18}$, \code{BF64} $V_{21}$ & $5/8 - 1/N$ & $86.794$b & $21$ / $315$ & $8$-coset$-1$ ($21$); twisted $2$-pole ($315$, $|\bigcap E_i| = 0$). \\
+$16$-coset-minus-one & \code{KB} $H_{18}$ & $147{,}455 / 2^{18}$ & $106.25$b & $3{,}433$ & Exact $1 + \binom{14}{7}$ distinct codewords. \\
+$H_{64}$ / $V_6$ $e=22, L=4$ audit & \code{KB} $H_{64}$, \code{BF64} $V_6$ & $42/64 = 0.6563$ & $77.78$b & $0$ drops & $>60{,}000$ $4$-tuples tested; $0$ non-degenerate drops. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Characteristic-2 Collapse, the Surviving Degree-5 Surface, and Corrected Reed-Muller Trace-Descent}
+\label{sec:char2}
+% =============================================================================
+
+We now explain why plain Reed-Solomon lower bounds over binary \code{BF64} ($V_{21}$) stall at $64.64$ bits (PR~\#891), only $0.64$ bits past the Johnson bound, and push characteristic-$2$ differential algebra to its exact structural boundary.
+
+\subsection{Canonical 4-Square Collapse in \texorpdfstring{$\ker(D_1)$}{ker(D1)} Through 66.83 Bits}
+\label{sec:char2-collapse}
+
+Over any perfect field $F$ of characteristic~$2$, the order-$1$ Hasse jet ring is $F[X, Y, S]$ ($S = f^{[1]} = f'$) equipped with the derivation $D_1 = \partial_X + S \partial_Y$ ($D_1(X) = 1$, $D_1(Y) = S$, $D_1(S) = 0$). Because $D_1(X^2) = D_1(Y^2) = D_1(S^2) = 0$ and $D_1(U_0) = 0$ for the invariant $U_0 := Y + X S$, the differential kernel is the subring $\ker(D_1) = F[X^2, Y^2, U_0, S]$. Every polynomial $P \in \ker(D_1)$ admits a \emph{unique} canonical four-square decomposition
+\begin{equation}
+\label{eq:four-square}
+  P(X, Y, S) \;=\; A_0(X^2, Y^2, S^2) + S A_1(X^2, Y^2, S^2)
+  + \bigl(B_0(X^2, Y^2, S^2) + S B_1(X^2, Y^2, S^2)\bigr)(Y + X S),
+\end{equation}
+where $A_0, A_1, B_0, B_1 \in F[X^2, Y^2, S^2]$. Differentiating~\eqref{eq:four-square} with respect to $S$ in characteristic~$2$ cancels $X S B_1 + X S B_1 = 0$ identically, giving the exact identities
+\begin{equation}
+\label{eq:ps-identities}
+  P_S(X, Y, S) \;=\; A_1 + X B_0 + Y B_1 \in F[X, Y, S^2], \qquad
+  D_1(P_S) \;=\; B_0 + S B_1 \;=\; P_{U_0}.
+\end{equation}
+Thus $P_S$ never contains an odd power of $S$, and $P_S \in \ker(D_1)$ holds if and only if $P$ is $U_0$-independent ($P_{U_0} = 0$).
+
+To eliminate factors without relying on ordinary derivatives (which vanish on $f^{[2]} = 0$), we lift $P$ to the diagonal symmetric-square divided difference $S_f(x_i + t, x_i + t + \Delta) := (f(x_i + t + \Delta) - f(x_i + t))/\Delta = \sum_{j \ge 1} f^{[j]}(x_i + t)\Delta^{j-1}$. Even in characteristic~$2$, $S_f$ detects squares via $c_2 \Delta \ne 0$.
+
+\intuition{In characteristic~$2$, every irreducible factor $P \in \ker(D_1)$ is automatically separable in $S$ ($P_S \ne 0$, $\gcd(P, P_S) = 1$). Lifting to the symmetric-square divided difference forces $P_S(X, f, f^{[1]})$ to vanish to order $2k_i - 1$ unconditionally, even for polynomials with $f^{[2]} = 0$. When $P$ is $U_0$-independent, $P_S$ is a pure square and its vanishing order jumps automatically to even $2k_i$, eliminating all such factors up to $68.55$ bits. Combining this with exact resultant vanishing annihilates every higher-order ($k_i \ge 3$) and mixed-$k_i$ factor through $66.83$ bits, compressing the entire binary wall to a single degree-$5$ surface.}
+
+\begin{theorem}[Canonical 4-Square Collapse and Elimination of All $k_i \ge 3$ and $U_0$-Independent Factors]
+\label{thm:char2-collapse}
+Let $F$ be a perfect field of characteristic~$2$ and let $P(X, Y, S) \in \ker(D_1)$ be an irreducible factor of $(1, k, k-1)$-weighted degree $W(P) = B_P k + t_P$, $S$-degree $d_S \ge 1$, and local $\ker(D_1)$-order $k_i$ ($t$-order $2k_i$) at site $x_i \in D$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Characteristic-free $\Sym^2$ lifting and $f^{[2]}$-free $P_S$-collapse:} Modulo $(t, \Delta)^{2k_i}$, the local vanishing space of $Q(x_i + t, f(x_i + t), S_f(x_i + t, x_i + t + \Delta))$ is identical to the order-$1$ $\ker(D_1)$ space (verified $33/33$ and $24/24$ in $\F_{2^{16}}$, asymptotic Step-$1$ threshold $\alpha_0^* = 0.689898$, $68.55$ bits). Extracting $[\Delta^r]$ inductively in $F[c_1, c_2, \dots][[t, \Delta]]$ yields $P_S \ne 0$, $\gcd(P, P_S) = 1$, and for every codeword $f \in \mathcal{L}(w, A)$ (even when $f^{[2]} = f^{[4]} = 0$):
+  \[
+    \ord_t\bigl(P_S^{[r]}(x_i + t, f, f^{[1]})\bigr) \;\ge\; \max(0, 2k_i - r) \quad (\forall r \ge 0),
+    \qquad W(P_S) \;\le\; W(P) - (k - 1).
+  \]
+  Consequently, $\Res_S(P, P_S)(X, f) \equiv 0$ eliminates every irreducible factor with $k_i > (\alpha - 1/2)/(2(\alpha - \alpha_0^*))$ (all $k_i \ge 7$ at $64.64$b, all $k_i \ge 8$ at $65.00$b). For $d_S = 1$, $D_2(P_S) \in F[X, Y, S^2]$ enjoys a Lucas $+1$ parity jump to order $2k_i - 2$ at every odd $k_i \ge 3$.
+  \item \textbf{Universal even-jump elimination of all $U_0$-independent factors ($P_{U_0} = 0$):} Whenever $P_{U_0} = 0$ (every $k_i \ge 1$, every $d_S \ge 1$), $P_S = A_1(X^2, Y^2, S^2) = R(X, Y, S)^2$ is a pure square, so its $t$-order at every agreement site $x_i$ is even and automatically jumps from $2k_i - 1$ to $\ge 2k_i$. Because $W(P_S) < W(P) < \sum_{i \in \mathrm{Agr}(f)} 2k_i$, we have $P_S(X, f, f^{[1]}) \equiv 0$ identically (in both scalar $F$ and moving-line $F[Z]$), closing every $U_0$-independent factor up to $68.55$ bits at $\le 0.0023\%$ of $2^{64}$ through $66.00$ bits.
+  \item \textbf{Complete elimination of $k_i \in \{3, 4, 5, 6\}$ and all non-degree-$5$ mixed shapes through $66.8366$ bits:} Auditing $1{,}152$ $(B_P, d_S, j_{\mathrm{top}}, k)$ triples in exact $\F_{2^8}[[t]]$ Sylvester resultants reveals a sharp dichotomy: $\ord_t(\Res_Y(f_0, f_1)) = 4k^2 - 2k - 1$ for $d_S = 1$ versus $(2k - 1)^2$ for $d_S \ge 2$. Combining Parts~(1) and~(2) with this exact resultant bound and pure order-$1$ quotient elimination kills $100\%$ of all uniform $k_i \in \{3, 4, 5, 6\}$ past $67.086$ bits and $100\%$ of all mixed-$k_i$ non-degree-$5$ shapes across the entire Step-$1$ box through $66.8366$ bits (bottleneck shape $(B_P = 6, d_S = 1, j_{\mathrm{top}} = 4)$, consuming $< 0.01\%$ of $2^{64}$ through $66.00$ bits). Literally \textbf{one} irreducible shape survives below $66.8366$ bits: the degree-$5$ differential surface
+  \begin{gather*}
+    P(X, Y, S) \;=\; P_0(X, Y) + P_1(X, Y) S \;=\; 0 \\
+    (k_i = 2,\; B_P = 5,\; d_S = 1,\; j_{\mathrm{top}} = 4,\; P_{U_0} \ne 0,\; \deg_Y P_0 = 5).
+  \end{gather*}
+\end{enumerate}
+\end{theorem}
+
+The full proof of Part~(2) appears in App.~\ref{app:proofs}, and the complete $Z$-MCA budget ledger across $64.64$b to $66.83$b appears in App.~\ref{app:char2}. We also note two complementary prime/binary threshold results from our audit: characteristic-$2$ Frobenius power decoding gains a real finite-$s$ speedup ($+2.66$ bits at $s = 4$) yet suffers an exact $2$-adic density average $\sum_{a \ge 0} 2^{-(2a+1)} = 2/3$ that cancels identically across variables and equations, locking its asymptotics to Johnson $\sqrt{\rho}$; and Galois-stacked syndrome pencils extend single-pole inverse forcing sharply from rank $D = d - 1$ to $D \le 2d - 3$ (extending $r \le h + 5$ to $r \le h + 9$ on \code{KoalaBear} at $0.000042\%$ of half-budget), with exact sharpness at $D = 2d - 2$ witnessed by irreducible quadratic poles over $\F_{19^3}/\F_{19}$.
+
+\subsection{Four-Weapon Completeness on the Surviving Degree-5 Binary Surface}
+\label{sec:char2-degree5}
+
+Can any order-$1$, pole-residue, sloped-box, or characteristic-$2$ symbolic-power technique break the lone surviving degree-$5$ surface $P = P_0(X, Y) + P_1(X, Y) S = 0$ past $64.64$ bits? Theorem~\ref{thm:char2-degree5} proves that all four natural weapons hit exact algebraic cancellation or sign obstructions, while establishing a new characteristic-$2$ Hasse symbolic-power theorem of independent interest.
+
+\intuition{Because $P = P_0 + P_1 S$ is linear in $S$, one might hope to eliminate $S = P_0/P_1$ rationally, add one or two pole variables, tilt the monomial box, or port our prime-field codimension-$2$ symbolic-power theorem to characteristic~$2$ via Hasse derivatives. Exact testing in $\F_{2^{16}}$ and $\F_{2^8}$ proves that every one of these four weapons is blocked by a sharp algebraic identity: pole gain cancels identically, sloped boxes telescope to the same threshold, and although Hasse derivatives do lift symbolic powers to characteristic~$2$ (with an exact Frobenius loss $\lceil j/2^e \rceil$), moving-line $Z$-derivatives enter all $N$ grid sites and drive the net balance strictly negative.}
+
+\begin{theorem}[Four-Weapon Obstruction Proof on the Degree-5 Binary Surface and Characteristic-2 Hasse Symbolic Powers]
+\label{thm:char2-degree5}
+Let $P(X, Y, S) = P_0(X, Y) + P_1(X, Y) S \in \ker(D_1)$ be the surviving smooth degree-$5$ surface ($k_i = 2, P_{U_0} \ne 0, \deg_Y P_0 = 5, \deg_Y P_1 = 4$) evaluated on literal \code{BF64} $V_{21}$ at $64.64$ bits ($A = 1{,}477{,}779$, $t_P = 284{,}987$).
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Weapon 1 (Rational $S$-elimination and one-pole residue cancellation):} Over $\F_{2^{16}}$ at a generic nonzero site $(x_0, y_0) = (\code{0x1234}, \code{0x5678})$ across $280$ exact smooth trajectories on $V(P)$, direct $K[X, Y]$ interpolation suffers $0/10$ local rank drop ($\rank = M(M+1)/2$ for $M = 1, \dots, 10$, collapsing below Johnson since $A^2/(N k) = 0.9931 < 1$), and the full ring $K[X, Y, S]/(P)$ has zero extra drop beyond $(P)$ while losing $11\%$ to $20\%$ efficiency against $\ker(D_1)/(P)$. Imposing a single pole at $X - p_1$ of order $a$ cancels its $a$-proportional gain identically (verified $5/5$ in $\F_{2^{16}}$), capping the leftover gain at $T_0 - T_1 \le 1.177 \times 10^6$ versus the $2.585 \times 10^9$ grid deficit ($2{,}200\times$ too small), while differential flow degenerates identically ($D_1(Q) = 0, f'' = 0 \Rightarrow v_S = 0$).
+  \item \textbf{Weapon 2 (Sloped-box telescoping, joint $(P, P_1)$ non-vanishing, and two-pole deficit):} For every sloped box $2b + r + \alpha k \le J_0$ ($\alpha \in \{0, \dots, 6\}$) at zero regularization, exact diagonal telescoping proves every slope attains the identical optimal threshold $t_{\mathrm{req}} = 320{,}655$ at $64.64$ bits (verified $10/10$ in $\F_{2^{16}}$). Live $\F_{2^{16}}$ evaluation shows $\ord_t(P_1) = 3$ on $10/10$ trajectories (so $(P, P_1)$ cannot be quotiented globally), $P_1^2 \in \ker(D_1)$ has a strict weight deficit of $-91{,}902$ ($-109{,}170$ at $65.00$b), and two-pole residue cancellation caps gain at $2(T_0 - T_1) \le 2.354 \times 10^6$ ($1{,}098\times$ too small). Moreover, an explicit smooth witness on literal $V_4 \subset \F_{2^8}$ ($N = 16, k = 7, A = 11$, $16/16$ smooth sites, $t_P \in \{7, 8\}$) realizes $q(x_i) w_i = p(x_i)$ with $\deg q = 15 \gg h_4 = 3$ ($11$ slack roots, scaling to $\sim 904\text{K}$ slack roots on \code{BF64}).
+  \item \textbf{Weapon 3 (Characteristic-$2$ Hasse Symbolic-Power Theorem and moving-line negative shift):} Replacing ordinary derivatives $\partial_S^a$ by characteristic-$2$ Hasse derivatives $D_{S, a}$ yields a sharp Zariski-Nagata dichotomy (proved in App.~\ref{app:proofs} and verified in $\F_{2^8}$):
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+    \item For every separable axis prime ($P_S \not\equiv 0 \bmod P$) and \emph{every} $j \ge 1$ (including $j \ge p = 2$), $(\forall a < j,\, D_{S, a}(f) \in P) \iff f \in P^{(j)}$ ($10/10$ exact passes).
+    \item For every purely inseparable axis prime $P = S^{2^e} + \phi$, exact Frobenius loss occurs:
+    \[
+      \bigl(\forall a < j,\; D_{S, a}(f) \in P\bigr) \;\Longleftrightarrow\; f \in P^{(\lceil j / 2^e \rceil)}
+    \]
+    (witnessed in $\F_{2^8}$ at $2^e = 2$ and $2^e = 4$).
+  \end{itemize}
+  On scalar degree-$5$ surfaces, $P$ is non-axis ($D_{S_1, a} D_{S_2, b}(P) = 0$). On moving-line degree-$5$ surfaces ($Z$-axis), even with the genuine $2\times$ characteristic-$2$ order-drop advantage $m_{\mathrm{drop}}(a) = \lceil a/2 \rceil$ and valid $P^{2^e}$-quotient interpolation ($D_{Z, a}(P^{2^e}) = 0$ for $0 < a < 2^e$), $Z$ enters all $N$ grid sites and produces a strictly negative net step shift $(q/2)(2A - W_P) = -(q/2) \cdot 2{,}572{,}304 < 0$, worsening $t_{\mathrm{req}}$ monotonically from $319{,}099$ ($q = 1$) to $711{,}121$ ($q = 64$).
+  \item \textbf{Weapon 4 (All-branch sharpness):} Optimizing sheared regularization drops pure $k_i = 2$ requirements on a single branch to $t_{\mathrm{req}} = 272{,}883$ ($64.64$b, reaching $64.90$b on that branch alone at $0.004\times$ half-budget), yet still fails the quarter-width height wall $t = K_{\mathrm{deg}}/4 = 262{,}147$ by $+10{,}736$ already at $64.64$ bits ($+24{,}971$ at $65.00$b).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Corrected Reed-Muller Trace-Descent Audit, Dickson Zero-List Theorem, and Slice-Rank Walls}
+\label{sec:rm-dickson}
+
+A tempting non-differential escape on binary $V_d \subset \F_{2^m}$ uses $\Tr_{\F_{2^m}/\F_2}$ to project power-sum constraints $\sum_{x \in A_i} x^j = c_j$ ($1 \le j \le r$, odd $j$) onto the zero-constant Reed-Muller code $\RM_0(w_{\max}(r), d)$ ($w_{\max}(r) = \lfloor \log_2(r + 1) \rfloor$), defining the trace-descent code
+\[
+  C_{\mathrm{tr}}(V_d, m, r) \;:=\; \spn_{\F_2}\bigl\{\bigl(\Tr_{\F_{2^m}/\F_2}(\alpha x^j)\bigr)_{x \in V_d} : \alpha \in \F_{2^m},\; 1 \le j \le r\bigr\} \;\subseteq\; \RM_0(w_{\max}(r), d).
+\]
+Earlier heuristic counting suggested that $C_{\mathrm{tr}}(V_{21}, 64, 314572)$ saturates $\RM_0(18, 21)$, collapsing the $\F_2$-rank of agreement masks inside $\RM(2, 21)$ to $\le 233$. Our exact generator-counting audit exposes a $115.6\times$ failure of saturation on \code{BF64} $V_{21}$, proves where trace-descent actually yields a crisp positive zero-list theorem (pure monomials under saturation), and establishes sharp obstructions for Reed-Muller cosets and Boolean slice-rank.
+
+\intuition{Trace-descent has two sharp boundaries that must be kept strictly apart. First, it applies only to exact degree-$A$ polynomial words (zero slack roots); general \code{BF64} words have full ANF degree $d - 1$ to $d$, with $0/444$ trace projections landing in $\RM(2, d)$. Second, on \code{BF64} $V_{21}$, high binary-weight odd exponents $j \le r$ are too sparse to saturate $\RM_0(18, 21)$, leaving $\dim C_{\mathrm{tr}}^\perp \ge 26{,}929$ rather than $233$. Whenever saturation \emph{does} hold (for example on $V_6 \subset \F_{2^{16}}$), however, Dickson's quadratic weight gaps immediately force the pure-monomial list $|\mathcal{L}(X^A, A)|$ to vanish identically across the entire interval $(0.625 N, 0.75 N)$.}
+
+\begin{theorem}[Corrected $\RM(2, d)$ Trace-Descent, Dickson Zero-List Theorem, and Slice-Rank Walls]
+\label{thm:rm-dickson}
+Let $V_d \subset \F_{2^m}$ be a $d$-dimensional $\F_2$-subspace ($N = 2^d$, $K_{\mathrm{deg}} = 2^{d-1}$, $r = A - K_{\mathrm{deg}} \ge 1$).
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Exact non-saturation on literal \code{BF64} $V_{21}$ ($115.6\times$ correction):} Because $\Tr(\alpha x^{2k}) = \Tr(\alpha^{1/2} x^k)$, each odd $j \le r$ of binary Hamming weight $\wt_2(j) = w$ contributes at most $m$ generators of ANF degree $\le w$. Hence for every tail threshold $W \in \{1, \dots, d\}$,
+  \begin{equation}
+  \label{eq:ctr-lower}
+    \dim\bigl(C_{\mathrm{tr}}(V_d, m, r)^\perp\bigr) \;\ge\;
+    1 + \sum_{u = W}^d \binom{d}{u} - m \cdot \#\bigl\{1 \le j \le r \text{ odd} : \wt_2(j) \ge W\bigr\}.
+  \end{equation}
+  On literal \code{BF64} $V_{21}$ ($d = 21, m = 64$), at $r = 314{,}572$ only $1$ odd integer has $\wt_2 = 18$ ($\le 64$ generators versus $\binom{21}{18} = 1{,}330$), forcing $\dim(C_{\mathrm{tr}}^\perp) \ge 26{,}929$ (tail $W \ge 15$, leaking into $\RM(6, 21)$, $115.6\times$ larger than $233$), $\ge 20{,}913$ at $76.00$b ($r = 341{,}036$), and $\ge 8{,}313$ at $64.64$b ($r = 429{,}204$, leaking into $\RM(5, 21)$). Moreover, trace-descent places pairwise mask differences $\mathbf{1}_{A_i \triangle A_j} \in C_{\mathrm{tr}}^\perp$ strictly for exact degree-$A$ polynomial words (verified $100\%$ on $\F_{16}$, $L = 32$); on all three literal \code{BF64} general witnesses of Theorem~\ref{thm:witnesses}, $0/444$ error-trace projections $\Tr(\beta e_i)$ lie in $\RM(2, d)$ (ANF degrees $d - 1$ and $d$).
+  \item \textbf{Positive Dickson Pure-Monomial Zero-List Theorem:} Whenever $C_{\mathrm{tr}}(V_d, m, r)$ saturates $\RM_0(d - 3, d)$ (for instance generic $V_6 \subset \F_{2^{16}}$ at $r \in \{11, 12\}$, or any $V_d \subset \F_{2^m}$ with $m \ge \binom{d}{d-3}$), exact Reed-Muller duality gives $C_{\mathrm{tr}}(V_d, m, r)^\perp = \RM(2, d) \oplus \spn(\mathbf{1}_{\{0\}})$. Because Dickson's theorem forbids every weight in $(0.625 N, 0.75 N)$ inside $\RM(2, d)$, the pure monomial $w(X) = X^A$ has \textbf{zero} codewords:
+  \[
+    |\mathcal{L}(X^A, A)| \;=\; 0 \quad\text{for all even } A \in (0.625 N, 0.75 N)
+    \;\text{ and all odd } A \in (0.625 N + 1, 0.75 N - 1)
+  \]
+  (verified exact on $V_6 \subset \F_{2^{16}}$, forbidding all $A \in \{42, 43, 44, 45, 46\}$).
+  \item \textbf{Delsarte-Goethals coset cliques, slice-rank, and Frobenius ideal walls:} Even inside an idealized $\RM(2, d)$ coset $m_* + \RM(2, d)$ past $\alpha = 0.625$ (where Dickson rank $h = 1$ dies sharply), the rank-$2$ Gold / Delsarte-Goethals subcode of $\RM(2, 6)$ (size $2^{13}$, minimum weight $24 = 0.375 N$) packs $57$ mutually valid weight-$43$ masks ($|A_i \cap A_j| \le 31$) inside a \emph{single} coset $m_* + \mathrm{Gold}(6)$. Higher-order slice-rank~\cite{CLP17,EG17} inside $\RM(2, 21)$ ($\dim = 232$) yields only $2^{0.9183 \cdot 232} = 2^{213.04} \gg 2^{64}$ (and on our \code{BF64} witnesses both the $2$-way Gram matrix and $3$-way agreement flattening collapse mod~$2$ to rank $2/12$ and $2/11$). Finally, on any $V_d \subset \F_{2^m}$, the split-divisor variety $V_{\mathrm{split}}(V_d, e)$ admits zero Frobenius-linear ($\sum c_{j,t} \lambda_j^{2^t} = 0$, $2^t \le A$) or Frobenius-bilinear ($\sum c_{j,k} \lambda_j \lambda_k^{2^t} = 0$, $1 + 2^t \le A$) relations of degree $\le A$ (verified across $e = 2 \text{ to } 13$ in literal \code{BF64} $V_4$ and $\F_{16} \subset \F_{2^8}$).
+\end{enumerate}
+\end{theorem}
+
+The exact proof of Part~(2) appears in App.~\ref{app:proofs}, and the full \code{BF64} $V_{21}$ non-saturation and ANF degree ledger appears in App.~\ref{app:char2}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Prime-Field Differential Algebra in Lean 4.36.0 and Order-3/4 Jet Obstructions}
+\label{sec:prime-lean}
+% =============================================================================
+
+We turn now to prime-field \code{KoalaBear} ($H_{18}$, $p = 2{,}130{,}706{,}433$), where PR~\#887 and PR~\#892 reach $71.00$ and $71.01$ bits using order-$2$ moving jet spaces and order-$3$ zero-pole boxes. Pushing from $71.01$ bits to $71.50$ and $72.00$ bits requires climbing to order-$3$ ($\AAff^6$: jet variables $U, V, W, Z$ plus two conjugate pole variables $S, T$) and order-$4$ ($\AAff^7$: adding $E_4$). Here we present our machine-checked Lean~4.36.0 breakthroughs, followed by the exact algebraic walls blocking the sole remaining nonlinear static-ODE stratum.
+
+\subsection{Machine-Checked Pure-Kernel Lean 4.36.0 Differential Algebra (3,978 LOC)}
+\label{sec:lean-suite}
+
+\intuition{Two barriers previously blocked order-$3$ ($71.50$b) and order-$4$ ($72.00$b) prime-field proximity proofs: linear static ODEs of arbitrary $X$-degree (such as Wronskians) and codimension-$2$ moving prolongations $P = (F, D_{\mathrm{jet}} F)$ that remain algebraically independent of the jet axes. We resolve both barriers unconditionally from elementary multivariate polynomial algebra and formalize them in $3{,}978$ lines of zero-sorry, pure-kernel Lean~4.36.0, closing all $53/53$ order-$4$ codimension-$2$ bins at $72.00$ bits with zero change to the interpolation box.}
+
+\begin{theorem}[Machine-Checked Prime-Field Differential Bounds and Codimension-2 Jet Elimination]
+\label{thm:lean-suite}
+All three results below are formalized and machine-checked in pure-kernel Lean~4.36.0 ($3{,}978$ lines across three standalone flagship modules inside a $16$-file, $17{,}221$-LOC archived flat closure; strictly standard axioms \code{[propext, Classical.choice, Quot.sound]}, zero \code{sorry}, zero \code{native\_decide}; cross-referenced in App.~\ref{app:lean}):
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Linear Hasse Differential Agreement Bound ($768$ LOC):} Over any field $K$ of prime characteristic $p > k$ and any inhomogeneous order-$r$ linear Hasse ODE $a_r(X) g^{[r]} + \dots + a_0(X) g = b(X)$ ($a_r \ne 0$, arbitrary $\deg_X$), base-changing to the infinite rational function field $K(t)$ yields $\dim_K S_{\mathrm{hom}} \le r$, and affine hyperplane incidence induction yields
+  \[
+    |\Gamma \cap S| \;\le\; \mathrm{linBound}(N, A, k, r), \qquad M_0 = 1,\quad M_d = 1 + \left\lfloor \frac{N - A}{A - k} M_{d-1} \right\rfloor.
+  \]
+  Zero-axiom kernel-decided evaluations on literal \code{KoalaBear} ($N = 262{,}144$, $k = 131{,}071 + 15{,}091$) certify $\mathrm{linBound} = 22$ at $71.50$b ($r = 3$), $25$ at $71.75$b ($r = 3$), and $25$ ($r = 3$) / $68$ ($r = 4$) at $72.00$b.
+  \item \textbf{Codimension-$2$ Symbolic-Power Jet Box Theorem ($2{,}408$ LOC):} Let $P \subset R_7 := \Omega[U,\allowbreak V, W, Z, E_4, S, T]$ be any codimension-$2$ prime ideal that is axis-independent ($P \cap \Omega[U,\allowbreak V, W, Z, E_4] = 0$), non-collapsed ($P \cap \Omega[U,\allowbreak V, W, S, T] = 0$), and separable in $(S, T)$ (extension degree of $\mathrm{Frac}(R_7/P)$ over $\mathrm{Frac}(\Omega[U, \dots, E_4])$ strictly below $p$, automatic from $\deg P \le 5.48 \times 10^4 \ll p$). Differentiating exclusively in the two moving seed variables $(S, T)$ (step weight $C = 5h$, zero jet-weight loss) injects every filtered layer $N.V(L_0 + j C)$ ($j < p$) into the symbolic power $P^{(j)}$, proved purely from univariate separable divisibility, shear automorphisms, and primitive-element factorization without importing faithful flatness or Zariski-Nagata. Switching coordinates to $(Z, E_4)$ cancels $(A_S + 1)(B_T + 1)$ identically and yields
+  \[
+    M - \mathrm{stop}_5 \;\le\; \frac{1 + \mathbb{E}_{\mathrm{Box}_4(D, w)}[e_3 + e_4]}{D + 5} \;=\; 0.061084,
+  \]
+  or $0.061441$ volume-padded on $\mathrm{Box}_4(6000, 3098)$, using the exact true $4$-volume numerator $w_p^3 (24 D_p - 11 w_p)/864$ (verified in Lean via kernel-decided thresholds $0.09182 < 0.093$ at $D = 4000$, $0.09192 < 0.093$ at $D = 6000$, and $0.10733 < 0.108$).
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+    \item \emph{Order-$4$ closure at $72.00$ bits:} Closes \textbf{all $53/53$ bins} $h \in [1, 15{,}091]$ on the unchanged box $(D = 6000, w = 3098)$ under schedule $(0.88, 0.88, 0.88) s$, achieving peak cost $124.50 \times 10^{15} < 137.49 \times 10^{15}$ ($+12.99 \times 10^{15}$ slack).
+    \item \emph{Order-$3$ closure through $71.65$ bits:} In $\AAff^6$ ($\mathrm{Box}_3(6000, 2646)$), the analogous threshold $0.09219$ kills every codimension-$2$ moving prolongation by a $3.2\times$ to $9.0\times$ margin (gap $0.30$ to $0.83$).
+  \end{itemize}
+  \item \textbf{Free-Line Degree-$16$ Half-Budget Reduction ($802$ LOC) and Stratum Collapse:} Machine-checked protocol-claim bridges directly tie half-budget bounds to $71.50$b, $71.75$b, and $72.00$b without external list-$16$ tables. Furthermore, by transcendence degree ($\dim R_7/P = 4 < 5$), every codimension-$3$ moving prolongation in $\AAff^7$ automatically satisfies $P \cap \Omega[U, V, W, Z, E_4] \ne 0$, collapsing onto nonlinear static $4$th-order ODEs; and Part~(1) tightens the static divisor window at $72.00$ bits from $h \in [1, 7{,}524]$ down to $h \in [1, 6{,}492]$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact Obstructions on Nonlinear Static ODEs and Higher-Order Prolongation Quotients}
+\label{sec:o34-walls}
+
+With linear ODEs and codimension-$2$ moving prolongations unconditionally resolved by Theorem~\ref{thm:lean-suite}, the entire prime-field differential wall at $71.50$b to $72.00$b compresses to one object: an irreducible \emph{nonlinear static} ODE $H(X; U, V, W, Z) = 0$ (order~$3$, $\dim V(H) = 3$) or $H(X; U, V, W, Z, E_4) = 0$ (order~$4$, $\dim V(H) = 4$) of arbitrary $X$-degree. Theorem~\ref{thm:o34-walls} documents the exact algebraic walls blocking every direct quotient, bivariate resultant, and higher-order prolongation attack on $V(H)$.
+
+\intuition{Why cannot we simply lift order-$2$ static ODE tools or order-$3$ zero-pole quotients one step higher? Three separate mechanisms snap shut at once. First, Hankel determinantal filtrations grow as $r! \cdot (4\,\mathrm{gap})^r$, blowing up by $5{,}951\times$ to $12{,}215\times$ at $r = 4$. Second, direct bivariate $\PP^1 \times \PP^1$ elimination on order-$3$ static ODEs hits base-point perturbation collapse to $t$-order $0$ and fails the first-integral guard for every degree $u \ge 3$ at the sharp $4h$ pole step. Third, prolonging $H$ into higher-order $0$-pole boxes ($r = 4$ to $20$) creates a non-principal ideal $J_H = (H, D_{\mathrm{jet}} H, \dots)$ whose generators cancel each other modulo $t^2$ at every evaluation site, breaking quotient additivity while symbolic-power exclusion stays below $0.692\times$ at every order.}
+
+\begin{theorem}[Sharp Obstructions on Nonlinear Static Order-3/4 ODEs and $0$-Pole Prolongations]
+\label{thm:o34-walls}
+Let $H = 0$ be an irreducible nonlinear static ODE ($u \ge 2$) on literal \code{KoalaBear} $H_{18}$ ($p = 2{,}130{,}706{,}433$).
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{De Concini-Eisenbud-Procesi sharpness and Order-$4$ cut blowups at $72.00$b:} Because the Hankel determinantal filtration slope $\min_{m \ge 1} (\mathrm{gap} + m)^2/m = 4 \cdot \mathrm{gap}$~\cite{DEP80} is sharp ($a = 76{,}412$ to $91{,}460$ on $h \in [1, 7{,}524]$), naive $4$th-order static bounds scale as $4! \, a^4 \in [8.18 \times 10^{20}, 1.68 \times 10^{21}]$, exceeding half-budget by $5{,}951\times$ to $12{,}215\times$. Single-equation order-$4$ cuts require $m = 3$ ($\mathrm{rate}^3$ blowup: $3.35 \times 10^{18}$ to $2.22 \times 10^{19}$, $24\times$ to $161\times$ over budget). Two-equation cuts on $h \in [1, 6{,}492]$ fail by five verified obstructions: $0$-pole $\mathrm{Box}_4$ surplus vanishes above $h = 1{,}670$ ($\mathrm{Box}_5$ above $2{,}711$); two $2$-pole equations $(Q_1, Q_2)$ solve for $(S, T)$ while retaining full dimension $4$ in $\AAff^5_E$ ($30/30$ in $\F_{1009}$); linearly independent cuts share codimension-$2$ components ($\F_{1009}$ witness $H = E_4 - Z^2$, $(Z - W^2)U$, $(Z - W^2)V$); and the quadratic product cap $b a_1 a_2 \le 4.78 \times 10^6$ is violated by $13\times$ to $250\times$ (and $235\times$ on eliminated threefold ODEs).
+  \item \textbf{Four exact obstructions blocking direct bivariate $(S, T)$ elimination on Order-$3$ ($71.50$b to $71.65$b):}
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Pole-degree mismatch:} Two agreed sites $(p_1, p_2)$ have pole degree $1$, earning $+1{,}421$ against a $0$-pole deficit of $-500{,}000$ to $-2.8 \times 10^6$ ($1{,}000\times$ too small), whereas Frobenius-conjugate degree-$h$ poles $(D_0, D_1)$ have $T = S^p$ (degree $2.13 \times 10^9$ in $S$).
+    \item \emph{Strict pole-degree floor:} Exact simple-pole quotient dimension counting (verified $13/13$ in $\F_{1009}$) forces $A_S > \Delta p_G / \Delta \mathrm{Deg} = 425.7$ on $\mathrm{Box}_3(2000, 920)$, ruling out tiny $A_S$.
+    \item \emph{Base-point perturbation collapse and $4h$ guard failure:} In $\F_{1009}[[t]][S, T]$, a single moving base point $(I_1, I_2)$ kills the $\PP^1 \times \PP^1$ resultant identically ($\ord_t = \infty$), while perturbing $F_3 \mapsto F_3 + \varepsilon L$ collapses $\ord_t([\varepsilon^1]\Res_{S, T})$ all the way to $0$. Independently, at the exact $4h$ simple-pole step, the first-integral guard $\tau_h > u t/6$ fails for every $u \ge 3$ ($\max u_{\mathrm{guard}} = 2.26 \text{ to } 2.75 < 3$).
+    \item \emph{Unbounded non-axis weight:} For codimension-$2$ non-axis primes $P = (H, S - I_1)$ in $\AAff^6$, clocking bounds $u_H$ only by $19.29 \times 10^6 \gg w = 2{,}646$, exceeding quadratic caps by $663\times$ to $2{,}018\times$.
+  \end{enumerate}
+  \item \textbf{Higher-order $0$-pole prolongation quotients $\mathrm{Box}_r / J_H$ ($r = 4$ to $20$) at $71.50$b:} Although raw $0$-pole surplus crosses $h = 5{,}500$ at $r = 8$ ($h_{\max} = 5{,}529$, reaching $8{,}842$ at $r = 20$), all four cut-extraction mechanisms fail strictly:
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Symbolic-power deficit:} Normalized surplus $m_0^{(r)}(h)$ stays strictly below $0.692 \cdot \mathrm{sym}_3(r)$ across all $r \le 20$ even at $h = 1$ (and below $0.597\times$ on nonlinear $H = Z - U^2$ via a proved lex-independent lower bound).
+    \item \emph{Non-principal site cancellation ($20/20$ in $\F_{1009}$):} Because $J_H = (H, D_{\mathrm{jet}} H, \dots)$ has $\ge 2$ generators for $r \ge 4$, the combination $Q = H(4 U E_4) - (D_{\mathrm{jet}} H)(U Z) = U^2(-4 U E_4 + 2 V Z)$ vanishes modulo $t^2$ on all jets with $f(0) = 0$ even though neither summand vanishes modulo $t^2$, breaking quotient additivity identically.
+    \item \emph{Solution-restricted evaluation rank failure:} Even assuming smooth $H_Z = 1$, exact $\F_{1009}$ evaluation rank on the monomial complement $\mathrm{Box}_2$ exceeds the $71.50$b per-monomial budget already at degree $b = 3$ ($Z = W^3$: $3.0938 > 2.7619$ at $S = 8$, $5.6080 > 5.3222$ at $S = 12$) and $b = 5$ ($3.3542 > 2.7619$).
+    \item \emph{Non-axis intersection cap overflow:} Even if a cut $G$ of degree $D \ge 400$ were extracted, $u_H \cdot D$ exceeds the quadratic surface cap ($3.82\text{M}$ to $11.64\text{M}$) by $663\times$ to $2{,}018\times$.
+  \end{enumerate}
+  \item \textbf{Exact Rank-$1$ Off-Site One-Pole Hankel Collapse and Universal Hasse-Jet Birational Pullback:} For any fixed word $w \in \F^N$ and any off-site pole $\beta \in \PP^1(\F) \setminus D$, consider the one-pole moving pencil $u_0(x) - z u_1(x)$ with $(u_0, u_1) = (w/(x-\beta), 1/(x-\beta))$ (finite $\beta$) or $(w, x^K)$ ($\beta = \infty$). Then $\rank(H_1(\beta)) = 1$ identically across every domain and characteristic ($s_j(u_1) = -\beta^j/Z_D(\beta)$ finite; $s_j(u_1) = \delta_{j, N-K-1}$ at $\infty$, verified $18/18$ across \code{KoalaBear} $H_{16/32/64}$ and \code{BF64} $V_{4/6/8}$), stripping $z$ to a single bottom row with at most one $1 \times 2$ Kronecker block $L_1$. Yet the Hasse-jet map $\Phi_{\beta, r} : J^r \times \AAff^1_\zeta \dashrightarrow J^r \times \AAff^1_\zeta$ defined by $W_0 = (X - \beta) Y_0 + \zeta$, $W_m = (X - \beta) Y_m + Y_{m-1}$ (finite $\beta$) and $W_m = Y_m + \zeta \binom{K}{m} X^{K-m}$ ($\beta = \infty$) is an exact birational differential-ring isomorphism canceling $\zeta$ out of every site $x \in D$:
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+    \item $100\%$ of moving-line interpolation pulls back to the pure fixed-word ideal (verified $6/6$ and $5/5$ in char-$2$ $\F_{2^{16}}$ on $V_3$, and $407/407$ and $410/410$ in $\F_{1009}$ on $H_8$);
+    \item both the surviving char-$2$ degree-$5$ surface ($Q_{U_0} \ne 0$, $L_\zeta(Q) \equiv 0$, pure $\partial_\zeta Q$ losing $t$-order at $16/16$ finite and $15/16$ infinite sites) and prime nonlinear static ODEs ($20/20$ site cancellation mod $t^2$ for both finite and infinite $\beta$) survive completely intact.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of prime-field jet strata across order-$2$ (zero new ODE ceiling), order-$3$ ($71.50$b to $71.65$b), and order-$4$ ($72.00$b) on literal \code{KoalaBear} $H_{18}$ (half-budget $137.49 \times 10^{15}$). Detailed ledgers and Lean cross-references appear in App.~\ref{app:lean}.}
+\label{tab:prime-strata}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Jet Regime / Stratum} & \textbf{Bit-Score} & \textbf{Status} & \textbf{Exact Bound, Margin, or Obstruction} \\
+\midrule
+Order-$2$ + $0$-pole $\mathrm{Box}_3$ & $71.33$b ($71.35$b) & \textbf{Zero-ODE Ceiling} & Hard overlap ceiling with zero new ODE theory; fails $\ge 71.36$b. \\
+Linear static ODEs (any $\deg_X$) & $71.50$b to $72.00$b & \textbf{Closed (Lean~4)} & $768$ LOC; $|\Gamma| \le 22$ ($71.50$b), $25$ ($71.75$b), $25/68$ ($72.00$b). \\
+Order-$3$ axis codim-$2$ prolong. & $71.50$b to $71.65$b & \textbf{Closed (Lean~4)} & Thm.~\ref{thm:lean-suite}(2): $3.2\times$ to $9.0\times$ margin ($\mathrm{th} = 0.0922$ vs.\ gap $0.30\text{ to }0.83$). \\
+Order-$4$ axis codim-$2$ prolong. & $72.00$b ($53/53$ bins) & \textbf{Closed (Lean~4)} & $2{,}408$ LOC; peak $124.50\text{e}15 < 137.49\text{e}15$ ($+12.99\text{e}15$ slack). \\
+Order-$4$ static divisors $h \ge 6{,}493$ & $72.00$b & \textbf{Closed} & Tightened from $7{,}525$ to $6{,}493$ via linear ODE bound ($\max b = 1$). \\
+Nonlinear static ODEs ($h \le 6{,}492$) & $71.50$b to $72.00$b & \textbf{Sole Jet Wall} & DEP $4\,\mathrm{gap}$ ($5{,}951\times$); $4h$ guard ($u \ge 3$); $\mathrm{Box}_r/J_H$ site cancellation. \\
+Higher-order $2$-pole at $76.00$b & $76.00$b ($s \in [4300, 9314]$) & \textbf{Sharp Wall} & Order-$2$ ($s_{\min} = 9{,}315$) strictly beats all $r \ge 3$ ($r = 4$: $32{,}300\times$ over). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Global Matroid, Interpolation, Casoratian, Polarization, Pencil-Scroll, and Monodromy Obstructions}
+\label{sec:global}
+% =============================================================================
+
+Sections~\ref{sec:char2} and~\ref{sec:prime-lean} show why local differential and jet methods stall near $64.64$ bits (binary) and $71.50$ to $72.00$ bits (prime), even under rank-$1$ one-pole moving pencils. What if we abandon infinitesimal derivatives entirely and attack plain Reed-Solomon proximity via multivariate shift-chain interpolation, derivative-free finite differences and Shift-Casoratians, bivariate line-polarization, Fourier/Gowers uniformity, Kronecker pencil geometry, or global algebraic geometry? This section proves sharp obstructions (and two new positive handles) across all sixteen remaining global routes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  box/.style={draw=black!80, line width=0.55pt, rounded corners=2pt, inner sep=4pt, align=center},
+  lit/.style={draw=black!80, fill=black!7, line width=0.55pt, rounded corners=2pt, inner sep=4pt, align=center}
+]
+  % === Panel (a): Equivariant Subgroup Tower on KoalaBear H_16 ===
+  \node[font=\footnotesize\bfseries, anchor=west] at (0, 7.62) {(a) Equivariant Subgroup Tower $H_1 \to H_2 \to H_4 \to H_8 \to H_{16}$: Separation of Drop Loci};
+  \draw[black!45, line width=0.45pt] (0, 7.34) -- (14.2, 7.34);
+
+  \foreach \i/\lbl/\sub in {
+    0/$H_1$ ($D_{\mathrm{rand}}$)/{$16$ vars},
+    1/$H_2$/{$8$ vars},
+    2/$H_4$/{$4$ vars},
+    3/$H_8$/{$2$ vars},
+    4/$H_{16}$ (literal)/{$t = \omega_{16}$}
+  } {
+    \node[lit, minimum width=2.25cm, minimum height=0.82cm] (h\i) at (1.25 + \i*2.92, 6.45) {\textbf{\lbl}\\[-1pt]{\scriptsize \sub}};
+  }
+  \draw[->, line width=0.65pt] (h0.east) -- (h1.west);
+  \draw[->, line width=0.65pt] (h1.east) -- (h2.west);
+  \draw[->, line width=0.65pt] (h2.east) -- (h3.west);
+  \draw[->, line width=0.65pt] (h3.east) -- (h4.west);
+
+  % Annotations under tower
+  \draw[->, black!75, line width=0.55pt] (h2.south) -- (7.09, 5.18);
+  \node[box, font=\scriptsize, fill=white, inner sep=3.5pt] at (5.20, 4.78) {$4$-coset$-1$ drops here ($7/8$)\\$P(t) \equiv 0$ on $D_t = H_8 \sqcup t H_8$};
+
+  \draw[->, black!85, line width=0.65pt] (h4.south) -- (12.93, 5.18);
+  \node[lit, font=\scriptsize, inner sep=3.5pt] at (11.25, 4.78) {\textbf{$2$-pole \& spiked $2$-pole ($8/8 \to 7/8$)}\\Survive $H_8$; vanish only via $t^2 - \omega_{16}^2 \mid \Phi_{16}(t)$};
+
+  % Horizontal separator
+  \draw[black!35, dashed, line width=0.5pt] (0, 3.92) -- (14.2, 3.92);
+
+  % === Panel (b): Sharp e = 2 vs e >= 3 Monodromy Phase Transition ===
+  \node[font=\footnotesize\bfseries, anchor=west] at (0, 3.49) {(b) Sharp Monodromy Phase Transition of the Canonical Hankel Cover $\mathcal{C}_{\mathrm{Hank}} \to \PP^1_c$};
+  \draw[black!45, line width=0.45pt] (0, 3.20) -- (14.2, 3.20);
+
+  % Left side: e = 2 (r = 1)
+  \node[box, anchor=north west, text width=6.05cm, align=left, inner sep=5pt] (e2box) at (0, 2.95) {%
+    {\footnotesize\bfseries Regime $e = 2,\; r = 1$ ($N = 8$, $d_{\mathrm{cov}} = 7$): Shattering}\\[4pt]
+    {\scriptsize\textbf{On $H_8$:} $\varrho_1 = (x_1 + x_2)\prod(x_1^2 - (\omega^j+\omega^{-j})x_1 x_2 + x_2^2)$\\
+    $\Longrightarrow$ $4$ genus-$0$ curves ($1+2+2+2$), $\mathrm{Gal} = (\Z/2)^3$ (order $8$)}\\[4pt]
+    {\scriptsize\textbf{On $D_{\mathrm{rand}}(8)$:} irreducible smooth curve, genus $g = 6$\\
+    $\Longrightarrow$ full symmetric group $\mathrm{Gal} = S_7$ (order $5{,}040$, $630\times$)}%
+  };
+
+  % Arrow between e=2 and e>=3
+  \draw[->, line width=0.9pt] (6.58, 1.72) -- (7.50, 1.72) node[midway, above=2pt, font=\scriptsize\bfseries] {$e \ge 3$};
+
+  % Right side: e >= 3 (r >= 2)
+  \node[lit, anchor=north west, text width=6.15cm, align=left, inner sep=5pt] (e3box) at (7.68, 2.95) {%
+    {\footnotesize\bfseries Regime $e \ge 3,\; r \ge 2$ (Post-Johnson): Full $S_{d_{\mathrm{cov}}}$}\\[4pt]
+    {\scriptsize\textbf{Exact Schubert degree:} $d_{\mathrm{cov}} = \binom{N - r}{e - r}$ ($\approx 2^{161{,}813}$ on $H_{18}$, $76$b)\\
+    Top remainder $h_{N-e+1}(x_1, \dots, x_e)$ is geometrically irreducible.}\\[4pt]
+    {\scriptsize\textbf{On BOTH $H_N$ and $D_{\mathrm{rand}}(N)$:} identical irreducibility,\\
+    identical Hurwitz genus ($g = 25$, $N = 10$), full $S_{d_{\mathrm{cov}}}$ ($8, 10, 14, 45, 78$).}%
+  };
+\end{tikzpicture}
+\caption{Two global geometric obstructions on structured domains. \textbf{(a)}~Along the equivariant tower $H_1 \to H_{16}$, coset drops are caught at $H_4$, whereas two-pole and spiked two-pole witnesses stay full rank $8/8$ through $H_8$ and vanish solely via the cyclotomic factor $t^2 - \omega_{16}^2$ at the final $0$-dimensional specialization $t = \omega_{16}$. \textbf{(b)}~The canonical Hankel cover shatters on $H_N$ only at $e = 2$; for every $e \ge 3, r \ge 2$, $H_N$ and $D_{\mathrm{rand}}(N)$ share identical Hurwitz genus and full symmetric monodromy $S_{\binom{N-r}{e-r}}$.}
+\label{fig:global}
+\end{figure}
+
+\subsection{Matroid Specialization, Base-Field Scaling, Secant Saturation, Regularity, and Apolarity}
+\label{sec:global-walls}
+
+\intuition{Every non-differential proof architecture tries to exploit a different global invariant: generic-domain matroid induction~\cite{BGM23,AGL24}, base-field line counts $B_p^{\mathrm{non\text{-}CA}}$, continuous secant varieties $\Sec_e$, constant-weight combinatorics, Berlekamp-Massey complexity, or cyclotomic apolarity $I_y$. Theorem~\ref{thm:global-walls} establishes exact, finite-field-verified walls across all nine mechanisms simultaneously, including a new exponential $2^{\Omega(N/r)}$ twisted capacity-lifting line on $H_N$ that beats $N^{r+1}$ by $14.87\times$ already on $H_{64}$.}
+
+\begin{theorem}[Global Matroid, Scaling, Secant-Variety, Combinatorial, Apolarity, and Subspace Walls]
+\label{thm:global-walls}
+Let $D \subset \F_q$ be a domain of size $N$, $K_{\mathrm{deg}} = N/2$, $M = N/2$, $A = K_{\mathrm{deg}} + r$, $e = M - r$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Derandomizing generic-domain matroid proofs (\cite{BGM23,AGL24}):} Selecting $M$ rows with multiplicities $(m_0, \dots, m_{L-1})$ ($\sum m_i = M$) from the multi-polynomial Sylvester matrix $\widetilde{H}_L(\alpha)$ defines a homogeneous polynomial $\Phi(\alpha) \in \Z[\alpha_0, \dots, \alpha_{N-1}]$ of exact total degree
+  \[
+    \deg_{\mathrm{tot}}(\Phi) \;=\; M e + \sum_{i=0}^{L-1} \binom{m_i}{2} - \binom{M}{2} \;=\; \Theta(N^2).
+  \]
+  Tight Hall sets factor pointwise with core degree $0$ (transferring deterministically to every domain), whereas non-tight tuples define irreducible higher-degree hypersurfaces (core degree $12$ for disjoint $M = 6$). On the $1$-parameter equivariant families $D_t = H_{N/2} \sqcup t H_{N/2}$ and $V_d(t) = V_{d-1} \sqcup (t + V_{d-1})$, every projection-disjoint pair-free tuple has full rank $M$ at degeneration ($t = 1$ or $t = 0$), collapsing all $N$ variables to $1$ variable without GM-MDS ($750/750$ verified across \code{KoalaBear} $H_{16}, H_{32}, H_{64}$ and \code{BF64} $V_4, V_5, V_6$). Yet final deterministic specialization fails: literal \code{BF64} $V_4 = \F_{16}$ ($e = 5, r = 3, L = 3$, $\alpha = 0.6875$) admits two explicit pair-free true-distinct drops ($\deg_t = 14$ with $7/16$ roots in $\F_{16}$ including $b_3$; $\deg_t = 11$ with $6/16$ roots), and on $H_{16}$ the tower $H_1 \to \dots \to H_{16}$ shows two-pole and spiked two-pole witnesses stay full rank $8/8$ through $H_8$ and vanish only via $t^2 - \omega_{16}^2 \mid \Phi_{16}(t)$ at $t = \omega_{16}$.
+  \item \textbf{Exponential fixed-$r$ refutation of $B_p^{\mathrm{non\text{-}CA}} = O_r(N)$ and Secant-Variety Saturation:}
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Universal $\Omega(N^2/r)$ and exponential $Q$-Twisted Capacity-Lifting Line:} On every domain $D$, $2$D-kernel planting forces $B_p^{\mathrm{non\text{-}CA}} \ge \lfloor (M-2)/(r-1) \rfloor (e+1) = \Omega(N^2/r)$ ($169{,}280$ at $72.00$b and $265{,}329 > N$ at $76.00$b on $H_{18}$). On $H_N$ ($N = m N_0$) at fixed margin $r = 2m - 1$, lifting two generic base words $g_0, g_1 \in \F_p^{N_0}$ via $u_j(x) := Q(x) g_j(x^m)$ ($Q(X) = (X^m - y_0)/(X - x_0)$) yields (proved in App.~\ref{app:proofs}):
+    \[
+      B_p^{\mathrm{non\text{-}CA}}(u_0, u_1) \;=\; \min\!\left(p,\; \Theta\!\left(\binom{N/m - 1}{K_{\mathrm{deg}}/m + 1}\right)\right) \;=\; 2^{\Omega(N/r)}.
+    \]
+    Verified on literal \code{KoalaBear} ($m = 2, r = 3$, zero CA): $21$ on $H_{16}$, $5{,}005 = 4.89 N^2$ on $H_{32}$, and $\approx 249.5\mathrm{M} = 14.87 \cdot N^{r+1}$ on $H_{64}$ ($2{,}000/2{,}000$ sampled subsets)! At fixed $\alpha \in (0.625, 0.7071)$, new constant-factor records reach $202$ ($\alpha = 0.625$) and $110$ ($\alpha = 0.6563, 0.6719$) while remaining consistent with $\Theta_\alpha(N)$.
+    \item \emph{Secant-Variety Ambient Saturation at $\alpha = 0.75$:} In syndrome space $\PP^{M-1}$, the continuous $e$-secant variety of the rational normal curve $v_{M-1}(\PP^1)$ has dimension $\min(2e - 1, M - 1)$. For $\alpha > 0.75$ ($2e < M$), $(e + 1) \times (e + 1)$ Hankel minors give the sharp B\'ezout bound $B_q^{\mathrm{non\text{-}CA}} \le e + 1$ ($4 = 4$ at $A = 13, N = 16$). For every $\alpha \le 0.75$ ($2e \ge M$), $\Sec_e(v_{M-1}(\PP^1)) = \PP^{M-1}$ saturates ambient space with zero continuous minors, and $B_p^{\mathrm{non\text{-}CA}}$ jumps immediately to $2(e + 1) = 10$ at $A = 12, N = 16$ on both $H_{16}$ and $D_{\mathrm{rand}}(16)$.
+  \end{enumerate}
+  \item \textbf{Combinatorial regularity, Schatten norms, Rosenlicht SNF, and Sylvester-RIM / BM camouflage:}
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Combinatorial regularity failure ($2^{13{,}718}\times$) and Schatten Johnson barrier:} For $(N, A, k) = (262{,}144, 173{,}702, 131{,}071)$, the constant-weight Gilbert-Varshamov lower bound is $2^{13{,}774.97}$ ($2^{13{,}718}\times$ above $2^{57}$), and a uniform random family of size $2^{57}$ has full $\F_2$-affine rank on every $\le 5{,}128$ masks, $100\%$ distinct pairwise XORs ($E_{\F_2} = 2M^2 - M$, defeating BSG and Marton PFR~\cite{GGMT23}), and zero $3$-sunflowers. Character-sum Schatten norms $\mathbb{E}_t[\|F^{(t)}\|_{S_{2m}}^{2m}]$ are dominated by a trivial $(K_{\mathrm{deg}} - 1)$-pencil for all $A \le \sqrt{(K_{\mathrm{deg}}-1)N}$ and all $m \ge 1$.
+    \item \emph{Rosenlicht Jacobians, dual support-rank, and prime-order Chebotarev refutation:} Exact degree-$A$ rational words with pole modulus $\mathfrak{m}$ force Smith Normal Form divisibility in $J_{\mathfrak{m}}(\PP^1)(\F_p)$; for odd-$s$ conjugate poles, $\ell \mid (p^s - 1)/(p - 1)$ is invisible to $\F_2, \F_p$, and $\mathbb{R}$ (verified mod $307 = 17^2 + 17 + 1$ on $\F_{17}$). While dual support-rank separates every RS list ($\minrk_{\F_q}(X) \le e - r + 1$) from random constant-weight codes, prime-order $H_{127} \le \F_p^*$ (zero proper subgroups) still admits $L \approx 2^{117}$ two-pole words at $r = 1$, refuting direct Chebotarev/Tao uncertainty proofs.
+    \item \emph{Sylvester-RIM duality, $P$-adic curve cancellation, and Balanced-Disguise camouflage:} For every $e \le M$, $\ker(\RIM_L) \cong \ker(\widetilde{H}_L) \subseteq \F_q^M$, and $2$D Popov reduction yields coprime $(A_w, B_w)$ ($d_1 + d_2 = M + 1$) putting $\mathcal{L}(w, A)$ in bijection with $\{[U:V] : U A_w + V B_w \mid Z_D\}$. Yet $P$-adic interpolation around $\Gamma_w : A_w Y + B_w = 0$ cancels its $\binom{b+1}{2} d$ degree saving identically, recovering strictly the Johnson bound $A > \sqrt{K_{\mathrm{deg}} N}$. Adding $t = M/2 - 1$ point spikes camouflages the $2$-pole monster into a $100\%$ strictly balanced word ($d_1 = M/2$, full Sylvester rank, $\Z$-unimodular SNF, random-Sidon energies $E_+/B^2 = E_\times/B^2 = 1.94$) while retaining $L \ge 2^{180{,}518}$ on $H_{18}$ at $r = 1$ (and $L = 12$ on $H_{16}$ at $r = 2$, dying past $\alpha \approx 0.5313$ at linear $r$).
+  \end{enumerate}
+  \item \textbf{Fixed-word cyclotomic apolarity dichotomy and Round-$\ge 2$ shared-subspace wall:}
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Apolarity dichotomy on $X_y = \{\Lambda \in \PP(I_y) : \Lambda \mid X^N - 1\}$:} Evaluating the Hankel kernel $I_y = \ker(\mathrm{Hankel}(y))$ on $H_N$ identifies $X_y$ with minimum-weight codewords of $\mathrm{ev}_{H_N}(I_y)$. Even post-edit ($|\bigcap E_i| = 0$, generic BM $(8, 9)$), the $\Gm$-involution shift $\sigma_{16}(X) = -X$ detects twisted coset lifts on $H_{32}$ via a jump in $\dim(I_y \cap \sigma_{16}(I_y))$ from generic $2/7$ to $6/7$. However, BOTH literal \code{KoalaBear} $H_{16}$ $3$-spike-on-$2$-pole ($L = 12, |\bigcap E_i| = 0$) AND $\F_{97}$ $H_{32}$ unstructured ($L = 4, |\bigcap E_i| = 0$) match random $y$ identically across all six apolarity invariants ($\dim I_y$, BM, $M_X$-shift, $\max \Gm$-shift, $\dim(I_y^2)$, and linear/quadric span), refuting general shift-invariance or bilinear-apolarity inverse theorems.
+    \item \emph{Sharp Round-$2$ shared-subspace wall and $d = 2$ submodular entropy ceilings:} In Round-$2$ two-fold FRI on $\F_{p^6}$, $u_0, u_1$ share the $4$-dimensional $\F_p$-subspace $U_2 = \spn_{\F_p}(1, z_0, z_1, z_0 z_1)$ ($2k = 8 > 6$). Across $\F_{p^6}^*$, $\dim_{\F_p}(U_2 \cap z U_2)$ stratifies into exact counts $\{p - 1,\; p^3 - p,\; p^6 - p^3\}$ for dimensions $\{4, 3, 2\}$ (verified exhaustively on $\F_{5^6}$ and $\F_{7^6}$), giving $100\%$ ratio-set saturation $|\mathcal{R}(U_2, U_2)| = p^6$ and breaking both $r = 1$ and $r = 2$ at every generic $z^*$. Pairing an arbitrary full-rank intercept $U \in \F_{Q^m}^N$ with a sibling-checked rank-$2$ direction $V \in U_1^N$ ($k_0 + k_1 = m + 2 > m$) still obeys the orbit-averaged submodular entropy bound $|Z| \le e_2^{m/2}$ (verified by exact integer fiber powers across $255/255$ subsets of $\F_{2^3}$ and on $\F_{2^4}, \F_{3^3}, \F_{5^3}$), giving unconditional $33.00$-bit Round-$1$ Johnson soundness on \code{BF64.Ext3}. Yet a single $A$-fit of $v_1$ injects a full $Q$-line into $100\%$ of projections ($92.97$b / $96.00$b ceiling on \code{KB.Ext6} / \code{BF64.Ext3}), and even under strong non-proximity ($\rho(T) = 2$ everywhere), $3$D-kernel pair-removal forces $e_2 \ge L_{3\mathrm{D}}\binom{e+2}{2}$, capping \code{KoalaBear.Ext6} at $85.58$ bits ($22{,}733\times$ short of $128$b) while leaving a $132.83$-bit window open on \code{BF64.Ext3}. (By contrast, Round-$1$ malicious-prover FRI is unconditionally sealed to Singleton capacity by checking $w^{(1)}(-y) \in U_1 = \F_p + z_0 \F_p$ on the already-opened sibling; see~\cite{Paper1}.)
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Universal Multivariate Johnson Barrier for Partial Shift-Chain Interpolation and Gowers Uniformity}
+\label{sec:shift-gowers}
+
+Before turning to global Hankel pencil geometry, we test an appealing bridge between Companion Paper~I's shift-chain folded codes~\cite{Paper1} and plain Reed-Solomon codes on $H_N$: evaluate a received word $f : H_N \to \F_p$ along a primitive shift tuple $(f(x), f(\omega^d x), \dots, f(\omega^{(s-1)d} x))$. At $\alpha = 0.70 < \sqrt{1/2}$, a $3$-shift tuple matches a codeword in at least $2$ of $3$ coordinates with density $3\alpha^2 - 2\alpha^3 = 0.7840 > 0.7071$. Could interpolating a polynomial $Q(X, Y_0, \dots, Y_{s-1})$ vanishing to order $\ge r_k$ whenever any $k$ of the $s$ coordinates agree, or averaging over all primitive shifts $d \in (\Z/N\Z)^*$ via Gowers uniformity norms, break the Johnson bound? Theorem~\ref{thm:shift-gowers} proves complete exact cancellation.
+
+\intuition{Although $2$-of-$3$ agreement jumps from $0.70$ to $0.784$, forcing $Q$ to vanish whenever \emph{any} $2$ of $3$ coordinates match costs so many constraints that the degree penalty cancels the probability boost identically: pure $2$-of-$3$ interpolation is $100\%$ vacuous ($\alpha^* = 1$) at rate $\rho = 1/2$. Worse, a self-contained five-line Fubini argument proves that across every graded multiplicity schedule and every downward-closed monomial region $\mathcal{M} \subset \mathbb{R}_{\ge 0}^s$, no multivariate shift-chain interpolation beats the classical Johnson bound $\sqrt{\rho}$. Meanwhile, Gowers $U^2/U^3$ norms cleanly detect subgroup-lifted $Q$-twists (amplified by exact factor $m^{1/4}$) yet leave $2$-pole and spiked $2$-pole masks completely indistinguishable from random sets.}
+
+\begin{theorem}[Exact Vacuity Law, Universal Multivariate Johnson Barrier, and Gowers $U^2/U^3$ Dichotomy]
+\label{thm:shift-gowers}
+Let $D = H_N \le \F_p^*$, rate $\rho = K_{\mathrm{deg}}/N \in (0, 1)$, and consider multivariate interpolation of $Q(X, Y_0, \dots, Y_{s-1})$ over any measurable downward-closed order ideal $\mathcal{M} \subset \mathbb{R}_{\ge 0}^s$ vanishing to $T$-order $\ge r_k$ ($0 \le r_1 \le \dots \le r_s$) whenever any $k$ of the $s$ shifted coordinates agree. Letting $S_k(u) := u_{(1)} + \dots + u_{(k)}$ denote the sum of the $k$ smallest coordinates of $u \in \mathbb{R}_{\ge 0}^s$ and $D_{\mathrm{eff}} := \sum_{k=1}^s \binom{s}{k} \alpha^k (1 - \alpha)^{s-k} r_k$, the continuum variable count and constraint count are
+\[
+  V(\mathcal{M}) \;=\; \int_{\mathcal{M}} \max\!\Bigl(0,\; D_{\mathrm{eff}} - \rho \sum_{j=1}^s u_j\Bigr)\,du,
+  \qquad
+  C(\mathcal{M}) \;=\; \int_{\mathcal{M}} \max_{1 \le k \le s} \max\!\bigl(0,\; r_k - S_k(u)\bigr)\,du.
+\]
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Exact Order-Statistic Vacuity Law:} For pure $m$-of-$s$ vanishing ($r_1 = \dots = r_{m-1} = 0$, $r_m = \dots = r_s = 1$), interpolation becomes $100\%$ vacuous ($\alpha^* = 1$, failing even as $\alpha \to 1^-$) whenever
+  \[
+    \rho \;\ge\; \rho_{\mathrm{vac}}(s, m) \;:=\; \frac{m(m + 1)}{s(s + 1)}.
+  \]
+  In particular, for $2$-of-$3$, $\rho_{\mathrm{vac}}(3, 2) = \frac{2 \cdot 3}{3 \cdot 4} = 1/2$ identically: at zkVM rate $\rho = 1/2$, pure $2$-of-$3$ interpolation is vacuous for every $\alpha < 1$ ($\alpha^*_{\mathrm{opt}} = 1.0000$ across all $r_m \in [4, 30]$; verified exact over $\F_{257}$ on $H_{16}$ at $\alpha = 12/16 = 0.75$ with $100\%$ $2$-of-$3$ matches and $64$ constraints: rank $42/42$ at $D = 14$, rank $55/56$ vacuous at $D = N = 16$, and rank $64/70$ at $D = 18$). Even for $\rho < 1/2$, $2$-of-$3$ stays strictly worse than Johnson ($\alpha^* = 0.6360 > 0.5000$ at $\rho = 1/4$).
+  \item \textbf{Universal Multivariate Johnson Barrier:} Across all graded multiplicity schedules $0 \le r_1 \le \dots \le r_s$, the optimal schedule is additive-linear $r_k = k$ (giving $D_{\mathrm{eff}} = s \alpha$ and $c(u) = \sum_{j=1}^s (1 - u_j)_+$), for which EVERY nonempty measurable downward-closed region $\mathcal{M} \subset \mathbb{R}_{\ge 0}^s$ satisfies $V(\mathcal{M}) \le C(\mathcal{M})$ unconditionally for all $\alpha \le \sqrt{\rho}$. Exact $2$D continuous dynamic programming ($s = 2$, $r = (1, 2)$, grid $G = 120$) confirms $\max_{\mathcal{M}}(V - C) = 0.00000000$ for all $\alpha \le \sqrt{1/2} \approx 0.707107$ and $+0.011667$ at $\alpha = 0.7100$.
+  \item \textbf{Gowers $U^2 / U^3$ Uniformity Dichotomy:} On $H_{16}, H_{32}, H_{64}$, an $m$-fold $Q$-twist forces $\mathbf{1}_A(x + N/m) = \mathbf{1}_A(x)$ outside one fiber, concentrating Parseval mass onto $N/m$ Fourier modes and amplifying centered $\| \mathbf{1}_A - \alpha \|_{U^2}$ by the exact factor $m^{1/4}$ (on $H_{64}$ at $44/64$: $0.1964$ random $\to 0.2348$ [$1.20\times \approx 2^{1/4}$] for $m = 2 \to 0.2743$ [$1.40\times \approx 4^{1/4}$] for $m = 4$). By contrast, $H_{16}$ pure $2$-pole ($L = 715$, $9/16$) and $1$-spike-$2$-pole ($10/16$) masks have flat Fourier spectra matching uniform random subsets identically across $U^2$, $U^3$, and primitive-shift averages ($U^2$: $0.2951$ vs.\ $0.2921$; $U^3$: $0.4019$ vs.\ $0.4030$; $\mathbb{E}_d[\text{2-of-3}]$: $0.5994$ vs.\ $0.6006$), ruling out general Gowers-uniformity inverse theorems.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), on any symmetric box $[0, b]^s$ the expectation ratio $\mathbb{E}[S_m(u)]$ to $\mathbb{E}[\sum_{j=1}^s u_j]$ equals $\frac{m(m+1)}{s(s+1)}$ (and is strictly smaller on asymmetric boxes by majorization), so the continuum variable integral cannot exceed the constraint integral whenever $\rho \ge \frac{m(m+1)}{s(s+1)}$.
+
+For (2) (\emph{five-line Fubini-fiber proof}), let $\mathcal{M}' := \mathcal{M} \cap \{\rho \sum_{j=1}^s u_j \le s \alpha\}$. Because $v(u) = 0 \le c(u)$ outside $\mathcal{M}'$, we have $V(\mathcal{M}) - C(\mathcal{M}) \le V(\mathcal{M}') - C(\mathcal{M}')$, and $\mathcal{M}'$ remains downward-closed. On $\mathcal{M}'$, the positivity clamp vanishes identically, so Fubini's theorem yields
+\begin{align*}
+  V(\mathcal{M}') - C(\mathcal{M}')
+  &\;=\; \int_{\mathcal{M}'} \sum_{j=1}^s \bigl[(\alpha - \rho u_j) - (1 - u_j)_+\bigr]\,du \\
+  &\;=\; \sum_{j=1}^s \int_{\mathbb{R}_{\ge 0}^{s-1}} \!\left(\int_0^{h_j(u_{-j})} \bigl[(\alpha - \rho t) - (1 - t)_+\bigr]\,dt\right) du_{-j},
+\end{align*}
+where downward-closure guarantees that every $1$D fiber $\mathcal{M}'_{u_{-j}}$ is an interval $[0, h_j(u_{-j})]$. For every $h \ge 0$ and every $\alpha \in [\rho, \sqrt{\rho}]$, the inner $1$D integral attains its global maximum at $h = \alpha / \rho$ with exact value $\frac{\alpha^2}{2\rho} - \frac{1}{2} \le 0$. Summing over $j = 1, \dots, s$ proves $V(\mathcal{M}) \le C(\mathcal{M})$ unconditionally. Part~(3) follows from Parseval's identity on $\Z/N\Z$ together with exact finite-field evaluations recorded in App.~\ref{app:global}.
+\end{proof}
+
+\subsection{Derivative-Free Shift-Casoratians, Hidden-Shift Barriers, and Higher-Order (\texorpdfstring{$k = 4, 5$}{k = 4, 5}) Period Descent}
+\label{sec:casoratian}
+
+Can characteristic-free finite differences ($\Delta_\omega, \Delta_v$, Newton divided differences, or Shift-Casoratians) replace infinitesimal Hasse derivatives without losing single-point locality, or extend shift-period descent past the classical $k = 3$ collinearity ceiling? Theorem~\ref{thm:casoratian} proves a sharp two-sided resolution: every direct finite-difference replacement of hidden Hasse jets hits an exact degree, decoupling, or non-locality barrier, while higher-order ($k = 4, 5$) Casoratian period descent breaks through the $k = 3$ single-shift loss ceiling on both \code{KoalaBear} $H_{18}$ and binary \code{BF64} $V_{21}$.
+
+\intuition{Finite-difference operators cure small-characteristic degeneracy completely ($\Delta_v(X^2) = v \ne 0$ in characteristic~$2$), yet pay an exact structural tax: Shift-Casoratians have degree $\approx \frac{m}{2}N > N$ for all $m \ge 3$, hidden-$U_1$ differences decouple $100\%$ block-diagonally at order~$1$, and multi-step stencils lose single-point locality at rate $\alpha^{k+1}$ on $H_N$ and doubly exponentially as $\alpha^{2^k}$ in characteristic~$2$ (while Anchored Newton quotients yield an unconditional characteristic-free bound $2^{c_L(\alpha)N}$). For shift-periodic lists, $k$-tuple convexity approaches $\rho = 0.5000 > \alpha^2 = 0.4391$ (never catching arbitrary non-periodic lists), yet our new $k = 4, 5$ Casoratian period descent bypasses the quadratic discriminant wall $V > 0$ via PID/Popov rank-$d$ common-hit bounds and binary Klein-$4$ amortized anchor-collapse, pushing closed single-shift loss from $0.99\%$ up to $2.15\%$ ($76$b) and $2.85\%$ ($72$b) on $H_{18}$ and $1.55\%$ ($76$b) and $2.30\%$ ($72$b) on $V_{21}$.}
+
+\begin{theorem}[Derivative-Free Shift-Casoratians, Hidden-Shift / Newton Walls, and Higher-Order ($k = 4, 5$) Period Descent]
+\label{thm:casoratian}
+Let $D = H_N \le \F_p^*$ or $D = V_d \subset \F_{2^m}$ at rate $\rho = K_{\mathrm{deg}}/N = 1/2$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Characteristic-free Shift-Casoratian non-vanishing vs.\ degree-vs.-$N$ barrier:} For any linearly independent $g_1, \dots, g_m \in \RS[D, K_{\mathrm{deg}}]$ over any characteristic, the multiplicative Casoratian $W_{1,\omega,\dots,\omega^{m-1}}(g_1,\dots,g_m)(X) := \det[g_j(\omega^{i-1}X)]$ ($\ord(\omega) \ge K_{\mathrm{deg}}$) is identically nonzero of degree $\sum k_j \le m(K_{\mathrm{deg}} - 1) - \binom{m}{2}$ via Cauchy-Binet. On $V_d$ in characteristic~$2$, subspace shift tuples can vanish identically (live counterexample $W^+_{0,3,5,6}(1, X, X^2, X^4) \equiv 0$ on $256/256$ points of $\F_{256}$, whereas $W^+_{0,3,5,7} = 35 \ne 0$), yet a non-vanishing tuple $(v_1, \dots, v_m) \in V_d^m$ always exists. However, at $\rho = 1/2$, $\deg W \approx \frac{m}{2} N > N$ for every $m \ge 3$ (so simple zeros on $D$ can never exceed $\deg W$), and at $m = 2$ live audits across real RS lists and density-$\alpha$ masks keep zero-to-degree ratios strictly below $1$ ($0.51$ to $0.86 < 1.00$).
+  \item \textbf{Hidden-shift $\Delta_\omega / \Delta_v$ decoupling, char-$2$ $\alpha^{2^k}$ decay, and Newton divided-difference barriers:} Define $\Delta_\omega f(X) = \frac{f(\omega X) - f(X)}{(\omega - 1)X}$ on $H_N$ and $\Delta_v f(X) = \frac{f(X + v) - f(X)}{v}$ on $V_d$. Both satisfy exact twisted Leibniz rules with zero char-$2$ collapse ($\Delta_v(X^2) = v \ne 0$), yet fail as hidden-jet replacements by three exact walls:
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{$100\%$ $m = 1$ block-diagonal decoupling:} Interpolating $Q(X, U_0, U_1)$ with $U_0 = w(x)$ known and $U_1 = \Delta_\omega f(x)$ hidden forces every $i_1$-slice to vanish independently (verified exact on $\F_{257}$ $H_{16}$: full rank $37 = 16 + 16 + 5$).
+    \item \emph{Non-locality and char-$2$ doubly-exponential decay:} Coupled $k$-th finite differences require $(k + 1)$-point chains on $H_N$ (density $\alpha^{k+1}$: $11 \to 7.33 \to 5.33$ on $H_{16}$ at $\alpha = 11/16$), and in char~$2$ ($\Delta_v^2 \equiv 0$) require $2^k$-point affine $k$-flats, plunging doubly exponentially as $\alpha^{2^k}$ (verified on $V_6$ at $44/64$: $0.4692$ at $k = 1$, $0.2128 \approx \alpha^4 = 0.2234$ at $k = 2$).
+    \item \emph{Newton multi-point grids and characteristic-free Anchored Quotient bound:} Linear Newton interpolation $f[X_0, \dots, X_j]$ on $D^{s+1}$ has $\mathrm{Vars}/\mathrm{Eqs} = (\alpha^{s+2} - (\alpha - \rho)^{s+2})/\rho < 1$ ($0.875 \to 0.637 \to 0.444$ at $\alpha = 0.6875$; live nullspaces on $H_8, H_{16}$ are word-independent Pad\'e syzygies $C(X_1)w(X_1) \equiv R(X_1) \bmod Z_D$). Puncturing $t^* = \tau N$ anchors via $f[x_1, \dots, x_{t^*}, X]$ crosses punctured Johnson at $\tau(\alpha, \rho) = (\rho - \alpha^2)/(1 + \rho - 2\alpha)$, yielding an unconditional, characteristic-free list bound $L(w, \alpha N) \le \poly(N) \cdot 2^{c_L(\alpha) N}$ with $c_L(\alpha) = -\tau \log_2 \alpha$ ($c_L(0.6875) = 0.1183$, $2.28\times$ tighter than naive guessing, yet strictly exponential $2^{\Theta(N)}$).
+  \end{enumerate}
+  \item \textbf{Universal $k$-tuple convexity barrier vs.\ positive higher-order ($k = 4, 5$) Casoratian period descent:} Drawing $k$ rows with overlap fraction $z = a/N$, the expected excess charge $\Phi_k(z) := k z - 1 + (1 - z)^k > (k - 1)/2$ defines exact thresholds $\tilde{\alpha}_3^* = 1 - 2\sin(\pi/18) = 0.652704$ ($0.9917\%$ ceiling at $76$b; $2.4424\%$ at $72$b), $\tilde{\alpha}_4^* = 0.619775$, $\tilde{\alpha}_5^* = 0.597898$, descending monotonically to $\tilde{\alpha}_\infty^* = \rho = 0.500000$. Because $\alpha^2 < \rho$ everywhere past Johnson ($0.4391$ at $76$b), \textbf{no} $k$-tuple convexity can ever automatically capture arbitrary non-periodic lists. Yet for near-periodic lists, our \emph{Rank-$d$ Fixed-Field PID/Popov Common-Hit Lemma} proves that any $t$-dimensional sublist inside a $d$-dimensional $\F(\phi)$-space ($\deg \phi = e \ge d$) sharing $h$ hits satisfies $h \le K - \lfloor (t - 1)/d \rfloor e - ((t - 1) \bmod d)$, giving exact sublist caps $C_d(e)$ and completely bypassing the $k = 3$ quadratic discriminant wall $V > 0$:
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+    \item \emph{Cyclic $k = 4, 5$ Casoratian descent on \code{KoalaBear} $H_{18}$:} For every shift $g \in H_{18}$ of order $e$, partitioning coplanar $4$-tuples (or $3$-flat $5$-tuples) yields $|J_g| \le \lfloor (a - K)(C_2(e) + 2 C_1(e) + 3)/G_4 \rfloor$ (and analogously with $C_3(e)$ for $k = 5$), closing single-shift loss up to \textbf{$2.13\%$} ($k = 4$, $e \ge 8{,}192$, $0.28\%$ half-budget) and \textbf{$2.15\%$} ($k = 5$, $e \ge 16{,}384$, $0.0039\%$ half-budget) at $76.00$ bits, and \textbf{$2.85\%$} ($k = 4$, $0.017\%$ half-budget) at $72.00$ bits.
+    \item \emph{Binary Klein-$4$ Casoratian descent and amortized anchor-collapse on \code{BF64} $V_{21}$:} Using pairs $(g_*, g_{\mathrm{next}})$ of order-$2$ shifts inside an order-$2^t$ subgroup $H \le V_{21}$ with an amortized credit invariant $(\text{shrink steps}) + \mathbf{1}_{\text{anchor}} \le (\text{processed generators})$ closes common order-$2^{18}$ subgroups past the $0.9917\%$ $k = 3$ wall up to \textbf{$1.55\%$ loss} at $76.00$ bits ($|J_H| \le 4.705 \times 10^{18} = 51.01\%$ half-budget) and \textbf{$2.30\%$ loss} at $72.00$ bits ($3.618 \times 10^{18} = 39.23\%$ half-budget).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Bivariate Line-Polarization, Kronecker Pencil Geometry, \texorpdfstring{$3$}{3}-Coset \texorpdfstring{$B_p = N$}{Bp = N} Lines, and Monodromy}
+\label{sec:monodromy}
+
+Finally, we analyze the global geometry of a non-CA line $w(c) = u_0 + c u_1$ from two dual perspectives: its codeword span $s_{\mathrm{cw}} := \dim \spn\{f_c : c \in B\}$ (bivariate line-polarization), and its $r \times (e + 1)$ linear Hankel syndrome pencil
+\[
+  H(c) \;=\; H_0 + c H_1, \qquad (H_k)_{t, j} \;=\; s_k[t + j] \quad (0 \le t < r,\; 0 \le j \le e),
+\]
+over $\PP^1_c$. As a vector-bundle map $\mathcal{O}_{\PP^1}^{\oplus (e+1)} \to \mathcal{O}_{\PP^1}(1)^{\oplus r}$, $\mathcal{E} = \ker(H(c)) \to \PP^1_c$ has generic rank $d = e - r + 1$ and degree $-r$, decomposing by Kronecker's theorem into minimal column indices $0 \le \varepsilon_1 \le \dots \le \varepsilon_d$ and regular elementary divisors $(n_{\mathrm{fin}}, n_\infty)$ obeying $\sum_{i=1}^d \varepsilon_i + n_{\mathrm{fin}} + n_\infty = r$ (when full row rank). Its projectivized union $\mathcal{X} := \bigcup_{c \in \PP^1} \PP(\ker H(c)) \subset \PP^e$ is a degree-$r$ rational normal scroll, while imposing $\varrho_{e-1} = \dots = \varrho_r = 0$ of $Z_D(X) \bmod \Lambda(X)$ inside $\PP(\mathcal{E})$ cuts out the canonical $1$-dimensional Hankel splitting cover
+\[
+  \mathcal{C}_{\mathrm{Hank}}(u_0, u_1) \;:=\; \bigl\{(c, [\Lambda]) \in \PP(\mathcal{E}) : \deg(Z_D(X) \bmod \Lambda(X)) < r\bigr\} \;\xrightarrow{\;\pi_c\;}\; \PP^1_c,
+\]
+whose intersection with $\varrho_0 = \dots = \varrho_{r-1} = 0$ is the exact splitting locus $\mathcal{S}(u_0, u_1)$. Theorem~\ref{thm:monodromy} establishes both the conditional $O(N^{s_{\mathrm{cw}}+1})$ polarization handle and the complete KCF, scroll-B\'ezout, and monodromy obstructions.
+
+\intuition{Every known $\Theta(N)$ high-$B_p$ line above $\alpha = 2/3$ (including $3$-coset $H_{96}$ at $B_p = 96$) collapses into a tiny constant codeword span $s_{\mathrm{cw}} \le 6$, which conditionally breaks $N^{r+1}$ down to $\binom{N}{s_{\mathrm{cw}}+1}$; yet an explicit $\F_{97}$ witness reaches maximal $s_{\mathrm{cw}} = K = 8$ with zero $(A - 1)$-CA, blocking field-size-independent collapse, while bivariate $P(C, X)$ and trivariate $Q(C, X, Y)$ interpolation stay locked at Johnson or circular $\deg_C = \Theta(B)$. On the pencil side, Kronecker's canonical form gives exact phase transitions and a Veronese-conic pullback trapping $100\%$ of $2$D-kernel bad fiber coordinates onto one conic, yet $3$-coset $H_{N/3}$-kernel lines reach $B_p = N$ with zero global CA and $100\%$ generic KCF, scroll-B\'ezout explodes as $r(A+1)^{\Theta(N)}$, and $\mathcal{C}_{\mathrm{Hank}}$ locks to identical Hurwitz genus and full symmetric monodromy $S_{d_{\mathrm{cov}}}$ ($d_{\mathrm{cov}} \approx 2^{161{,}813}$) for every $e \ge 3$.}
+
+\begin{theorem}[Bivariate Line-Polarization, Kronecker Pencil Geometry, $3$-Coset $B_p = N$ Lines, and Hankel Monodromy]
+\label{thm:monodromy}
+Let $D \subset \F_q$ ($|D| = N$, $K_{\mathrm{deg}} = M = N/2$, $e = N - A$, $r = A - K_{\mathrm{deg}} \ge 1$, $d = e - r + 1$) and let $w(c) = u_0 + c u_1$ be a non-CA line with bad set $B \subset \F_q$, codewords $\{f_c : c \in B\}$, and codeword span $s_{\mathrm{cw}} := \dim \spn\{f_c : c \in B\}$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Subspace-Span Rank-$1$ Kernel Theorem, bivariate interpolation barriers, and maximal $s_{\mathrm{cw}} = K$ witness:} Let $\widetilde{W} := \spn\{f_c : c \in B\} + \spn(u_0, u_1)$ ($\dim \widetilde{W} = s_{\mathrm{cw}} + 2$).
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Conditional $O(N^{s_{\mathrm{cw}}+1})$ breakthrough and universal $s_{\mathrm{cw}} \le 6$ collapse on known lines:} Because $(u_0, u_1)$ has zero CA at threshold $A > K_{\mathrm{deg}}$, every restriction map $\pi_{A_c} : \widetilde{W} \to \F_q^{A_c}$ satisfies $\dim \ker(\pi_{A_c}) = 1$ (spanned by $e_c$), so $\rank(\widetilde{W}|_{A_c}) = s_{\mathrm{cw}} + 1$ uniquely determines $[e_c]$ and hence $c$ from any rank-$(s_{\mathrm{cw}}+1)$ subset of $A_c$, yielding unconditionally
+    \[
+      B_q^{\mathrm{non\text{-}CA}}(u_0, u_1) \;\le\; \binom{N}{s_{\mathrm{cw}} + 1} \;=\; O\bigl(N^{s_{\mathrm{cw}} + 1}\bigr),
+    \]
+    which strictly breaks $N^{r+1}$ whenever $s_{\mathrm{cw}} < r$. Every known $\Theta(N)$ line above $2/3$ collapses to $s_{\mathrm{cw}} \le 6$ ($s_{\mathrm{cw}} = 4$ on $2$D-kernel $H_{32}, H_{64}$ and $Q$-twist cap-lift; exact $s_{\mathrm{cw}} = 6$, degree-$3$ curve $\prod_{k=0}^2 (Y - \phi(p_0^{(k)}) - C\phi(p_1^{(k)})) = 0$ on \code{BabyBear} $3$-coset $H_{24}, H_{48}, H_{96}$).
+    \item \emph{Field-size dichotomy and bivariate $(C, X)$ / $(C, X, Y)$ barriers:} Exhaustive $16$-thread search on $\F_{97}$ $H_{16}$ ($\alpha = 0.6875, K = 8$) constructs an explicit zero-CA, zero-$(A - 1)$-CA line (maximum affine-line size~$2$, $B_p = 9$) with \textbf{maximal $s_{\mathrm{cw}} = 8/8 = K$}, disproving field-size-independent span collapse (whereas large-$p$ \code{KoalaBear} locks at continuous ceiling $k \le (2M - 4)/(r - 1) \approx 5$, and $2$D-kernel plus $1$ extra pair collapses identically on $H_{32}$). Meanwhile, any minimal bivariate locator $P(C, X)$ on $\overline{\mathcal{I}}$ ($B \ge 2(e+1)$) lies identically in $\ker_{\F_p[C]}(H_0 + C H_1)$ with circular $\deg_C = \Theta(B)$ ($17$ on $H_{24}$, $13$ on $H_{16}$), while coupled trivariate $Q(C, X, Y)$ fails at Johnson ($\alpha^2/\rho < 1$) on full $B \times D$ grids and incurs circular $\deg_C = \lceil (\rho/\alpha) B \rceil = \Theta(B)$ on $\mathcal{I}$-only grids.
+  \end{enumerate}
+  \item \textbf{Exact KCF phase transitions and refutation of a universal KCF-defect criterion:} For generic $(u_0, u_1)$, $H(c) = H_0 + c H_1$ has full row rank $r$, $n_{\mathrm{fin}} = n_\infty = 0$, and maximally balanced column indices $\varepsilon = (q^{d - \mathrm{rem}}, (q + 1)^{\mathrm{rem}})$ where $r = q d + \mathrm{rem}$ ($16/16$ exact matches across $\F_{97}, \F_{257}, \F_{641}$, and \code{KoalaBear}): $\alpha = 0.625$ has $r + 1$ zeros and $r$ ones; $\alpha = 2/3$ is the exact boundary ($1$ zero, $r$ ones); on $\alpha \in (2/3, 0.70]$, $\ker H_0 \cap \ker H_1 = 0$ identically and $\varepsilon_i \in \{1, 2\}$ only with exact count $\#(\varepsilon = 1) = 2e - 3r + 2$; and $\alpha = 0.75$ has single index $\varepsilon_1 = r$. While $Q$-twist cap-lifts collapse KCF (e.g.\ $[1,1,1] \to [0,1,2]$ on $H_{16}$ with all $21$ bad locators on one line $\PP^1 \subset \PP^2$), both universal $2$D-kernel ($B_p = 18, 22, 32, 42$) and Part~(3)'s $3$-coset $H_{N/3}$-kernel ($B_p = 24, 48, 96 = N$) retain $100\%$ generic balanced KCF with $(n_{\mathrm{fin}}, n_\infty) = (0, 0)$. Conversely, planting arbitrary KCF defects ($\varepsilon_1 = 0$ or $n_{\mathrm{fin}} \in \{1, 2\}$) on $\F_{257}$ $H_{16}$ ($\alpha = 0.6875$, $40$ trials per class) yields $\max B_p \le 3$ ($\mathrm{mean} \le 1.00$), so KCF collapse is neither necessary nor sufficient for high $B_p^{\mathrm{non\text{-}CA}}$.
+  \item \textbf{Veronese-Conic Pullback, $3$-Coset $H_{N/3}$-Kernel ($B_p = N$), fixed-$0.6875$ $\Theta(N)$ scaling, and Scroll-B\'ezout wall:}
+  \begin{enumerate}[label=(\roman*), leftmargin=1.6em, itemsep=1pt]
+    \item \emph{Veronese-Conic Pullback:} For generic linear KCF $\varepsilon = (1, \dots, 1)$ ($d \le r$, minimal basis $v_i(c, X) = a_i(X) + c b_i(X)$ with $w_i := H_1 a_i = -H_0 b_i$), every $\Lambda = \sum_{i=1}^d \mu_i v_i(c, X) \in \ker H(c)$ satisfies $H_0 \Lambda = -c W \mu$ ($W = [w_1 \cdots w_d]$), making $[H_0 \Lambda] \in \PP^{r-1}$ independent of $c$ and pulling back the moment curve $v_{r-1}(\PP^1)$ into $\PP^{d-1}_\mu$. At $r = d = 3$ ($H_{16}, \alpha = 0.6875$), all $18/18$ ($100\%$) bad fiber coordinates $[\mu] \in \PP^2$ of clean $2$D-kernel lie on ONE single conic $(W\mu)_0 (W\mu)_2 - (W\mu)_1^2 = 0$.
+    \item \emph{$3$-Coset $H_{N/3}$-Kernel Line ($B_p = N$ with zero global CA):} For $N = 3m$ ($m$ even, $N \mid p - 1$, e.g.\ literal \code{BabyBear} $p = 2{,}013{,}265{,}921$), $e = m - 1$, $r = m/2 + 1$, $\alpha = 2/3 + 1/N$, setting $s_i[0 \dots m/2 - 1] = 0$ and $s_i[m \dots 3m/2 - 1] = 0$ leaves an $(m/2)$-dimensional common kernel annihilating all three $H_m$-cosets simultaneously. Dropping each point yields $B_p^{\mathrm{non\text{-}CA}} \ge 3m = N$ ($24$ on $H_{24}$ [$0.7083$], $48$ on $H_{48}$ [$0.6875$], $96$ on $H_{96}$ [$0.6771$], $1.50\times$ universal $2$D-kernel) with $\ker H_0 \cap \ker H_1 = 0$ (exact zero global CA) and $100\%$ generic KCF ($[1^5, 2^2]$ on $H_{48}$). Across $16$-thread exact sweeps at fixed $\alpha = 0.6875$ ($N \in \{16, 32, 48, 64\}$), $\max B_p / N$ stays in $[0.66, 1.38]$ while $B_p / N^2$ declines monotonically $0.0820 \to 0.0215 \to 0.0208 \to 0.0103$ ($\Theta(N)$).
+    \item \emph{Scroll-B\'ezout obstruction:} $\mathcal{X} = \bigcup_{c \in \PP^1} \PP(\ker H(c)) \subset \PP^e$ is a $d$-dimensional rational normal scroll of projective degree $\sum \varepsilon_i \le r$ (smooth for $\alpha > 2/3$, cone for $\alpha \le 2/3$). Because the finite Vieta locus $\Sigma_e(D) = \{[\Lambda_E] : E \in \binom{D}{e}\} \subset \PP^e$ has minimum hypersurface degree $d_{\min} = A + 1$, bounding $|\mathcal{X} \cap \Sigma_e(D)|$ via B\'ezout yields $r(A + 1)^d = r(A + 1)^{\Theta(N)}$, exponentially worse than $N^{r+1}$.
+  \end{enumerate}
+  \item \textbf{Exact $\F_q$-rationality, Schubert fiber-degree law, and sharp $e = 2$ vs.\ $e \ge 3$ monodromy transition:} Every geometric point $(c, E) \in \mathcal{S}(u_0, u_1)(\overline{\F}_q)$ satisfies $c \in \F_q$, with expected dimension $1 - r$ ($28/28$ linear factors over $\F_q[c]$ at $r = 1, N = 8$; generically empty at $r \ge 2$). Schubert intersection calculus on $\mathrm{Gr}(A + 1, N - r + 1)$ gives the exact cover degree
+  \[
+    d_{\mathrm{cov}} \;=\; \deg\bigl(\mathcal{C}_{\mathrm{Hank}}(u_0, u_1) \to \PP^1_c\bigr) \;=\; \binom{N - r}{e - r},
+  \]
+  verified $100\%$ across $d_{\mathrm{cov}} \in \{7, 8, 10, 14, 45, 78\}$ on both $H_N$ and $D_{\mathrm{rand}}(N)$ (reaching $\binom{219{,}514}{45{,}812} \approx 2^{161{,}813}$ on literal \code{KoalaBear} $H_{18}$ at $76.00$ bits). At $e = 2, r = 1$, $\varrho_1 = (x_1 + x_2)\prod_{j=1}^{N/2 - 1}(x_1^2 - (\omega^j + \omega^{-j})x_1 x_2 + x_2^2)$ shatters $\mathcal{C}_{\mathrm{Hank}}$ on $H_N$ into $N/2$ genus-$0$ curves with abelian monodromy $(\Z/2)^{N/2 - 1}$ ($4$ components $1+2+2+2$, order $8$, $|\mathcal{C}(\F_{257})| = 1{,}017 \approx 4p$ on $H_8$, vs.\ irreducible genus $g = 6$ and full $S_7$ of order $5{,}040$ on $D_{\mathrm{rand}}(8)$). For \textbf{every $e \ge 3, r \ge 2$}, $\varrho_{e-1}$ on $H_N$ is the geometrically irreducible complete homogeneous symmetric polynomial $h_{N - e + 1}(x_1, \dots, x_e)$, so $H_N$ and $D_{\mathrm{rand}}(N)$ share \textbf{identical} irreducibility, \textbf{identical} Hurwitz genus ($g = 25$ and $64$ simple branch points on $N = 10$), and \textbf{identical} full symmetric monodromy $S_{d_{\mathrm{cov}}}$ ($S_8, S_{10}, S_{14}$, plus $45$-cycles on $N = 12$ and $78$-cycles on $N = 16$). Eliminating $t$ from $(\varrho_2, \varrho_1)$ on $N = 10$ gives $c$-degree $\frac{2e}{N}\binom{N}{e} = 72$ ($\Gm$-shattering into $12$ factors of degree $\le 6$ on $H_{10}$ vs.\ $28, 42$ on $D_{\mathrm{rand}}(10)$), still growing as $\Omega(\binom{N}{e})$.
+\end{enumerate}
+\end{theorem}
+
+The complete finite-field ledgers for apolarity (Theorem~\ref{thm:global-walls}), partial shift-chain / Gowers audits (Theorem~\ref{thm:shift-gowers}), and bivariate polarization / Kronecker KCF / fixed-$0.6875$ scaling / canonical Hankel monodromy (Theorem~\ref{thm:monodromy}) appear in App.~\ref{app:global}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{The Residual Open Problem}
+\label{sec:open}
+% =============================================================================
+
+Across twenty-seven distinct routes spanning local differential algebra, characteristic-$2$ four-square elimination, Hasse symbolic powers, Reed-Muller trace-descent, binary subfield towers, Boolean slice-rank, rank-$1$ one-pole birational pencils, partial shift-chain interpolation, derivative-free Shift-Casoratians and finite differences, higher-order period descent, Gowers $U^2/U^3$ uniformity, bivariate line-polarization, matroid degeneration, base-field line scaling, continuous secant varieties, Kronecker pencil scrolls, combinatorial regularity, Berlekamp-Massey camouflage, cyclotomic apolarity, submodular entropy, and Galois monodromy, every auxiliary mechanism has now been either pushed to its exact verified ceiling or obstructed by a concrete counterexample.
+
+What survives is a single, remarkably clean open problem in explicit algebraic coding theory:
+
+\begin{atlasbox}{The Surviving Open Problem for Plain Reed-Solomon Proximity}
+Fix a constant post-Johnson agreement rate $\alpha \in (0.625, 0.7071)$ at rate $\rho = K_{\mathrm{deg}}/N = 1/2$, and let $D$ be an explicit structured domain: either a $2$-adic multiplicative subgroup $H_N \le \F_p^*$ (such as \code{KoalaBear} $H_{18}$, $p = 2^{31} - 2^{24} + 1$) or a subfield-opaque $\F_2$-subspace $V_d \subset \F_{2^{64}}$ (such as \code{BF64} $V_{21}^{\mathrm{std}}$). Let $r = (\alpha - 1/2) N = \Theta(N)$ and $e = (1 - \alpha) N$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt, topsep=2pt]
+  \item \textbf{Deterministic Fixed-Word List Size:} Prove (or refute with a super-constant witness) that for every received word $w \in K^N$ over $D$, $|\mathcal{L}(w, \alpha N)| \le \poly(N)$ (noting that at the critical boundary $\alpha = 0.625$, binary subspaces $\F_{2^d}$ already cross into unbounded $\Omega(\log N / \log\log N)$ growth via Theorem~\ref{thm:witnesses}(4)).
+  \item \textbf{Constant-$\alpha$ Line-Agreement Scaling for Full-Rank FRI Rounds $\ge 2$:} Prove that for every non-CA pair $u_0, u_1 \in K^N$ (full extension rank $k_0 + k_1 > m$), $B_K^{\mathrm{non\text{-}CA}}(u_0, u_1) = o(N^{r+1})$ and ideally $B_K^{\mathrm{non\text{-}CA}}(u_0, u_1) = O_\alpha(N)$. Two sharp equivalent or sufficient handles emerge from our atlas: (a) a discrete incidence bound directly on $|\mathcal{X} \cap \Sigma_e(D)|$ between a degree-$r$ rational normal scroll $\mathcal{X} \subset \PP^e$ and the finite Vieta locus $\Sigma_e(D)$; or (b) proving that over large fields $q \gg N^{\omega(1)}$, every non-CA line with $B_q \gg O_\alpha(1)$ collapses to sub-$r$ codeword span $s_{\mathrm{cw}} = o(r)$ (immediately triggering $B_q \le \binom{N}{s_{\mathrm{cw}}+1}$ via Theorem~\ref{thm:monodromy}(1)).
+\end{enumerate}
+\smallskip
+By Theorems~\ref{thm:char2-degree5}, \ref{thm:rm-dickson}, \ref{thm:o34-walls}, \ref{thm:global-walls}, \ref{thm:shift-gowers}, \ref{thm:casoratian}, and~\ref{thm:monodromy}, any solution must transcend single-polynomial and partial shift-chain interpolation, non-principal $0$-pole prolongations, rank-$1$ one-pole moving jets, finite-difference and Casoratian non-locality, continuous secant and scroll-B\'ezout bounds, generic-domain Schwartz-Zippel~\cite{AGL24}, exact Berlekamp-Massey balance, Gowers $U^2/U^3$ uniformity, Boolean slice-rank, and global cover monodromy.
+\end{atlasbox}
+
+\paragraph{Bridge to Companion Paper~I.}
+Our twenty-seven-route obstruction atlas clarifies the engineering choice facing zkVM builders. Proving sub-$N^{r+1}$ bounds for full-rank plain Reed-Solomon codes ($s = 1$) on explicit $H_{18}$ and $V_{21}$ is a genuine, deep open problem in algebraic coding theory. Fortunately, deployed hash-based proof systems do not need to wait for it. As proved and machine-checked in Companion Paper~I~\cite{Paper1} ($11{,}972$ lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0 with $28$ zero-axiom zkVM certificates), unmodified prime-field FRI already achieves unconditional Singleton-capacity soundness through both Round~0 and Round~1 via base-field descent (hardened against $100\%$-malicious provers at zero query cost via a single sibling-$U_1$ check), and switching Round-$0$ leaf layout to shift-chain folded codes ($\mathrm{FRS}_{s,\omega}$ on prime fields, $\mathrm{AFRS}_{s,x}$ on binary \code{BF64}) escapes the local-derivative wall completely with machine-checked $O(1/|K|)$ and capacity-optimal $O(N/|K|)$ guarantees (certifying \code{BF64.Ext3} up to $99.58$ bits) and net Merkle proof-size savings.
+
+\FloatBarrier
+\appendix
+
+% =============================================================================
+\section{Characteristic-2 Verification Ledger and Corrected \texorpdfstring{$\RM(2, 21)$}{RM(2, 21)} Audit}
+\label{app:char2}
+% =============================================================================
+
+Table~\ref{tab:app-char2-budget} records our exact rational and finite-field audit of canonical $4$-square $\ker(D_1)$ elimination on literal \code{BF64} $V_{21}$ ($N = 2{,}097{,}152$, $k = 1{,}048{,}575$, $B_{\mathrm{full}} = 2^{64}$), together with the width-threshold gap and negative moving-line $P^{2^e}$-quotient shift on the sole surviving degree-$5$ surface (Theorems~\ref{thm:char2-collapse} and~\ref{thm:char2-degree5}). Table~\ref{tab:app-rm-audit} presents the exact generator-counting non-saturation proof on $V_{21}$ and the ANF degree audit of all literal \code{BF64} witnesses (Theorem~\ref{thm:rm-dickson}).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact \code{BF64} $V_{21}$ score ledger across $64.64$b to $66.83$b: combined $Z$-MCA cost of all non-degree-$5$ factors ($k_i \ge 3$ and $P_{U_0} = 0$, $< 0.01\%$ of $2^{64}$ through $66.00$b) versus the surviving degree-$5$ surface width gap ($t_{\mathrm{req}}$ vs.\ known algebraic floors $t_{\Res_Y}, t_{P_S}$ and quarter-width $K_{\mathrm{deg}}/4 = 262{,}147$).}
+\label{tab:app-char2-budget}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{}r r r r r r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Score} & \textbf{Exact $A$} & \textbf{Non-deg-$5$} & \textbf{$t_{\Res_Y}$} & \textbf{$t_{P_S}$} & \textbf{Unsh.\ $t_{\mathrm{req}}$} & \textbf{Opt $t_{\mathrm{req}}$} & \textbf{vs.\ $K/4$} & \textbf{End-to-End Status} \\
+\midrule
+$64.64$b & $1{,}477{,}779$ & $< 0.002\%$ & $233{,}018$ & $239{,}036$ & $320{,}654$ & $272{,}883$ & $+10{,}736$ & Proved (PR~\#891, $99.97\%$ $2^{64}$) \\
+$64.75$b & $1{,}476{,}899$ & $< 0.002\%$ & $233{,}018$ & $236{,}396$ & $327{,}973$ & $277{,}371$ & $+15{,}224$ & Open (only deg-$5$ survives) \\
+$65.00$b & $1{,}474{,}901$ & $< 0.003\%$ & $233{,}018$ & $230{,}402$ & $343{,}560$ & $287{,}118$ & $+24{,}971$ & Open (only deg-$5$ survives) \\
+$65.50$b & $1{,}470{,}913$ & $< 0.005\%$ & $233{,}018$ & $218{,}438$ & $373{,}050$ & $307{,}198$ & $+45{,}051$ & Open (only deg-$5$ survives) \\
+$66.00$b & $1{,}466{,}936$ & $< 0.010\%$ & $233{,}018$ & $206{,}507$ & $401{,}279$ & $324{,}119$ & $+61{,}972$ & Open (only deg-$5$ survives) \\
+$66.83$b & $1{,}460{,}306$ & $< 0.050\%$ & $233{,}018$ & $186{,}617$ & $448{,}300$ & $359{,}563$ & $+97{,}416$ & Exact $k_i \ge 3$ ceiling ($(6,1,4)$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Top: exact generator-counting lower bounds on $\dim(C_{\mathrm{tr}}(V_{21}, 64, r)^\perp)$ for literal \code{BF64} $V_{21}$ (Theorem~\ref{thm:rm-dickson}(1)); odd counts and generator caps ($\le 64\times$) compare against ambient $\binom{21}{w} = 1{,}330$, $5{,}985$, $20{,}349$, $54{,}264$, refuting saturation ($\le 233$) by $35.7\times$ to $115.6\times$. Bottom: exact Boolean ANF degrees across degree-$A$ versus general literal \code{BF64} witnesses.}
+\label{tab:app-rm-audit}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{}l r r r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{\code{BF64} $V_{21}$ ($m=64$)} & \textbf{$\wt_2=18$} & \textbf{$\wt_2=17$} & \textbf{$\wt_2=16$} & \textbf{$\wt_2=15$} & \textbf{$\dim C_{\mathrm{tr}}^\perp \ge$} & \textbf{Leak / vs.\ $233$} \\
+\midrule
+$r = 314{,}572$ ($0.65N$) & $1$ ($64$) & $17$ ($1{,}088$) & $138$ ($8{,}832$) & $707$ ($45{,}248$) & $\mathbf{26{,}929}$ & $\RM(6,21)$ ($\mathbf{115.6\times}$) \\
+$76.00$b ($341{,}036$) & $1$ ($64$) & $18$ ($1{,}152$) & $151$ ($9{,}664$) & $787$ ($50{,}368$) & $\mathbf{20{,}913}$ & $\RM(6,21)$ ($\mathbf{89.8\times}$) \\
+$64.64$b ($429{,}204$) & $2$ ($128$) & $34$ ($2{,}176$) & $270$ ($17{,}280$) & $1{,}331$ ($85{,}184$) & $\mathbf{8{,}313}$ & $\RM(5,21)$ ($\mathbf{35.7\times}$) \\
+\midrule
+\textbf{ANF Word Audit} & \textbf{$(N, K, A, L)$} & \textbf{$\deg \mathbf{1}_{A_i}$} & \textbf{$\deg \mathbf{1}_{A_i \triangle A_j}$} & \textbf{$\deg \Tr(\beta e_i)$} & \textbf{In $\RM(2,d)$?} & \textbf{Conclusion} \\
+\midrule
+Deg-$A$: $\F_{16}$ deg-$10$ & $(16,8,10,32)$ & $3$ ($32/32$) & $1, 2$ ($100\%$) & $-1, 3$ & Diffs only & Matches Thm.~\ref{thm:rm-dickson} \\
+Gen.: $V_6^{\F_{16}}$ twist & $(64,32,43,12)$ & $4, 6$ & $1, 2, 6$ & $4, 5, 6$ ($0/192$) & No ($0/192$) & Full ANF deg $5$ to $6$ \\
+Gen.: $\F_{256}$ $d_{\mathrm{mul}}=5$ & $(256,128,178,4)$ & $7, 8$ & $4, 8$ & $-1, 7$ ($0/252$) & No ($0/252$) & Full ANF deg $7$ to $8$ \\
+Gen.: $\F_{256}$ $d_{\mathrm{mul}}=15$ & $(256,128,161,11)$ & $6, 8$ & $6, 8$ & deg $7$ to $8$ & No & Refutes quad.\ locus \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Lean 4.36.0 Verification Cross-Reference and Order-3/4 Prolongation Ledger}
+\label{app:lean}
+% =============================================================================
+
+Table~\ref{tab:app-lean-xref} provides the exact cross-reference between the timeless mathematical theorems in Section~\ref{sec:prime-lean} and our archived pure-kernel Lean~4.36.0 modules ($3{,}978$ lines across three flagship modules inside a $16$-file, $17{,}221$-LOC flat dependency closure, verified with \code{lake build}, $0$ errors, $0$ warnings, $0$ \code{sorry}, $0$ \code{native\_decide}, and \code{\#print axioms}). Table~\ref{tab:app-prolong} gives the exact $53$-bin Order-$4$ schedule verification at $72.00$ bits and the $128$-bit $0$-pole higher-order prolongation scan ($r = 3$ to $20$) at $71.50$ bits.
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4.36.0 Verification Cross-Reference Table mapping Section~\ref{sec:prime-lean} theorems to archived standalone modules ($3{,}978$ LOC flagship; $17{,}221$ LOC total $16$-file closure). Standard axioms denote \code{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:app-lean-xref}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{@{}l r l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Archived Lean Module} & \textbf{LOC} & \textbf{Axioms} & \textbf{Theorem Mapping and Key Verified Declarations} \\
+\midrule
+\code{O3LinearFixed.lean} & $768$ & Standard $3$ (numeric: \textbf{zero}) & \textbf{Thm.~\ref{thm:lean-suite}(1)} (Linear Hasse Differential Agreement Bound): \code{finrank\us homogHasseODE\us le}, \code{card\us agree\us le\us linBound}, \code{card\us linearHasseODE\us le}, \code{card\us linearDerivODE\us le}; zero-axiom \code{decide} certs \code{koala7150\us linBound\us o3} ($22$), \code{koala7175\us linBound\us o3} ($25$), \code{koala7200\us linBound\us o3\us o4} ($25, 68$). \\
+\code{O3B2Crack.lean} & $2{,}408$ & Standard $3$ & \textbf{Thm.~\ref{thm:lean-suite}(2)} (Codimension-$2$ Symbolic-Power Jet Box Theorem): \code{pow\us dvd\us of\us deriv\us dvd}, \code{mem\us span\us pair\us pow\us of\us pderiv}, \code{mem\us ker\us pow\us of\us pderiv}, \code{isSeparable\us of\us finrank\us lt\us charP}, \code{eq\us zero\us of\us pderiv\us ST\us mem\us prime}, \code{finrank\us net\us le\us wzTailCount}, \code{b2Crack\us layers\us bound}; true $4$-volume certs \code{b2Crack\us thresh\us box3\us 4000} ($0.09182 < 0.093$), \code{6000} ($0.09192 < 0.093$), \code{4000\us 2060} ($0.10733 < 0.108$). \\
+\code{K72FreeL16.lean} & $802$ & Standard $3$ & \textbf{Thm.~\ref{thm:lean-suite}(3)} (Free-Line Degree-$16$ Half-Budget Reduction): \code{protocolClaim\us 7150\us of\us halfBudget}, \code{protocolClaim\us 7175\us of\us halfBudget}, \code{protocolClaim\us 7200\us of\us halfBudget}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Top: simultaneous $53$-bin Order-$4$ codimension-$2$ verification on unchanged $\mathrm{Box}_4(6000, 3098)$ at $72.00$b (half-budget $137.49 \times 10^{15}$). Bottom: exact $128$-bit $0$-pole higher-order prolongation scan ($r = 3$ to $20$) at $71.50$b ($A = 177{,}987$) showing symbolic-power deficit $< 0.692\times$ at every order.}
+\label{tab:app-prolong}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{}l r r c r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Schedule $(r_5, r_4, r_3)/s$} & \textbf{Peak $[1,6.5\text{k}]$} & \textbf{Peak $[1,15\text{k}]$} & \textbf{Min Margin} & \textbf{$\max \deg P$} & \textbf{53-Bin Verdict} \\
+\midrule
+$(0.90, 0.88, 0.85) s$ & $126.71\text{e}15$ & $129.94\text{e}15$ & $-0.00075 / -0.00111$ & $6.70 \times 10^4$ & $51/53$ pass \\
+$(0.88, 0.88, 0.85) s$ & $129.34\text{e}15$ & $132.64\text{e}15$ & $+0.00042 / +0.00006$ & $5.48 \times 10^4$ & \textbf{$53/53$ pass ($+4.85\text{e}15$)} \\
+$(0.88, 0.88, 0.88) s$ & $121.42\text{e}15$ & $\mathbf{124.50\text{e}15}$ & $+0.00042 / +0.00006$ & $5.48 \times 10^4$ & \textbf{$53/53$ pass ($+12.99\text{e}15$)} \\
+$(0.86, 0.86, 0.86) s$ & $132.04\text{e}15$ & $135.42\text{e}15$ & $+0.00159 / +0.00123$ & $4.61 \times 10^4$ & \textbf{$53/53$ pass ($+2.07\text{e}15$)} \\
+\midrule
+\textbf{$0$-Pole Order $r$} & \textbf{Box $(D, w)$} & \textbf{Max $h_0$} & \textbf{$m_0(1)/\mathrm{sym}_3$} & \textbf{$m_0(1189)/\mathrm{sym}_3$} & \textbf{vs.\ $\mathrm{sym}(Z - U^2)$} \\
+\midrule
+$r = 3$ & $(1600, 688)$ & $848$ ($1{,}188$) & $0.297\times$ & $-0.122\times$ & Fail \\
+$r = 4$ & $(1600, 928)$ & $2{,}180$ & $0.469\times$ & $0.216\times$ & $0.172\times$ (Fail) \\
+$r = 6$ & $(1467, 1100)$ & $4{,}190$ & $0.578\times$ & $0.415\times$ & $0.427\times$ (Fail) \\
+$r = 8$ & $(1158, 1100)$ & $5{,}529$ ($5{,}600$) & $0.621\times$ & $0.492\times$ & $0.539\times$ (Fail) \\
+$r = 10$ & $(1000, 1100)$ & $6{,}488$ & $0.649\times$ & $0.535\times$ & $0.597\times$ (Fail) \\
+$r = 20$ & $(409, 900)$ & $8{,}842$ & $0.692\times$ & $0.602\times$ & Fail ($< 1$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Self-Contained Proofs of Key Structural Theorems}
+\label{app:proofs}
+% =============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:char2-collapse}(2) (Universal Even-Jump Elimination of $P_{U_0} = 0$)]
+Let $P \in \ker(D_1)$ be irreducible over a perfect field $F$ of characteristic~$2$ with $P_{U_0} = 0$. By~\eqref{eq:four-square} and~\eqref{eq:ps-identities}, $B_0 = B_1 = 0$, so $P = A_0(X^2, Y^2, S^2) + S A_1(X^2, Y^2, S^2)$ and $P_S = A_1(X^2, Y^2, S^2)$. If $P_S \equiv 0$, then $P \in F[X^2, Y^2, S^2] = (F[X, Y, S])^2$ (since $F$ is perfect), contradicting irreducibility of $P$. Hence $P_S = R(X, Y, S)^2 \ne 0$ for a unique $R \in F[X, Y, S]$ with $\gcd(P, P_S) = 1$.
+
+For any carried codeword $f \in \mathcal{L}(w, A)$ (satisfying $W(P) < \sum_{i \in \mathrm{Agr}(f)} 2k_i$) and every agreement site $x_i \in \mathrm{Agr}(f)$, Part~(1) yields $\ord_t(P_S(x_i + t, f(x_i + t), f^{[1]}(x_i + t))) \ge 2k_i - 1$ unconditionally. Because $P_S(X, f, f^{[1]}) = (R(X, f, f^{[1]}))^2$ is a square in $F[X]$, its $t$-adic valuation at every $x_i$ is an \emph{even} integer, forcing $\ord_t(P_S(x_i + t, f, f^{[1]})) \ge 2k_i$. On the other hand, $\deg_X(P_S(X, f, f^{[1]})) \le W(P) - (k - 1) < W(P) < \sum_{i \in \mathrm{Agr}(f)} 2k_i$. A polynomial whose root multiplicity sum exceeds its degree vanishes identically, so $P_S(X, f, f^{[1]}) \equiv 0$. Since $\gcd(P, P_S) = 1$, the nonzero bivariate resultant $\Res_S(P, P_S)(X, Y) \in F[X, Y]$ annihilates $(X, f(X))$, bounding $|\mathcal{L}_P| \le \deg_Y(\Res_S(P, P_S))$. For moving lines over $F[Z]$, specializing any scalar $z \in F$ keeps $P_S(X, Y, S; z) \in F[X^2, Y^2, S^2]$ a pure square, giving the identical collapse after at most $\log_2(d_S)$ Frobenius descents in $Z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:char2-degree5}(3) (Characteristic-2 Hasse Zariski-Nagata with Frobenius Loss)]
+Over $K = \mathrm{Frac}(F[U, V, \dots])$ in characteristic~$2$, let $P \in K[S]$ be a monic irreducible polynomial of degree $d$. Write $P(S) = Q(S^{2^e})$ with $Q$ separable over $K$ ($e \ge 0$ maximal). Over $\overline{K}$, $P(S) = \prod_{\alpha} (S - \alpha)^{2^e}$ splits into distinct roots $\alpha$ each of multiplicity $2^e$. For any $f \in K[S]$ and any root $\alpha$ of $P$, Taylor expansion in characteristic~$2$ gives $f(\alpha + \varepsilon) = \sum_{a \ge 0} (D_{S, a} f)(\alpha) \varepsilon^a$ with zero denominators. Thus $D_{S, a}(f) \in P$ for all $a < j$ holds if and only if $(D_{S, a} f)(\alpha) = 0$ for every root $\alpha$ of $P$ and every $a < j$, which is equivalent to $(S - \alpha)^j \mid f(S)$ for every root $\alpha$ of $P$. Since $P(S) = \prod_\alpha (S - \alpha)^{2^e}$, the divisibility $(S - \alpha)^j \mid f$ for all $\alpha$ holds if and only if $P(S)^{\lceil j/2^e \rceil} = \prod_\alpha (S - \alpha)^{2^e \lceil j/2^e \rceil}$ divides $f(S)$ in $\overline{K}[S]$ (hence in $K[S]$ by faithful flatness), i.e.\ $f \in P^{(\lceil j/2^e \rceil)}$. When $P$ is separable ($e = 0$), $\lceil j/2^0 \rceil = j$ for all $j \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rm-dickson}(2) (Dickson Pure-Monomial Zero-List Theorem)]
+Suppose $C_{\mathrm{tr}}(V_d, m, r)$ saturates $\RM_0(d - 3, d) = \{g \in \RM(d - 3, d) : g(0) = 0\}$. By Reed-Muller duality $\RM(d - 3, d)^\perp = \RM(2, d)$, adjoining the single linear constraint $g(0) = 0$ enlarges the dual by $\spn(\mathbf{1}_{\{0\}})$, yielding $C_{\mathrm{tr}}(V_d, m, r)^\perp = \RM(2, d) \oplus \spn(\mathbf{1}_{\{0\}})$ (verified directly since $0^j = 0$ for all $j \ge 1$). For the pure monomial word $w(X) = X^A$, every agreeing codeword $f_i \in \mathcal{L}(X^A, A)$ satisfies $X^A - f_i(X) = \prod_{x \in A_i}(X - x)$, so the first $r = A - K_{\mathrm{deg}}$ elementary symmetric sums $e_1(A_i) = \dots = e_r(A_i) = 0$ vanish identically. By Newton's identities over $\F_{2^m}$, every power sum $\sum_{x \in A_i} x^j = 0$ vanishes for $1 \le j \le r$, forcing $\mathbf{1}_{A_i} \in C_{\mathrm{tr}}(V_d, m, r)^\perp = \RM(2, d) \oplus \spn(\mathbf{1}_{\{0\}})$. Thus $\mathbf{1}_{A_i} = q + c \cdot \mathbf{1}_{\{0\}}$ with $q \in \RM(2, d)$ and $c \in \{0, 1\}$. Every quadratic Boolean function $q \in \RM(2, d)$ has even weight $0, N$, or $\frac{1}{2} N \pm 2^{d - 1 - h}$ ($h \ge 1$ by Dickson's theorem), leaving the entire open interval $(0.625 N, 0.75 N)$ completely empty of codewords. If $A \in (0.625 N, 0.75 N)$ is even, parity forces $c = 0$, so $\wt(q) = A \in (0.625 N, 0.75 N)$, impossible. If $A \in (0.625 N + 1, 0.75 N - 1)$ is odd, parity forces $c = 1$, so $\wt(q) = A \pm 1 \in (0.625 N, 0.75 N)$, again impossible. Hence $|\mathcal{L}(X^A, A)| = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global-walls}(2) (Exponential $Q$-Twisted Capacity-Lifting Line and Secant Saturation)]
+Let $D = H_N \le \F_p^*$ with $m \mid N$, $N_0 = N/m$, $K_0 = K_{\mathrm{deg}}/m$, $\pi(X) = X^m : H_N \to H_{N_0}$, and set $r = 2m - 1$. Fix $x_0 \in H_N$ ($y_0 = x_0^m$), let $Q(X) = (X^m - y_0)/(X - x_0)$ ($\deg Q = m - 1$), and pick generic $g_0, g_1 \in \F_p^{N_0}$. Set $u_j(x) := Q(x) g_j(x^m)$ ($j = 0, 1$). For every $(K_0 + 1)$-subset $S_0 \subset H_{N_0} \setminus \{y_0\}$ (margin $r_0 = 1$), the single scalar parity check $H_{S_0}(g_0 + c(S_0) g_1) = 0$ determines a unique $c(S_0) \in \F_p$ and $p_{S_0} \in \F_p[Y]_{< K_0}$ agreeing with $g_0 + c(S_0) g_1$ on $S_0$. Its lift $f_{S_0}(X) := Q(X) p_{S_0}(X^m)$ has degree $\le (m - 1) + m(K_0 - 1) = K_{\mathrm{deg}} - 1$ and agrees with $u_0 + c(S_0) u_1$ on all $m(K_0 + 1)$ points of $\pi^{-1}(S_0)$ plus all $m - 1$ zeros of $Q$, totaling $A = K_{\mathrm{deg}} + 2m - 1 = K_{\mathrm{deg}} + r$ agreements. Across $\binom{N_0 - 1}{K_0 + 1}$ subsets $S_0$ (with zero CA for generic $g_0, g_1$), distinct ratios yield $B_p^{\mathrm{non\text{-}CA}}(u_0, u_1) = \min(p, \Theta(\binom{N/m - 1}{K_{\mathrm{deg}}/m + 1})) = 2^{\Omega(N/r)}$.
+
+For secant saturation, in syndrome space $\PP^{M-1}$, the $e$-secant variety $\Sec_e(v_{M-1}(\PP^1))$ is non-defective of dimension $\min(2e - 1, M - 1)$ (Sylvester's theorem on binary forms). When $2e < M$ ($\alpha > 0.75$), the $r \times (e + 1)$ Hankel syndrome matrix $H_{\mathrm{syn}}(u_0 + c u_1)$ has $r \ge e + 1$, so $(e + 1) \times (e + 1)$ minors vanish on $\Sec_e$ with degree $e + 1$ in $c$, giving $B_q^{\mathrm{non\text{-}CA}} \le e + 1$. When $2e \ge M$ ($\alpha \le 0.75$), $\dim \Sec_e = M - 1$ fills $\PP^{M-1}$ completely, leaving zero continuous minors.
+\end{proof}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Global Finite-Field Verification Ledgers (Apolarity, KCF, Gowers, and Monodromy)}
+\label{app:global}
+% =============================================================================
+
+Table~\ref{tab:app-apolarity} reports the six exact apolarity invariants of $I_y = \ker(\mathrm{Hankel}(y))$ across \code{KoalaBear} $H_{16}, H_{32}, H_{64}$ and $\F_{97}$ $H_{32}$ (Theorem~\ref{thm:global-walls}(4)). Table~\ref{tab:app-kcf-gowers} records our exact Kronecker Canonical Form, fixed-$\alpha = 0.6875$ $B_p^{\mathrm{non\text{-}CA}}$ scaling (including the $3$-coset $H_{N/3}$-kernel lines), and Gowers $U^2 / U^3$ primitive-shift audits (Theorems~\ref{thm:shift-gowers} and~\ref{thm:monodromy}). Table~\ref{tab:app-monodromy} records the complete monodromy, discriminant, and Hurwitz genus verification of $\mathcal{C}_{\mathrm{Hank}} \to \PP^1_c$ across $N \in \{8, 10, 12, 16\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete algebraic anatomy of the apolar Hankel kernel $I_y$ across \code{KoalaBear} $H_{16}, H_{32}, H_{64}$ and $\F_{97}$ $H_{32}$. Notice how $\sigma_{16}$ detects twisted coset lifts ($6/7$ vs.\ $2/7$), whereas BOTH \code{KB} $H_{16}$ $3$-spike-on-$2$-pole ($L = 12$) AND $\F_{97}$ $H_{32}$ unstructured ($L = 4$) match random $y$ identically across all six invariants.}
+\label{tab:app-apolarity}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\textwidth}{@{}l r r r r c r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Domain, Regime, Word} & $|X_y|$ & $L$ & $|\!\bigcap\!|$ & $\dim I_y$ & \textbf{BM} & $M_X$ & $\max \Gm$ & $\dim I_y^2$ & \textbf{$X_y$ Span (lin/quad)} \\
+\midrule
+\code{KB} $H_{16}$ ($6,2$) Rand $y$ & $0$ & $0$ & $0$ & $5$ & $(4,5)$ & $3$ & $3$ ($1$) & $12/15$ & $0/5$ / $0/15$ \\
+\code{KB} $H_{16}$ ($6,2$) $3$-Spk-$2$-P & $\mathbf{12}$ & $\mathbf{12}$ & $\mathbf{0}$ & $5$ & $(4,5)$ & $3$ & $3$ ($1$) & $12/15$ & $\mathbf{5/5}$ / $\mathbf{12/15}$ (gen.) \\
+\code{KB} $H_{16}$ ($7,1$) $2$-Pole & $715$ & $715$ & $0$ & $7$ & $(2,7)$ & $5$ & $6$ ($1$) & $14/28$ & $7/7$ / $28/28$ \\
+\code{KB} $H_{32}$ ($11,5$) Rand $y$ & $0$ & $0$ & $0$ & $7$ & $(8,9)$ & $5$ & $2$ ($1$) & $18/28$ & $0/7$ / $0/28$ \\
+$\F_{97}$ $H_{32}$ ($11,5$) Unstr. & $\mathbf{4}$ & $\mathbf{4}$ & $\mathbf{0}$ & $7$ & $(8,9)$ & $5$ & $2$ ($1$) & $18/28$ & $\mathbf{4/7}$ / $\mathbf{4/28}$ (gen.) \\
+\code{KB} $H_{32}$ ($11,5$) Twist pre & $9$ & $9$ & $1$ & $7$ & $(8,9)$ & $5$ & $\mathbf{6/7}$ ($16$) & $18/28$ & $\mathbf{4/7}$ ($\PP^3$) / $9/28$ \\
+\code{KB} $H_{32}$ ($11,5$) Twist post & $30$ & $9$ & $\mathbf{0}$ & $7$ & $(8,9)$ & $5$ & $\mathbf{6/7}$ ($16$) & $18/28$ & $\mathbf{5/7}$ / $11/28$ \\
+\code{KB} $H_{32}$ ($11,5$) Low $e'=8$ & $2{,}024$ & $1$ & $8$ & $7$ & $(8,9)$ & $5$ & $3$ ($1$) & $18/28$ & $4/7$ / $10/28$ \\
+\code{KB} $H_{64}$ ($22,10$) Rand/$L=3$ & $\cdot$ & $0/3$ & $0$ & $13$ & $(16,17)$ & $11$ & $3$ ($1$) & $36/91$ & $\mathrm{cyc\_rk} = 64/64$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Top: exact codeword span $s_{\mathrm{cw}}$, Kronecker Canonical Form (KCF), and fixed-$\alpha = 0.6875$ $B_p^{\mathrm{non\text{-}CA}}$ scaling across $N \in \{16, 24, 32, 48, 64, 96\}$ (Theorem~\ref{thm:monodromy}(1, 2, 3)); note $B_p / N^2$ declines $0.0820 \to 0.0103$ while $3$-coset $H_{N/3}$-kernel achieves $B_p = N$ with $s_{\mathrm{cw}} = 6$, exact zero global CA, and $100\%$ generic KCF. Bottom: exact centered Gowers $U^2 / U^3$ norms and primitive-shift averages on $H_{16}, H_{64}$ (Theorem~\ref{thm:shift-gowers}(3)).}
+\label{tab:app-kcf-gowers}
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{}l r r l r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Line / Domain ($\alpha = 0.6875$*)} & \textbf{$(N, e, r)$} & \textbf{$\max B_p$} & \textbf{KCF $\varepsilon$} & \textbf{$s_{\mathrm{cw}}$} & \textbf{$B_p/N^2$} & \textbf{Fiber / Global-CA Status} \\
+\midrule
+\code{KB} $H_{16}$ Clean $2$D-Ker & $(16,5,3)$ & $18$ & $[1,1,1]$ gen. & $6/8$ & $0.0703$ & $18/18$ on Veronese conic; deg-$3$ curve ($0$ CA) \\
+\code{KB} $H_{16}$ $Q$-Twist Cap-Lift & $(16,5,3)$ & $21$ & $[0,1,2]$ drop & $4/8$ & $0.0820$ & $21/21$ on line $\PP^1 \subset \PP^2$ ($0$ CA) \\
+$\F_{97}$ $H_{16}$ Max-Span Line & $(16,5,3)$ & $9$ & generic & $\mathbf{8/8}$ & $0.0352$ & Maximal $s_{\mathrm{cw}} = K$, zero $(A-1)$-CA \\
+\code{KB} / $\F_{193}$ $H_{32}$ full sweep & $(32,10,6)$ & $22$ & $[1^4,2]$ gen. & $4/16$ & $0.0215$ & Flat at $2$D-ker; deg-$2$ curve ($0$ CA) \\
+\code{BB} $H_{48}$ $3$-Coset $H_{16}$-Ker & $(48,15,9)$ & $\mathbf{48}$ & $[1^5,2^2]$ gen. & $\mathbf{6/24}$ & $0.0208$ & $B_p = N$, deg-$3$ curve, exact $0$ CA \\
+\code{KB} $H_{64}$ / $D_{\mathrm{rand}}(64)$ & $(64,20,12)$ & $42$ & $[1^6,2^3]$ gen. & $4/32$ & $\mathbf{0.0103}$ & $8.0\times$ $B_p/N^2$ drop; deg-$2$ curve \\
+\code{BB} $H_{24}^*$ $3$-Coset ($0.7083$) & $(24,7,5)$ & $\mathbf{24}$ & generic $(0,0)$ & $\mathbf{6/12}$ & $0.0417$ & $B_p = N$, deg-$3$ curve, exact $0$ CA \\
+\code{BB} $H_{96}^*$ $3$-Coset ($0.6771$) & $(96,31,17)$ & $\mathbf{96}$ & generic $(0,0)$ & $\mathbf{6/48}$ & $0.0104$ & $B_p = N$, deg-$3$ curve, exact $0$ CA \\
+\midrule
+\textbf{Gowers Audit ($H_{16}, H_{64}$)} & \textbf{$A/N$} & \textbf{Cent.\ $U^2$} & \textbf{Cent.\ $U^3$} & \textbf{$\mathbb{E}_d[\text{3-AP}]$} & \textbf{$\mathbb{E}_d[\text{2of3}]$} & \textbf{Uniformity Verdict} \\
+\midrule
+$H_{16}$ Rand ($n=100$) vs.\ $2$-Pole & $9/16$ & $0.2921 / \mathbf{0.2951}$ & $0.4030 / \mathbf{0.4019}$ & $0.1511 / 0.1503$ & $0.6006 / 0.5994$ & $L=715$ matches random identically \\
+$H_{16}$ Rand vs.\ $1$-Spk-$2$-Pole & $10/16$ & $0.2857 / \mathbf{0.2976}$ & $0.3913 / \mathbf{0.3911}$ & $0.2134 / 0.1938$ & $0.6969 / 0.7188$ & Flat Fourier spectrum ($0$ spike) \\
+$H_{64}$ Rand vs.\ $Q$-Twist ($m=2$) & $44/64$ & $0.1964 / \mathbf{0.2348}$ & $0.3155 / 0.3447$ & $0.3164 / 0.3122$ & $0.7730 / 0.7741$ & Exact $2^{1/4}$ boost ($1.20\times$) \\
+$H_{64}$ Rand vs.\ $Q$-Twist ($m=4$) & $44/64$ & $0.1964 / \mathbf{0.2743}$ & $0.3155 / 0.3732$ & $0.3164 / 0.2856$ & $0.7730 / 0.7925$ & Exact $4^{1/4}$ boost ($1.40\times$); $\text{3-AP}$ drops \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact canonical Hankel cover $\mathcal{C}_{\mathrm{Hank}} \to \PP^1_c$ monodromy, Schubert fiber degree $d_{\mathrm{cov}} = \binom{N-r}{e-r}$, and Hurwitz genus across $H_N$ versus $D_{\mathrm{rand}}(N)$ (Theorem~\ref{thm:monodromy}(4)). Notice the sharp $e = 2$ collapse versus total $e \ge 3$ coincidence.}
+\label{tab:app-monodromy}
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}l l r r r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{$(N, K, e, r)$} & \textbf{Domain ($p$)} & \textbf{$d_{\mathrm{cov}}$} & \textbf{$\deg \Delta$} & \textbf{Genus $g$} & \textbf{$|\mathcal{C}(\F_p)|$} & \textbf{Max Cyc.} & \textbf{Exact Galois Monodromy} \\
+\midrule
+$(8, 5, 2, 1)$ & $H_8$ ($257$) & $7$ & $24$ & $0, 0, 0, 0$ & $1{,}017$ ($\approx 4p$) & $2/7$ & \textbf{Shattered $(\Z/2)^3$ (order $8$)} \\
+$(8, 5, 2, 1)$ & $D_{\mathrm{rand}}(8)$ ($257$) & $7$ & $24$ & $6$ & $276$ ($\approx p$) & $7/7$ & \textbf{Irreducible $S_7$ (order $5{,}040$)} \\
+\midrule
+$(10, 5, 3, 2)$ & $H_{10}$ ($601$) & $8$ & $64$ & $25$ & $563$ ($\approx p$) & $8/8$ & Irreducible full $S_8$ (identical) \\
+$(10, 5, 3, 2)$ & $D_{\mathrm{rand}}(10)$ ($601$) & $8$ & $64$ & $25$ & $576$ ($\approx p$) & $8/8$ & Irreducible full $S_8$ (identical) \\
+$(12, 7, 3, 2)$ & $H_{12}$ / $D_{\mathrm{rand}}$ ($193$) & $10$ & $\cdot$ & irred. & $224$ / $191$ & $10/10$ & Irreducible full $S_{10}$ (identical) \\
+$(16, 11, 3, 2)$ & $H_{16}$ / $D_{\mathrm{rand}}$ ($193$) & $14$ & $\cdot$ & irred. & $198$ / $219$ & $14/14$ & Irreducible full $S_{14}$ (identical) \\
+$(12, 6, 4, 2)$ & $H_{12}$ / $D_{\mathrm{rand}}$ ($241$) & $45$ & $\cdot$ & irred. & $\cdot$ & $45/45$ & Full $45$-cycle on both ($48/48$) \\
+$(16, 8, 5, 3)$ & $H_{16}$ / $D_{\mathrm{rand}}$ ($257$) & $78$ & $\cdot$ & irred. & $\cdot$ & $78/78$ & Full $78$-cycle on both ($48/48$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{-0.4pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AGL24}
+O.~Alrabiah, V.~Guruswami, and R.~Li.
+\newblock Randomly punctured Reed-Solomon codes achieve list-decoding capacity over linear-sized fields.
+\newblock In \emph{Proc.\ STOC 2024}, pp.~1458-1469, 2024.
+
+\bibitem{ACFY24}
+G.~Arnon, A.~Chiesa, G.~Fenzi, and E.~Yogev.
+\newblock STIR: Reed-Solomon proximity testing with fewer queries.
+\newblock In \emph{Proc.\ CRYPTO 2024}, LNCS, pp.~380-413, 2024.
+
+\bibitem{ACFY25}
+G.~Arnon, A.~Chiesa, G.~Fenzi, and E.~Yogev.
+\newblock WHIR: Reed-Solomon proximity testing with super-fast verification.
+\newblock IACR Cryptology ePrint Archive, Report 2024/1586, 2024/2025.
+
+\bibitem{BBHR18}
+E.~Ben-Sasson, I.~Bentov, Y.~Horesh, and M.~Riabzev.
+\newblock Fast Reed-Solomon interactive oracle proofs of proximity.
+\newblock In \emph{Proc.\ ICALP 2018}, LIPIcs~107, pp.~14:1-14:17, 2018.
+
+\bibitem{BCIKS20}
+E.~Ben-Sasson, D.~Carmon, Y.~Ishai, S.~Kopparty, and S.~Saraf.
+\newblock Proximity gaps for Reed-Solomon codes.
+\newblock \emph{J.~ACM}, 70(5):31:1-31:57, 2023 (preliminary version in FOCS~2020).
+
+\bibitem{BCHKS25}
+E.~Ben-Sasson, D.~Carmon, U.~Hab\"ock, S.~Kopparty, and S.~Saraf.
+\newblock On proximity gaps for Reed-Solomon codes.
+\newblock IACR Cryptology ePrint Archive, Report 2025/2055 (ECCC TR25-169), 2025.
+
+\bibitem{BCPZZ26}
+J.~Brakensiek, Y.~Chen, A.~Putterman, Z.~Zhang, and Z.~Zheng.
+\newblock Deterministic list decoding of Reed-Solomon codes up to capacity.
+\newblock arXiv:2609.08005, September~2026.
+
+\bibitem{BGM23}
+J.~Brakensiek, S.~Gopi, and V.~Makam.
+\newblock Generic Reed-Solomon codes achieve list-decoding capacity.
+\newblock In \emph{Proc.\ STOC 2023}, pp.~1488-1501, 2023.
+
+\bibitem{CLP17}
+E.~Croot, V.~F.~Lev, and P.~P.~Pach.
+\newblock Progression-free sets in $\Z_4^n$ are exponentially small.
+\newblock \emph{Ann.\ of Math.}, 185(1):331-337, 2017.
+
+\bibitem{DEP80}
+C.~De~Concini, D.~Eisenbud, and C.~Procesi.
+\newblock Young diagrams and determinantal varieties.
+\newblock \emph{Invent.\ Math.}, 56:129-165, 1980.
+
+\bibitem{DP24}
+B.~E.~Diamond and J.~Posen.
+\newblock Succinct arguments over towers of binary fields.
+\newblock In \emph{Proc.\ EUROCRYPT 2024}, LNCS, 2024.
+
+\bibitem{EG17}
+J.~S.~Ellenberg and D.~Gijswijt.
+\newblock On large subsets of $\F_q^n$ with no three-term arithmetic progression.
+\newblock \emph{Ann.\ of Math.}, 185(1):339-343, 2017.
+
+\bibitem{ProxPrize}
+Ethereum Foundation.
+\newblock Proximity Prize: Public Repository and Verified Benchmarks (including merged PR~\#887 at $71.00$b, PR~\#892 at $71.01$b on KoalaBear, and PR~\#891 at $64.64$b on Binary \code{BF64}).
+\newblock \url{https://github.com/proximity-prize/proximity-prize}, 2025/2026.
+
+\bibitem{GGMT23}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao.
+\newblock On a conjecture of Marton.
+\newblock \emph{Ann.\ of Math.}, to appear, arXiv:2311.05762, 2023.
+
+\bibitem{GZ23}
+Z.~Guo and Z.~Zhang.
+\newblock Randomly punctured Reed-Solomon codes achieve the list decoding capacity over polynomial-sized alphabets.
+\newblock In \emph{Proc.\ FOCS 2023}, pp.~164-176, 2023.
+
+\bibitem{Hab24}
+U.~Hab\"ock.
+\newblock A summary on the FRI low degree test and mutual correlated agreement.
+\newblock IACR Cryptology ePrint Archive, Report 2024/1571, 2024.
+
+\bibitem{ProximitySite}
+J.~Hertner.
+\newblock Brave New Cryptography: Interactive Reed-Solomon and Folded Proximity Parameter Calculator.
+\newblock \url{https://brave.new/proximity}, 2026.
+
+\bibitem{Paper1}
+J.~Hertner.
+\newblock Escaping the Local-Derivative Wall: Machine-Checked $O(1/|K|)$ Folded Proximity Gaps and Zero-Change Singleton-Capacity FRI.
+\newblock Companion manuscript, December~2026.
+
+\bibitem{Lov18}
+S.~Lovett.
+\newblock MDS matrices over small fields: A proof of the GM-MDS conjecture.
+\newblock In \emph{Proc.\ FOCS 2018}, pp.~194-199, 2018.
+
+\bibitem{YH19}
+H.~Yildiz and B.~Hassibi.
+\newblock Optimum linear codes with support-constrained generator matrices over small fields.
+\newblock \emph{IEEE Trans.\ Inf.\ Theory}, 65(12):7868-7875, 2019.
+
+\end{thebibliography}
+
+\end{document}

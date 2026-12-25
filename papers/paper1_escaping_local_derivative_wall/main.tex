@@ -1,0 +1,1282 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[hidelinks,
+  pdftitle={},
+  pdfauthor={},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+]{hyperref}
+
+\linespread{1.04}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\emergencystretch=2.2em
+
+% Generous float limits so figures and tables never stall into a queue
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Crisp monochrome headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Escaping the Local-Derivative Wall}}
+\fancyhead[R]{\footnotesize\textsc{J.~Hertner}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Clean section headings
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.35em}{0.55em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+
+% Theorem environments (clean monochrome academic style; 7 headline Theorems)
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+% Shorthand macros
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RS}{\mathrm{RS}}
+\newcommand{\FRS}{\mathrm{FRS}}
+\newcommand{\AFRS}{\mathrm{AFRS}}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\adj}{\mathrm{adj}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\intuition}[1]{\par\noindent\textbf{Intuition and impact.} #1\par\smallskip}
+
+% Monochrome callout box
+\newenvironment{practicalbox}[1]{%
+  \par\medskip\noindent
+  \begin{tikzpicture}
+    \node[draw=black!75, line width=0.6pt, fill=black!3,
+          inner sep=10pt, text width=\dimexpr\textwidth-22pt\relax, align=left] (box) \bgroup
+      \textbf{#1}\par\smallskip\small
+}{%
+    \egroup;
+  \end{tikzpicture}\par\medskip
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\LARGE\bfseries Escaping the Local-Derivative Wall:\\[0.3em]
+  Machine-Checked $O(1/|K|)$ Folded Proximity Gaps and\\[0.25em]
+  Zero-Change Singleton-Capacity FRI\par}
+  \vspace{1.0em}
+  {\normalsize Jonas Hertner\par}
+  \vspace{0.25em}
+  {\small ORCID: \href{https://orcid.org/0009-0009-4575-8521}{0009-0009-4575-8521} \quad$\cdot$\quad
+  Brave New Cryptography \quad$\cdot$\quad
+  \href{https://brave.new/proximity}{https://brave.new/proximity}\par}
+  \vspace{0.35em}
+  {\small December~2026\par}
+\end{center}
+
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent
+Hash-based zkVMs rely on Reed-Solomon proximity tests to verify large computations succinctly, yet plain Reed-Solomon codes hit a local-derivative wall past the Johnson bound. In prime fields, jet interpolation incurs $O(N^{r+1}/|K|)$ soundness loss, forcing 128-bit systems into wide six-degree extensions and hitting a field-width cliff at $N = 2^{24}$. In binary fields, derivatives vanish on squares, pinning 64-bit binary proofs near the Johnson bound.
+
+We prove two escapes from this wall. First, for base-field commitments, adding a single zero-extra-query verifier check on the already-opened Round-1 sibling ($w^{(1)}(-y) \in \F_p + z_0 \F_p$, zero prover overhead) delivers unconditional Singleton-capacity soundness ($A = K + 1$, zero $N$-loss) against $100\%$-malicious provers across both Round~0 ($2^{-154.94}$) and Round~1 ($2^{-92.97}$) of two-fold FRI on \code{KoalaBear.Ext6}. Second, over any prime or binary field, we prove exact zero-Big-O mutual correlated agreement for shift-chain folded Reed-Solomon codes and characteristic-2 affine-shifted folded codes, reaching $O(1/|K|)$ error independent of $N$ (Theorem~A) and capacity-optimal $O(N/|K|)$ error (Theorem~B). We machine-check both escapes completely (malicious-prover base-field descent, exact $|\mathcal{R}(U_1, U_1)| = p^3$, Theorems~A and~B, shift-chain versus coset separation, and twenty-eight zero-axiom zkVM certificates) in 11,972 lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0. Honest Merkle modeling shows constant-rate folded FRI loses, whereas Round-0 folded WHIR/STIR drops \code{KoalaBear.Ext6} to \code{Ext5} at 128-bit zero-PoW ($229.69$~KiB) and lifts \code{BF64.Ext3} from $64.64$ to $79.80$ bits (Theorem~A) and $99.58$ bits (Theorem~B), both Lean-certified.
+\end{abstract}
+
+\vspace{0.4em}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+Modern hash-based zkVMs and polynomial commitment schemes such as Plonky3, SP1, Binius, FRI~\cite{BBHR18}, STIR~\cite{ACFY24}, and WHIR~\cite{ACFY25} commit to execution traces as evaluations of low-degree polynomials over a finite field $K$. To keep proof sizes small and verifier hashes low, every scheme wants to prove \emph{correlated agreement} (CA) and \emph{mutual correlated agreement} (MCA)~\cite{BCIKS20,Hab24} as far past the classical Johnson bound $\delta_J = 1 - \sqrt{\rho}$ as possible. At rate $\rho = 1/2$, the Johnson bound stops at radius $\delta_J \approx 0.2929$ ($64.00$ bits of query soundness per $128$ queries, requiring $256$ queries for $128$-bit security), whereas unique capacity lies at $\delta = 1 - \rho = 0.5000$ ($128$ queries).
+
+When engineers push plain Reed-Solomon (RS) codes past $\delta_J$ on production zkVM domains, they collide with two sharp structural barriers that we call the \emph{local-derivative wall}:
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{The $N^{r+1}/|K|$ field-width wall in prime fields.} Over small prime fields such as KoalaBear ($p = 2,130,706,433 = 127 \cdot 2^{24} + 1$, $31$-bit prime, $2$-adic subgroup $H_N$ of order $N$), bivariate jet interpolation past $\delta_J$ incurs superlinear list-size and error overhead $O(N^{r+1}/|K|)$. In concrete benchmarks at rate $\rho = 1/2$ and $\lambda = 128$ bits of zero-PoW security~\cite{ProximitySite}, second-order plain-RS jet bounds require $\log_2 |K| \ge \lambda + 2 \log_2 N + 11.92$, which is $185.76$ bits already at $N = 2^{20}$. That excludes \code{KoalaBear.Ext5} ($154.94$ bits), locks $128$-bit systems into \code{KoalaBear.Ext6} ($185.93$ bits), and hits a hard field-width cliff at $N = 2^{24}$ ($193.92 > 185.93$ bits). Even the recent algorithmic plain-RS capacity decoder of Brakensiek, Chen, Putterman, Zhang, and Zheng~\cite{BCPZZ26} relies on hidden Hasse derivatives requiring huge characteristic $p \gg N^{O(d^2)} 2^{\poly(d)}$, leaving $31$-bit primes untouched.
+  \item \textbf{The characteristic-2 derivative wall in binary fields.} Over the Binius64 binary field $\code{BF64} = \F_2[x]/(x^{64}+x^4+x^3+x+1)$ on an additive $\F_2$-subspace $V_{21}$ ($N = 2^{21}$), ordinary derivatives vanish identically on every square ($D_1(X^2) = 0$). Differential-equation uniqueness breaks down whenever $\mathrm{char}(K) \le k$, pinning plain RS on \code{BF64.Ext3} ($q = 2^{192}$) near the Johnson bound: the public Ethereum Foundation Proximity Prize~\cite{ProxPrize} binary lower bound sits at $64.64$ bits (merged PR~\#891), only $0.64$ bits past Johnson, compared with $71.00$ and $71.01$ bits on KoalaBear (merged PR~\#887 and PR~\#892).
+\end{enumerate}
+
+This paper shows how to escape the local-derivative wall completely, cleanly, and without asymptotic hidden constants. Rather than fighting derivatives on plain Reed-Solomon codes, we exploit two exact algebraic mechanisms that require \emph{no derivatives whatsoever}: $\F_p$-linear subspace descent for unmodified FRI, and characteristic-free shift-chain folded codes for next-generation WHIR and STIR provers.
+
+\subsection{Intuition in Plain English}
+\label{sec:intuition}
+
+Before introducing any formal machinery, the entire paper rests on three simple algebraic ideas. Each takes three lines to see.
+
+\paragraph{Aha~1: Why plain Reed-Solomon gets stuck.}
+To prove that a random line $u_0 + z u_1$ has few codewords near it past the Johnson bound, plain-RS proofs interpolate a polynomial $Q(X, Y)$ that vanishes on the received evaluations and then differentiate $Q(X, f(X)) = 0$ to separate competing codewords. In characteristic~$2$, that tool breaks on the first line:
+\[
+  \frac{d}{dX}\bigl(X^2\bigr) = 2 X = 0 \quad\text{in }\F_{2^{64}}[X],
+\]
+so every square polynomial slips invisibly past the first derivative. In prime fields, higher-order Hasse derivatives work up to order $r$, but interpolating an $r$-th jet polynomial costs degree $N^r$ in $X$ and gives an error numerator scaling as $N^{r+1}/|K|$. Every doubling of the trace length $N$ steals $r + 1$ bits of field width, pricing \code{KoalaBear.Ext5} out of $128$-bit proofs and exhausting even \code{KoalaBear.Ext6} at $N = 2^{24}$.
+
+\paragraph{Aha~2: Why Round~0 and Round~1 of unmodified FRI reach Singleton capacity.}
+In production zkVMs, the initial execution trace $w \in \F_p^N$ lives in the \emph{base field} $\F_p$, while the verifier draws folding challenges $z$ from a degree-$m$ extension $\F_{p^m}$ (such as $m = 6$ for \code{KoalaBear.Ext6}). Split $w$ into even and odd words $u_0, u_1 \in \F_p^{N/2}$, and write a single parity-check equation $H_S(u_0 + z u_1) = 0$ over a subset $S$ of size $A \ge K + 1$. Since $H_S$ has entries in $\F_p$ and $1, z$ are $\F_p$-linearly independent whenever $z \notin \F_p$:
+\[
+  H_S(u_0) + z \, H_S(u_1) = 0 \quad\Longrightarrow\quad H_S(u_0) = 0 \;\;\text{and}\;\; H_S(u_1) = 0
+\]
+simultaneously on the exact same set $S$! That single observation yields unconditional correlated agreement all the way to literal Singleton capacity $A = K + 1$ with \emph{zero} $N$-loss and error at most $p/p^m = p^{-(m-1)}$ ($2^{-154.94}$ on \code{KoalaBear.Ext6}).
+
+Better still, the same magic survives Round~1! After Round~0 folds $w$ with a generic challenge $z_0 \notin \F_p \cup \F_{p^2}$, every entry of the Round-1 word lies inside the $2$-dimensional $\F_p$-subspace $U = \F_p + z_0 \F_p \subset \F_{p^m}$. Splitting into $u_0^{(1)}, u_1^{(1)} \in U^{N/4}$ and folding with $z_1 \in \F_{p^m}$, the subspaces $U$ and $z_1 U$ still have combined dimension $2 + 2 = 4 \le m$ for every $m \in \{4, 5, 6\}$:
+\[
+  U \cap z_1 U = \{0\} \quad\Longleftrightarrow\quad z_1 \notin \mathcal{R}(U, U) := \left\{\frac{a + b z_0}{c + d z_0} : a,b,c,d \in \F_p\right\}.
+\]
+Counting distinct ratios gives $|\mathcal{R}(U, U)| = p^3$ \emph{exactly}. Outside those $p^3$ values of $z_1$, $H_S(u_0^{(1)} + z_1 u_1^{(1)}) = 0$ again forces $H_S u_0^{(1)} = H_S u_1^{(1)} = 0$ all the way to $A = K + 1$, giving $92.97$ full bits of Round-1 capacity soundness on \code{KoalaBear.Ext6} with zero change to the prover. What if a \emph{malicious} prover cheats in Round~1 by committing to values outside $U$? We prove that unmodified FRI breaks sharply if even one entry escapes $U$ at capacity, yet a one-line verifier check ($w^{(1)}(-y) \in U$ on the already-opened Round~$1 \to 2$ sibling, using zero extra Merkle queries and zero prover overhead) defeats $100\%$-malicious provers completely and preserves full Singleton-capacity soundness through Round~1. Full-rank interaction ($k_0 + k_1 > m$) does not even begin until Round~2.
+
+\paragraph{Aha~3: Why shift-chains beat FRI cosets and unlock $O(1/|K|)$ in Lean~4.}
+To defeat the local-derivative wall at \emph{all} ranks and in characteristic~$2$, replace derivatives $f'(X)$ with multiplicative \emph{shifts} $f(\omega X)$. Bundling $s$ consecutive evaluations $\bigl(f(\alpha_j), f(\omega \alpha_j), \dots, f(\omega^{s-1}\alpha_j)\bigr)$ into one leaf of a folded Reed-Solomon code $\FRS_{s,\omega}$ lets an interpolation polynomial $Q$ produce a linear recurrence $A_0(X) + \sum_{i=1}^t A_i(X) f(\omega^{i-1} X) = 0$. On a degree-$d$ monomial $X^d$, the leading term of that operator multiplies $X^d$ by a degree-$(t-1)$ polynomial $B(\omega^d)$:
+\begin{align*}
+  \text{Shift-chain } (\ord(\omega) \ge k):&\quad \omega^0, \omega^1, \dots, \omega^{k-1} \text{ all distinct} \;\Longrightarrow\; \dim_K \ker L_Q \le t - 1,\\
+  \text{FRI coset } (\zeta^s = 1):&\quad \zeta^{s r} = 1 \text{ for every } 0 \le r < \lfloor k/s \rfloor \;\Longrightarrow\; \dim_K \ker L_Q \ge \lfloor k/s \rfloor.
+\end{align*}
+No derivatives appear anywhere in this identity: it holds identically in characteristic~$2$ and prime fields alike! Even more surprisingly, if the shift operator $(A_1(X), \dots, A_t(X))$ is chosen \emph{independent of the curve parameter $Z$} (our Theorem~A), its kernel basis $H_1(X), \dots, H_m(X)$ has \emph{zero $Z$-denominators}, collapsing the MCA soundness error from $O(N^2/|K|)$ down to strictly sub-$N/|K|$ at zero proximity slack and $O(1/|K|)$ completely independent of $N$ with tiny slack $\eta$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  box/.style={draw=black!80, line width=0.55pt, rounded corners=2pt, inner sep=4pt, align=center},
+  lit/.style={draw=black!80, fill=black!7, line width=0.55pt, rounded corners=2pt, inner sep=4pt, align=center}
+]
+  % === Panel (a): Full-width Shift-Chain vs FRI Coset ===
+  \node[font=\small\bfseries, anchor=west] at (0, 7.60) {(a) Shift-Chain Kernel Locking vs.\ FRI Coset Kernel Blowup};
+  \draw[black!45, line width=0.45pt] (0, 7.28) -- (14.0, 7.28);
+
+  % Row 1: Shift-chain
+  \node[anchor=west, font=\footnotesize\bfseries] at (0, 6.82) {Shift-chain $\FRS_{s,\omega}$ ($\ord(\omega) \ge k$):};
+  \foreach \i/\lbl in {0/$\alpha_j$, 1/$\omega\alpha_j$, 2/$\omega^2\alpha_j$, 3/$\dots$, 4/$\omega^{s-1}\alpha_j$} {
+    \node[lit, minimum width=1.26cm, minimum height=0.52cm] (sc\i) at (0.75 + \i*1.60, 5.65) {\lbl};
+  }
+  \draw[->, black!75, line width=0.6pt] (sc0.north) to[bend left=28] node[above=1.5pt, font=\scriptsize] {$\times\omega$} (sc1.north);
+  \draw[->, black!75, line width=0.6pt] (sc1.north) to[bend left=28] node[above=1.5pt, font=\scriptsize] {$\times\omega$} (sc2.north);
+  \node[anchor=west, font=\scriptsize, align=left] at (8.25, 5.65) {Distinct $\omega^0, \omega^1, \dots, \omega^{k-1}$\\$\Longrightarrow\;\dim_K \ker L_Q \le t - 1$ (char-free)};
+
+  % Row 2: FRI coset
+  \node[anchor=west, font=\footnotesize\bfseries] at (0, 4.75) {Standard FRI coset ($\zeta^s = 1$):};
+  \foreach \i/\lbl in {0/$x$, 1/$\zeta x$, 2/$\zeta^2 x$, 3/$\dots$, 4/$\zeta^{s-1} x$} {
+    \node[box, minimum width=1.26cm, minimum height=0.52cm] (fc\i) at (0.75 + \i*1.60, 3.38) {\lbl};
+  }
+  \draw[->, black!75, line width=0.6pt] (fc4.north) to[bend right=15] node[above=1.5pt, font=\scriptsize, fill=white, inner sep=1.5pt] {$\times\zeta$ wraps back ($\zeta^s = 1$)} (fc0.north);
+  \node[anchor=west, font=\scriptsize, align=left] at (8.25, 3.38) {$X^{sr}(\zeta X) = X^{sr}(X)$ ($0 \le r < \lfloor k/s \rfloor$)\\$\Longrightarrow\;\dim_K \ker \ge \lfloor k/s \rfloor$ (Thm.~\ref{thm:separation})};
+
+  % Horizontal separator between Panel (a) and Panel (b)
+  \draw[black!35, dashed, line width=0.5pt] (0, 2.62) -- (14.0, 2.62);
+
+  % === Panel (b): Full-width Base-Field FRI Rank Progression ===
+  \node[font=\small\bfseries, anchor=west] at (0, 2.22) {(b) Base-Field FRI Rank Progression on \code{KoalaBear.Ext6} ($m = 6$)};
+  \draw[black!45, line width=0.45pt] (0, 1.90) -- (14.0, 1.90);
+
+  \node[lit, minimum width=3.40cm, minimum height=0.92cm] (r0) at (2.10, 1.10) {\textbf{Round 0 (2-fold)}\\$k_0 + k_1 = 1 + 1 = 2 \le 6$};
+  \node[lit, minimum width=3.40cm, minimum height=0.92cm] (r1) at (7.00, 1.10) {\textbf{Round 1 (2-fold)}\\$k_0 + k_1 = 2 + 2 = 4 \le 6$};
+  \node[box, dashed, minimum width=3.40cm, minimum height=0.92cm] (r2) at (11.90, 1.10) {\textbf{Round $\ge 2$ (2-fold)}\\$k_0 + k_1 = 4 + 4 = 8 > 6$};
+
+  \draw[->, line width=0.75pt] (r0.east) -- (r1.west);
+  \draw[->, line width=0.75pt] (r1.east) -- (r2.west);
+
+  \node[font=\scriptsize, align=center] at (2.10, 0.14) {Unconditional CA to $A = K + 1$\\$\varepsilon \le p^{-5} = 2^{-154.94}$};
+  \node[font=\scriptsize, align=center] at (7.00, 0.14) {Unconditional CA to $A = K + 1$\\$|\mathcal{R}(U, U)| = p^3 \;\Rightarrow\; \varepsilon \le 2^{-92.97}$};
+  \node[font=\scriptsize, align=center] at (11.90, 0.14) {Full-rank Case~3 onset\\(plain-RS wall begins here)};
+
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=0.65pt, black!80]
+    (0.40, -0.42) -- (8.70, -0.42)
+    node[midway, below=6pt, font=\scriptsize\bfseries, align=center] {Zero prover change: literal Singleton capacity through Round~1\\(Theorems~\ref{thm:round0} to~\ref{thm:malicious-fri}, free sibling $U_1$ check, zero $N$-loss)};
+\end{tikzpicture}
+\caption{Visual overview of our two derivative-free escapes. \textbf{(a)}~Packing $s$ consecutive $\omega$-shifts into each leaf locks the shift-operator kernel to dimension $\le t - 1$ over every field, whereas FRI cosets ($\zeta^s = 1$) suffer kernel blowup $\ge \lfloor k/s \rfloor$. \textbf{(b)}~For base-field traces in \code{KoalaBear.Ext6}, $\F_p$-linear independence delivers unconditional Singleton-capacity correlated agreement through both Round~0 and Round~1 of unmodified two-fold FRI.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Summary of Contributions and Frontier Positioning}
+\label{sec:contributions}
+
+We organize our results into eight headline theorems and an engineering-verified formalization:
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Zero-prover-change Singleton-capacity FRI through Round~1 against $100\%$-malicious provers (Sec.~\ref{sec:descent}, Thms.~\ref{thm:round0} to~\ref{thm:descent-limits}; machine-checked in Lean~4).} We prove that for any base-field commitment $w^{(0)} \in \F_p^N$ over any domain $D \subset \F_p$, two-fold FRI retains unconditional correlated agreement all the way to literal Singleton capacity $A = K + 1$ (zero $N$-loss) in \emph{both} Round~0 ($\varepsilon \le p^{-(m-1)}$: $2^{-92.97}$ on \code{Ext4}, $2^{-123.95}$ on \code{Ext5}, $2^{-154.94}$ on \code{Ext6}) and Round~1 ($|\mathcal{R}(U_1, U_1)| = p^3$ exact: $2^{-30.99}$ on \code{Ext4}, $2^{-61.98}$ on \code{Ext5}, $2^{-92.97}$ on \code{Ext6}). For interactive malicious provers committing arbitrary $w^{(1)} \ne \mathrm{fold}_{z_0}(w^{(0)})$, we prove sparse-perturbation resilience ($b_1 < r_2$), a sharp break at $b_1 = r_2 = 1$, and our \emph{free sibling-$U_1$ check}: checking $w^{(1)}(-y) \in U_1 = \F_p + z_0 \F_p$ on the already-opened Round~$1 \to 2$ sibling (zero extra Merkle queries, zero prover overhead) defeats $100\%$-malicious provers at Singleton capacity (verified with $0$ violations across $60$ malicious provers $\times$ all $28{,}561$ challenges of $\F_{13^4}$, and machine-checked in $2{,}922$ lines of Lean~4.36.0 with four zero-axiom \code{KoalaBear.Ext4/5/6/8} certificates), extending to $3$ full rounds on \code{Ext8} (using the exact Lean-proved $k = 4$ ratio-set bound $p^7 + p^6 + p^5 - p^3 - p^2$) and $2 \times 3$-fold on \code{Ext6}. We also prove the exact Round-2 \code{Ext6} intersection stratification ($\dim(U_2 \cap z U_2) \in \{2, 3, 4\}$), the universal lower bound $B_p^{\mathrm{non\text{-}CA}} \ge \lfloor (M-2)/(r-1) \rfloor (e + 1)$, unconditional $1\times$ line-slicing, and explicit Case-3 counterexamples in $\F_{109^2}$ and $\F_{7^3}$.
+  \item \textbf{Shift-chain folded RS, characteristic-2 $\AFRS_{s,x}$, and zero-Big-O $O(1/|K|)$ / $O(N/|K|)$ MCA (Sec.~\ref{sec:frs}, Thms.~\ref{thm:separation} to~\ref{thm:thmB}; machine-checked in Lean~4).} We prove exact shift-chain versus FRI-coset separation (zero NTT overhead, exact $a$-to-$1$ sibling-block folding) and construct a characteristic-2 escape $\AFRS_{s,x}$ on literal \code{BF64} via pairwise-disjoint scaled affine $\F_2$-cosets $C_i = x^i (x^m + V_m)$ (native additive NTTs, exact $3$-to-$1$ block folding via $\zeta_3 \in \F_4^*$). Over \emph{every} commutative field $K$ (prime or characteristic~$2$), we prove and formalize end-to-end in Lean~4.36.0 both Theorem~A (constant-operator $D_Z = 0$ MCA with sub-$N/|K|$ error at zero slack and $O(1/|K|)$ error independent of $N$ with slack $\eta$) and Theorem~B (capacity-optimal strictly linear $O(N/|K|)$ MCA at the full Guruswami-Wang / Chen-Zhang radius).
+  \item \textbf{Honest deduplicated Merkle engineering and unified $11{,}972$-LOC pure-kernel Lean~4.36.0 verification (Sec.~\ref{sec:engineering}).} Replicating the exact deduplicated Merkle estimator of \code{brave.new/proximity}~\cite{ProximitySite} to $0.00$~KiB parity, we first prove an \emph{honest negative result}: pure constant-rate $\FRS_s$-FRI inflates proof sizes severely ($1{,}935.75$ to $2{,}890.75$~KiB versus $362.19$~KiB plain-RS FRI). Pairing Round-0 base-field $\FRS_s$ with STIR/WHIR rate-halving unlocks a sharp Pareto optimum: \code{KoalaBear.Ext5} becomes viable at $128$-bit zero-PoW across $N = 2^{20}$ to $2^{24}$ ($229.69$~KiB, saving $18.87$~KiB and $1{,}352$ hashes over \code{Ext6} Johnson plus $16.7\%$ folded RAM), \code{KoalaBear.Ext6} saves $24.12$ to $31.07$~KiB, and \code{BF64.Ext3} saves $9.87$ to $13.16$~KiB. We formalize \emph{all} positive theorems of both escapes (Round-0/1/2 malicious-prover base-field descent, Theorem~A, Theorem~B, FRI-coset blowup, and twenty-eight zero-axiom zkVM certificates) in $11{,}972$ lines of zero-dependency Lean~4.36.0 ($11{,}879$ library LOC plus a $93$-line axiom audit across $87$ audited declarations) passing \code{lake build} ($16$ jobs), \code{leanchecker}, and \code{leanchecker-paranoid}.
+  \item \textbf{Companion synthesis of the plain-RS barrier (Sec.~\ref{sec:wall}).} Section~\ref{sec:wall} summarizes the plain-RS obstruction atlas developed in full in our companion paper~\cite{Paper2}, explaining structurally why escaping via base-field descent and shift-chain folding is the clean path forward.
+\end{enumerate}
+
+\begin{practicalbox}{What a zkVM Engineer Can Change Tomorrow}
+\textbf{Path 1: Zero-Prover-Change Today (Unmodified Prover + One-Line Verifier Check in Plonky3 / SP1 / WHIR / STIR).}
+If your execution trace is committed in the base field $\F_p$ (e.g.\ \code{KoalaBear} $p = 2^{31} - 2^{24} + 1$) and folded with extension challenges in $\F_{p^m}$, you can immediately replace heuristic or Johnson-bound folding errors in \emph{both} Round~0 and Round~1 with unconditional malicious-prover Singleton-capacity bounds ($1 - \delta = \rho + O(1/N)$, zero $N$-loss):
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=2pt]
+  \item \textbf{Round~0 (2-fold or $\le m$-fold batching):} $\varepsilon_0 \le 2^{-92.97}$ (\code{Ext4}), $2^{-123.95}$ (\code{Ext5}), $2^{-154.94}$ (\code{Ext6}).
+  \item \textbf{Round~1 (2-fold FRI, $100\%$-malicious prover):} $\varepsilon_1 \le 2^{-30.99}$ (\code{Ext4}), $2^{-61.98}$ (\code{Ext5}), $2^{-92.97}$ (\code{Ext6}), extending to $3$ full rounds ($2^{-30.99}$) on \code{Ext8} and $2 \times 3$-fold ($2^{-30.99}$) on \code{Ext6}.
+  \item \textbf{One-line verifier check (zero extra Merkle queries, zero prover change):} On each Round~$1 \to 2$ query $u = y^2$, verify that the already-opened sibling satisfies $w^{(1)}(-y) \in U_1 = \F_p + z_0 \F_p$ ($m - 2$ zero coordinates in an $\F_p$-basis extending $\{1, z_0\}$, roughly $2$ field operations). No NTT, Merkle layout, or prover code changes at all; even without this check, unmodified verifiers remain sound whenever Round-1 cheating weight satisfies $b_1 < r_2$.
+\end{itemize}
+
+\smallskip
+\textbf{Path 2: Next-Gen Protocol Upgrade (Round-0 Shift-Chain $\FRS_s$-WHIR / $\AFRS_{s,x}$-STIR).}
+Do \emph{not} deploy constant-rate $\FRS_s$-FRI (inner extension leaves bloat proofs by $5\times$ to $8\times$). Instead, switch Round~0 leaf ordering from bit-reversed cosets to natural-order shift-chains of width $s$ ($0.00\%$ extra NTT butterflies), and keep standard rate-halving $s = 1$ in Rounds $\ge 1$:
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=2pt]
+  \item \textbf{Prime-field zkVMs (\code{KoalaBear}, $128$-bit zero-PoW):} Drop from \code{Ext6} to \code{Ext5} with $s = 32, t = 5$ ($229.69$~KiB at $N = 2^{20}$, $-18.87$~KiB vs.\ \code{Ext6} Johnson, $-16.7\%$ folded RAM, zero $N = 2^{24}$ cliff), or keep \code{Ext6} with $s = 32, t = 4$ ($224.44$~KiB, $-24.12$ to $-31.07$~KiB).
+  \item \textbf{Binary-field zkVMs (\code{BF64.Ext3}, $128$-bit zero-PoW):} Commit on scaled affine $\F_2$-cosets $C_i = x^i (x^m + V_m)$ with $s = 16, t = 3$ ($239.69$~KiB, $-9.87$ to $-13.16$~KiB, $-1{,}198$ to $-1{,}303$ hashes), shattering the $64.64$-bit char-2 wall to $79.80$ bits (Theorem~A) and up to $99.58$ bits (Theorem~B, both Lean-certified) at larger $s$.
+\end{itemize}
+\end{practicalbox}
+
+\begin{table}[htbp]
+\centering
+\caption{Positioning against the 2020 to 2026 Reed-Solomon and folded proximity-gap frontier. Plain-RS approaches beyond Johnson either demand huge characteristic, incur $N^{r+1}/|K|$ field-width blowup, or stop near $64.64$ bits in characteristic~$2$.}
+\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Work} & \textbf{Code Family} & \textbf{Radius} & \textbf{Char.\ Req.} & \textbf{Soundness / Concrete zkVM Impact} \\
+\midrule
+BCIKS20~\cite{BCIKS20} & Plain RS & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ lines; universal baseline, leaves capacity gap. \\
+Hab24 / WHIR~\cite{Hab24,ACFY25} & Plain RS (MCA) & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ proven; conjectured to capacity. \\
+BCHKS25~\cite{BCHKS25} & Plain RS & Beyond Johnson & Explicit & Counterexamples and structural limits near capacity. \\
+Prox.\ Prize~\cite{ProxPrize} & Plain RS & $71.01$b / $64.64$b & $\mathrm{char} > k$ & PR~\#887 ($71.00$b), PR~\#892 ($71.01$b) KB; PR~\#891 ($64.64$b) \code{BF64}. \\
+BCPZZ26~\cite{BCPZZ26} & Plain RS & $1 - \rho - \varepsilon$ & $p \gg N^{O(d^2)}$ & Hidden Hasse derivatives; inapplicable to $31$-bit primes / \code{BF64}. \\
+GW13 / CZ25~\cite{GW13,CZ25} & $\FRS_s$ / $\mathrm{MRS}_s$ & $\frac{t}{t+1}(1 - \frac{s\rho}{s-t+1})$ & Any ($\FRS_s$) & Optimal single-word list size $O(1/\varepsilon)$; no zkVM MCA or Merkle design. \\
+GG25 / JLR26~\cite{GG25,JLR26} & Subspace / $\FRS_s$ & $1 - \rho - \varepsilon$ & Any & Asymptotic $O((n/\eta + 1/\eta^3)/|K|)$ constants; possible rate overhead. \\
+\textbf{This work} & \textbf{Base FRI (R0 to R2)} & \textbf{Capacity $1 - \rho$} & \textbf{Any $\F_{p^m}$} & \textbf{Zero prover change; free sibling check; $2{,}922$-LOC Lean~4 + $4$ certs, zero $N$-loss.} \\
+\textbf{This work} & \textbf{$\FRS_{s,\omega}$ / $\AFRS_{s,x}$} & \textbf{Thm~A \& Thm~B} & \textbf{Any (incl.\ 2)} & \textbf{Zero-Big-O $O(1/|K|)$ \& $O(N/|K|)$; $11{,}972$-LOC Lean~4 + $28$ certs ($100\%$ verified); Merkle Pareto.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Attribution and companion calculator.}
+Every theorem, Lean~4 module, finite-field verification, and Merkle benchmark in this paper is independently proved and audited from first principles. Public baselines from the Ethereum Foundation Proximity Prize are cited from its official repository (\href{https://github.com/proximity-prize/proximity-prize}{github.com/proximity-prize/proximity-prize})~\cite{ProxPrize}; our interactive parameter and deduplicated Merkle calculator is maintained separately at \href{https://brave.new/proximity}{brave.new/proximity}~\cite{ProximitySite}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Zero-Change Singleton-Capacity FRI Through Round~1}
+\label{sec:descent}
+% =============================================================================
+
+We first show how much beyond-Johnson soundness is already sitting on the table inside unmodified prime-field FRI, STIR, and WHIR provers. Throughout this section, let $p$ be any prime (or prime power for a subfield $\F_p \subset \F_{p^m}$), let $K = \F_{p^m}$ be a degree-$m$ extension, let $D \subset \F_p$ be \emph{any} evaluation domain of size $N$, and let $1 \le K_{\mathrm{deg}} < N$ denote the Reed-Solomon dimension, with parity dimension $M = N - K_{\mathrm{deg}}$, agreement threshold $A = K_{\mathrm{deg}} + r$ ($1 \le r \le M$), and miss count $e = N - A$. To avoid confusion between the field $K = \F_{p^m}$ and the polynomial degree bound, we write $k_{\mathrm{RS}} := K_{\mathrm{deg}}$ for the Reed-Solomon dimension in this section.
+
+For any subset $S \subseteq D$ of size $A$, let $H_S \in \F_p^{(A - k_{\mathrm{RS}}) \times N}$ denote a parity-check matrix for $\RS[\F_p, S, k_{\mathrm{RS}}]$ supported on $S$ (padded with zeros outside $S$). Crucially, because $D \subset \F_p$, every entry of $H_S$ lies in the \emph{base field} $\F_p$, and for any word $w \in \F_{p^m}^N$:
+\[
+  w|_S \in \RS[\F_{p^m}, S, k_{\mathrm{RS}}] \quad\Longleftrightarrow\quad H_S w = 0 \in \F_{p^m}^{r}.
+\]
+A tuple $(u_0, \dots, u_\ell)$ has \emph{correlated agreement} (CA) at threshold $A$ if there exists a single subset $S \subseteq D$ of size $|S| = A$ such that $H_S u_j = 0$ for all $j = 0, \dots, \ell$.
+
+\subsection{Round~0: Base-Field Lines, Curves, Mixed Lines, and Multi-Fold FRI}
+\label{sec:round0}
+
+\intuition{In Round~0 of a prime-field zkVM, the prover commits to base-field columns $u_0, \dots, u_\ell \in \F_p^N$ and folds them using a random challenge $z \in \F_{p^m}$. Whenever the powers $1, z, \dots, z^\ell$ are $\F_p$-linearly independent, a single parity check on the folded word splits into $\ell + 1$ simultaneous base-field parity checks on the \emph{same} agreement set $S$. Correlated agreement therefore holds unconditionally all the way to literal Singleton capacity $A = k_{\mathrm{RS}} + 1$ with zero $N$-loss and zero prover change.}
+
+\begin{theorem}[Round-0 Singleton-Capacity Correlated Agreement]
+\label{thm:round0}
+Let $D \subset \F_p$ be any domain of size $N$, and let $A \in [k_{\mathrm{RS}} + 1, N]$ be any agreement threshold (down to literal Singleton capacity $r = 1$). Let $\varepsilon := \Pr_{z \leftarrow \F_{p^m}}\bigl[\exists S \in \binom{D}{A} : H_S w(z) = 0\bigr]$ for a non-CA tuple over $\F_{p^m}$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Base-field lines:} If $u_0, u_1 \in \F_p^N$ have no CA at threshold $A$, then $w(z) = u_0 + z u_1$ satisfies
+  \[
+    \varepsilon \;\le\; \frac{p}{p^m} \;=\; p^{-(m - 1)}.
+  \]
+  \item \textbf{Base-field curves and Round-0 $k$-fold FRI:} If $u_0, \dots, u_{\ell - 1} \in \F_p^N$ ($\ell \le m$) have no CA at threshold $A$, then $w(z) = \sum_{j=0}^{\ell - 1} z^j u_j$ (including Round-0 $k$-fold FRI with $k \le m$ on $w \in \F_p^N$) satisfies
+  \[
+    \varepsilon \;\le\; \frac{1}{p^m} \sum_{\substack{d \mid m \\ d < \ell}} p^d.
+  \]
+  In particular, when $m$ is prime (such as \code{KoalaBear.Ext5}), $\varepsilon \le p^{-(m-1)}$ for every $\ell \le m$; for \code{KoalaBear.Ext6} ($m = 6$), $\varepsilon \le (p^3 + p^2)/p^6 \approx 2^{-92.97}$ for $\ell \le 6$ and $\varepsilon \le p^{-5} = 2^{-154.94}$ for $\ell = 2$.
+  \item \textbf{Mixed lines of sub-full rank:} If $u_0 \in \F_p^N$ and $u_1 \in \F_{p^m}^N$ spans an $\F_p$-subspace $U_1 \subseteq \F_{p^m}$ of dimension $k \le m - 1$, then for non-CA $(u_0, u_1)$,
+  \[
+    \varepsilon \;\le\; \frac{p^k}{p^m} \;=\; p^{-(m - k)}.
+  \]
+  At $k = m$ (full rank), choosing an $\F_p$-basis $(\theta_0, \dots, \theta_{m-1})$ of $\F_{p^m}$ and writing $u_1 = \sum_{b=0}^{m-1} \theta_b v_b$ with $v_b \in \F_p^N$ yields the product-amplification bound
+  \[
+    \varepsilon \;\le\; \frac{1}{p^m} + \prod_{b=0}^{m-1} \frac{B_p^{\mathrm{non\text{-}CA}}(v_b, u_0)}{p},
+  \]
+  where $B_p^{\mathrm{non\text{-}CA}}(v, u_0) := \#\bigl\{c \in \F_p : \exists S \in \binom{D}{A},\; H_S u_0 \ne 0,\; H_S(v + c u_0) = 0\bigr\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1) and (2), suppose $z \in \F_{p^m}$ has minimal polynomial over $\F_p$ of degree $d = [\F_p(z) : \F_p] \ge \ell$. Then $1, z, \dots, z^{\ell - 1}$ are $\F_p$-linearly independent in $\F_{p^m}$. Since $H_S$ and $u_0, \dots, u_{\ell - 1}$ have entries in $\F_p$, the equation
+\[
+  0 \;=\; H_S\!\left(\sum_{j=0}^{\ell - 1} z^j u_j\right) \;=\; \sum_{j=0}^{\ell - 1} z^j (H_S u_j)
+\]
+forces $H_S u_j = 0$ for every $j \in \{0, \dots, \ell - 1\}$, contradicting the non-CA hypothesis. Hence every bad $z$ lies in a proper subfield $\F_{p^d}$ with $d \mid m$ and $d < \ell$, whose union has size at most $\sum_{d \mid m, d < \ell} p^d$. For $\ell = 2$, only $d = 1$ occurs, giving $|\F_p| = p$.
+
+For (3), when $\dim_{\F_p} U_1 = k \le m - 1$, if $z \ne 0$ and $z^{-1} \notin U_1$, then $1$ and $z U_1$ are $\F_p$-linearly independent ($1 \notin z U_1$), so $H_S(u_0) + z H_S(u_1) = 0$ again forces $H_S u_0 = 0$ and $H_S u_1 = 0$ on $S$. Thus every bad $z$ lies in $\{0\} \cup \{y^{-1} : y \in U_1 \setminus \{0\}\}$, a set of size at most $1 + (p^k - 1) = p^k$. When $k = m$, for every nonzero bad $z$ write $z^{-1} = \sum_{b=0}^{m-1} c_b \theta_b$ ($c_b \in \F_p$). Expanding $H_S(u_1 + z^{-1} u_0) = \sum_{b=0}^{m-1} \theta_b H_S(v_b + c_b u_0) = 0$ yields $H_S(v_b + c_b u_0) = 0$ for every $b \in \{0, \dots, m - 1\}$ on the same $S$ (where $H_S u_0 \ne 0$, else $H_S u_1 = 0$ gives CA). Thus $c_b$ lies in the bad set counted by $B_p^{\mathrm{non\text{-}CA}}(v_b, u_0)$ independently for each coordinate $b$, bounding the number of nonzero bad $z^{-1}$ by $\prod_{b=0}^{m-1} B_p^{\mathrm{non\text{-}CA}}(v_b, u_0)$.
+\end{proof}
+
+\subsection{Round~1 Breakthrough: Generalized \texorpdfstring{$(k_0, k_1)$}{(k0, k1)}-Rank Descent}
+\label{sec:round1}
+
+Theorem~\ref{thm:round0} covers Round~0 completely. A natural objection is that once Round~0 folds $w \in \F_p^N$ with challenge $z_0 \in \F_{p^m}$, the Round-1 word $w^{(1)} = w_0 + z_0 w_1$ is no longer in $\F_p$. Yet $w^{(1)}$ is far from full rank: every entry of $w^{(1)}$ lies in the $2$-dimensional $\F_p$-subspace $U = \F_p + z_0 \F_p \subset \F_{p^m}$. Our next theorem exploits that exact rank deficit to carry unconditional Singleton-capacity soundness all the way through Round~1.
+
+\intuition{After Round~0 of two-fold FRI, each coordinate of the folded oracle lives inside a $2$-dimensional $\F_p$-subspace $U = \F_p + z_0 \F_p$ of $\F_{p^m}$. In Round~1, folding two halves $u_0, u_1 \in U^{N/4}$ with $z_1$ keeps $U$ and $z_1 U$ disjoint ($2 + 2 = 4 \le m$) for every challenge outside an explicit ratio set of exact size $p^3$. On \code{KoalaBear.Ext6}, that delivers $92.97$ bits of unconditional capacity-level Round-1 soundness with zero prover modification.}
+
+\begin{theorem}[Generalized $(k_0, k_1)$-Rank Descent and Round-1 FRI Capacity Soundness]
+\label{thm:round1}
+Let $D \subset \F_p$ be any domain of size $N$ and let $A \in [k_{\mathrm{RS}} + 1, N]$ (down to literal Singleton capacity $r = 1$). Let $u_0, u_1 \in \F_{p^m}^N$ be a non-CA pair whose entries span $\F_p$-subspaces $U_0, U_1 \subseteq \F_{p^m}$ of dimensions $k_0, k_1 \ge 1$ satisfying $k_0 + k_1 \le m$. Define the ratio set
+\[
+  \mathcal{R}(U_0, U_1) \;:=\; \{0\} \cup \bigl\{\, x / y \;:\; x \in U_0 \setminus \{0\},\; y \in U_1 \setminus \{0\} \,\bigr\} \;\subseteq\; \F_{p^m}.
+\]
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Unconditional capacity-level CA:} For every $z \in \F_{p^m} \setminus \mathcal{R}(U_0, U_1)$, $U_0 \cap z U_1 = \{0\}$, so $H_S(u_0 + z u_1) = 0$ forces $H_S u_0 = 0$ and $H_S u_1 = 0$ simultaneously. Consequently,
+  \[
+    \varepsilon(u_0, u_1) \;\le\; \frac{|\mathcal{R}(U_0, U_1)|}{p^m} \;\le\; \frac{1 + (p^{k_0} - 1)(p^{k_1} - 1)/(p - 1)}{p^m} \;<\; \frac{p}{p - 1}\, p^{-(m - k_0 - k_1 + 1)}.
+  \]
+  When $U_0 = U_1 = U$ has dimension $k \ge 1$ and contains $\F_p$, grouping $\F_p^*$-diagonal ratios gives the tighter self-ratio bound $|\mathcal{R}(U, U)| \le p + (p^k - p)\sum_{j=0}^{k-1} p^j$ (machine-checked in \code{FRSKernel/BaseFieldDescent.lean}).
+  \item \textbf{Exact Round-1 two-fold FRI count:} Let $w^{(1)} = w_{\mathrm{even}} + z_0 w_{\mathrm{odd}}$ arise from Round-0 two-fold FRI on $w \in \F_p^N$ with any challenge $z_0 \in \F_{p^m} \setminus (\F_p \cup \F_{p^2})$ ($\deg_{\F_p}(z_0) \ge 3$), so $U_0 = U_1 = U := \F_p + z_0 \F_p$ ($k_0 = k_1 = 2$). Then
+  \[
+    |\mathcal{R}(U, U)| \;=\; p^3 \quad\text{EXACTLY},
+  \]
+  giving unconditional Round-1 capacity-level soundness $\varepsilon_{\mathrm{R1}} \le p^{-(m - 3)}$ for all $m \ge 4$:
+  \[
+    \code{KoalaBear.Ext4}:\; 2^{-30.99}, \qquad
+    \code{KoalaBear.Ext5}:\; 2^{-61.98}, \qquad
+    \code{KoalaBear.Ext6}:\; 2^{-92.97}.
+  \]
+  \item \textbf{Sharpness of $k_0 + k_1 \le m$:} Whenever $k_0 + k_1 \ge m + 1$, $\dim_{\F_p}(U_0) + \dim_{\F_p}(z U_1) > m$ forces $U_0 \cap z U_1 \ne \{0\}$ for every $z \in \F_{p^m}^*$, so $\mathcal{R}(U_0, U_1) = \F_{p^m}$ and capacity ($r = 1$) saturates $100\%$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), choose $\F_p$-bases $(\alpha_1, \dots, \alpha_{k_0})$ of $U_0$ and $(\beta_1, \dots, \beta_{k_1})$ of $U_1$. Write $u_0 = \sum_{i=1}^{k_0} \alpha_i a_i$ and $u_1 = \sum_{j=1}^{k_1} \beta_j b_j$ with $a_i, b_j \in \F_p^N$. If $z \notin \mathcal{R}(U_0, U_1)$, then $z \ne 0$ and no nonzero $x \in U_0, y \in U_1$ satisfy $x = z y$, so $U_0 \cap z U_1 = \{0\}$. Hence the $k_0 + k_1$ vectors $\alpha_1, \dots, \alpha_{k_0}, z\beta_1, \dots, z\beta_{k_1}$ are $\F_p$-linearly independent in $\F_{p^m}$. Since $H_S$ has entries in $\F_p$,
+\[
+  0 \;=\; H_S(u_0 + z u_1) \;=\; \sum_{i=1}^{k_0} \alpha_i (H_S a_i) + \sum_{j=1}^{k_1} (z \beta_j)(H_S b_j)
+\]
+forces $H_S a_i = 0$ and $H_S b_j = 0$ for all $i, j$, hence $H_S u_0 = 0$ and $H_S u_1 = 0$, contradicting non-CA. Counting nonzero ratios $(x, y) \in (U_0 \setminus \{0\}) \times (U_1 \setminus \{0\})$ up to common $\F_p^*$-scaling gives at most $(p^{k_0} - 1)(p^{k_1} - 1)/(p - 1)$ nonzero elements, plus $0$.
+
+For (2), take $U = \F_p + z_0 \F_p$ with $\deg_{\F_p}(z_0) \ge 3$. Nonzero ratios have the form $(a + b z_0)/(c + d z_0)$ with $(a, b) \ne (0, 0)$ and $(c, d) \ne (0, 0)$. Suppose $(a + b z_0)/(c + d z_0) = (a' + b' z_0)/(c' + d' z_0)$. Cross-multiplying yields a polynomial in $z_0$ over $\F_p$ of degree at most $2$:
+\[
+  (a c' - a' c) + (a d' + b c' - a' d - b' c) z_0 + (b d' - b' d) z_0^2 \;=\; 0.
+\]
+Since $\deg_{\F_p}(z_0) \ge 3$, all three coefficients vanish identically:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $b = 0$ (hence $a \ne 0$): $a d' - a' d = 0$ and $a c' - a' c = 0$ give either $d = 0$ (yielding the $p - 1$ elements of $\F_p^*$) or $d \ne 0$ (normalizing $d = 1$ gives $a/(c + z_0)$, which are $p(p - 1)$ distinct elements).
+  \item If $b \ne 0$ and $d = 0$ (normalize $c = 1$): $a + b z_0$ gives $p(p - 1)$ distinct elements (disjoint from the previous cases since $b d' = b' d$ forces $d' = 0$).
+  \item If $b \ne 0$ and $d \ne 0$: write $\lambda := b/d \in \F_p^*$, $a_0 := a/b \in \F_p$, and $c_0 := c/d \in \F_p$, so the fraction is $\lambda (a_0 + z_0)/(c_0 + z_0)$. When $a_0 = c_0$ this equals $\lambda \in \F_p^*$ (already counted). When $a_0 \ne c_0$, equating $\lambda_1 (a_1 + z_0)/(c_1 + z_0) = \lambda_2 (a_2 + z_0)/(c_2 + z_0)$ forces $\lambda_1 = \lambda_2$, $a_1 + c_2 = a_2 + c_1$, and $a_1 c_2 = a_2 c_1$, hence $(a_1, c_1) = (a_2, c_2)$ because $a_1 \ne c_1$. This adds $(p - 1) p(p - 1) = p(p - 1)^2$ distinct elements.
+\end{itemize}
+Summing all disjoint classes together with $0$ gives
+\[
+  |\mathcal{R}(U, U)| \;=\; 1 + (p - 1) + p(p - 1) + p(p - 1) + p(p - 1)^2 \;=\; p + p(p - 1)(p + 1) \;=\; p^3.
+\]
+Part (3) follows immediately from $\dim_{\F_p}(U_0) + \dim_{\F_p}(z U_1) = k_0 + k_1 > m = \dim_{\F_p}(\F_{p^m})$.
+\end{proof}
+
+\subsection{Full Malicious-Prover Interactive FRI and the Free Sibling-\texorpdfstring{$U_1$}{U1} Check}
+\label{sec:malicious-fri}
+
+Theorem~\ref{thm:round1} settles Round~1 whenever the Round-1 oracle takes values in $U_1 := \F_p + z_0 \F_p$. A sharp referee immediately asks the real cryptographic question: in interactive FRI, a \emph{malicious} prover is not forced to commit to the honest folded word $\mathrm{fold}_{z_0}(w^{(0)})$! Instead, after seeing $z_0$, the prover commits to an arbitrary extension-field oracle
+\[
+  w^{(1)} \;=\; \mathrm{fold}_{z_0}(w^{(0)}) + \mathrm{err}_1 \;\in\; \F_{p^m}^{N/2},
+  \qquad B_1 := \mathrm{supp}(\mathrm{err}_1) \subseteq D_1,\quad b_1 := |B_1|,\quad P_1 := \pi_1(B_1) \subseteq D_2,
+\]
+where $\pi_1(y) = y^2$ projects $D_1 = H_{N/2}$ onto $D_2 = H_{N/4}$ and coordinates in $B_1$ can escape $U_1$ completely. Our next theorem settles this interactive threat model completely, proving sparse-perturbation resilience, a sharp single-point break of unmodified verifiers at capacity, a zero-extra-query verifier fix that defeats $100\%$-malicious provers, and the exact Round-2 \code{Ext6} wall.
+
+\intuition{In unmodified two-fold FRI, a cheating prover who corrupts fewer than $r_2 = A_2 - k_{\mathrm{RS}}/4$ Round-1 points still cannot break Round-1 capacity soundness, but corrupting even a \emph{single} sibling outside $U_1$ breaks unmodified verifiers sharply at capacity ($r_2 = 1$). Because the verifier's Round~$1 \to 2$ consistency check already opens both siblings $w^{(1)}(y)$ and $w^{(1)}(-y)$ for every query $u = y^2$, adding one linear check ($w^{(1)}(-y) \in U_1$, roughly $2$ field operations and zero extra Merkle queries) restores unconditional Singleton-capacity soundness even against $100\%$-malicious provers.}
+
+\begin{theorem}[Interactive Malicious-Prover FRI, Free Sibling-$U_1$ Check, and Round-2 Wall]
+\label{thm:malicious-fri}
+Let $w^{(0)} \in \F_p^N$ on $D_0 = H_N$ have distance $\Delta(w^{(0)}, \RS[\F_p, D_0, k_{\mathrm{RS}}]) > \delta N$ for any $\delta < 1 - \rho$ ($\rho = k_{\mathrm{RS}}/N$). After Verifier samples $z_0 \leftarrow \F_{p^m}$ (bad event $E_0 : z_0 \in \F_p$, probability $p^{-(m-1)}$), let $U_1 := \F_p + z_0 \F_p$, let a malicious prover commit to an arbitrary oracle $w^{(1)} = \mathrm{fold}_{z_0}(w^{(0)}) + \mathrm{err}_1 \in \F_{p^m}^{N/2}$ with cheating set $B_1 = \mathrm{supp}(\mathrm{err}_1)$, $b_1 = |B_1|$, and $P_1 = \pi_1(B_1) \subseteq D_2$, and let Verifier sample $z_1 \leftarrow \F_{p^m}$ (bad event $E_1 : z_1 \in \mathcal{R}(U_1, U_1)$, exact size $p^3$ for $\deg_{\F_p}(z_0) \ge 3$ and $p^2$ for $\deg_{\F_p}(z_0) = 2$, so $\Pr[E_1 \mid \neg E_0] \le p^{-(m-3)}$).
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Unmodified FRI sparse-perturbation resilience ($b_1 < r_2$):} For $m \ge 4$, suppose $\mathrm{fold}_{z_1}(w^{(1)})$ agrees with some $g \in \RS[\F_{p^m}, D_2, k_{\mathrm{RS}}/4]$ on $S_2 \subseteq D_2$ of size $A_2 = k_{\mathrm{RS}}/4 + r_2$. Whenever $|P_1| < r_2$ (automatically satisfied whenever $b_1 < r_2$), outside $E_0 \cup E_1$, $g$ unfolds to a base-field codeword $f \in \RS[\F_p, D_0, k_{\mathrm{RS}}]$ agreeing with $w^{(0)}$ on at least $4(A_2 - |P_1|)$ points, preserving Round~$1 \to 2$ error $\le p^{-(m-3)}$ (zero $N$-loss).
+  \item \textbf{Sharp malicious break at $b_1 = r_2 = 1$:} Without checking $w^{(1)} \in U_1$, the threshold $b_1 < r_2$ is exact: at capacity $r_2 = 1$, corrupting a single entry $w^{(1)}(-y_*) \mathrel{+}= \gamma \in \F_{p^m} \setminus U_1$ ($b_1 = 1$) breaks $\mathcal{R}(U_1, U_1)$ containment, producing bad challenges $z_1 \notin \mathcal{R}(U_1, U_1)$ for every subset $S_2 = C_0 \cup \{y_*^2\}$ ($|C_0| = k_{\mathrm{RS}}/4$).
+  \item \textbf{Free sibling-$U_1$ check defeats $100\%$-malicious provers at Singleton capacity:} Augment each Round~$1 \to 2$ query $u = y^2 \in D_2$ with the zero-extra-query linear check
+  \[
+    w^{(1)}(-y) \;\stackrel{?}{\in}\; U_1 = \F_p + z_0 \F_p
+  \]
+  on the already-opened sibling ($m - 2$ zero coordinates in an $\F_p$-basis extending $\{1, z_0\}$; note that $w^{(1)}(y) = \mathrm{fold}_{z_0}(w^{(0)})(y) \in U_1$ is already forced by the Round~$0 \to 1$ check). Then for \emph{any} malicious prover (even $b_1 = 100\%$ corruption of $D_1$), outside $E_0 \cup E_1$ of total probability $\le p^{-(m-1)} + p^{-(m-3)}$ (zero $N$-loss), the query acceptance probability satisfies
+  \[
+    \Pr_{y \leftarrow D_1}\bigl[\text{query passes Round } 0 \to 1,\; w^{(1)}(-y) \in U_1,\; \text{and Round } 1 \to 2\bigr] \;\le\; \max(\rho, 1 - \delta) \;=\; 1 - \delta
+  \]
+  all the way to literal Singleton capacity $1 - \delta = \rho + O(1/N)$. Inductively, the identical sibling-$U_t$ check extends through $t$ rounds whenever $\prod_{j=0}^{t-1} k_j \le m$ (e.g.\ $3$ full rounds $2 \times 2 \times 2 = 8$ on \code{Ext8}, where the Round-2 subspace $U_2$ of dimension $k = 4$ satisfies $|\mathcal{R}(U_2, U_2)| \le p + (p^4 - p)(1 + p + p^2 + p^3) = p^7 + p^6 + p^5 - p^3 - p^2$, certifying $30.99$b ($\ge 30.9875$b) on \code{KoalaBear.Ext8}; and $2 \times 3$-fold at $30.99$b generic or $123.95$b for $U_1 = \F_{p^2}$ on \code{Ext6}).
+  \item \textbf{Sharp Round-2 \textup{\code{Ext6}} wall ($k = 4, m = 6$):} For $U_2 := U_1 \oplus z_1 U_1 \subset \F_{p^6}$ ($\dim U_2 = 4$, generic $z_0, z_1$), $\dim_{\F_p}(U_2 \cap z U_2)$ stratifies \emph{exactly} as $4$ on $\F_p^*$ ($p - 1$ elements), $3$ on $\mathcal{R}(U_1, U_1) \setminus \F_p$ ($p^3 - p$ elements), and $2$ on all remaining $p^6 - p^3$ elements. Hence $|\mathcal{R}(U_2, U_2)| = p^6$ ($100\%$), capacity $r = 1$ saturates completely, and for any $r \ge 2$ and any generic $z^*$ ($\dim = 2$) an explicit non-CA pair $(u_0, u_1) \in U_2^N \times U_2^N$ hits $z^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), on the clean subset $S_2^{\mathrm{clean}} := S_2 \setminus P_1$ of size $|S_2^{\mathrm{clean}}| \ge A_2 - |P_1| \ge k_{\mathrm{RS}}/4 + 1$, every queried coordinate is uncorrupted, so $\mathrm{fold}_{z_1}(w^{(1)}) = w_{00} + z_0 w_{01} + z_1 w_{10} + z_0 z_1 w_{11}$ with base-field words $w_{ab} \in \F_p^{N/4}$. Outside $E_0 \cup E_1$, $U_1 \cap z_1 U_1 = \{0\}$, so $\{1, z_0, z_1, z_0 z_1\}$ are $\F_p$-linearly independent. Applying the base-field parity check $H_{S_2^{\mathrm{clean}}}$ forces simultaneous agreement of all four base-field components with $g$, unfolding $g$ to $f \in \RS[\F_p, D_0, k_{\mathrm{RS}}]$ agreeing with $w^{(0)}$ on all $4 |S_2^{\mathrm{clean}}| \ge 4(A_2 - |P_1|)$ points.
+
+For (2), at $r_2 = 1$ ($A_2 = k_{\mathrm{RS}}/4 + 1$), pick any $C_0 \subseteq D_2 \setminus \{y_*^2\}$ of size $k_{\mathrm{RS}}/4$ and perturb $w^{(1)}(-y_*) \mathrel{+}= \gamma \notin U_1$. Setting $S_2 := C_0 \cup \{y_*^2\}$, the unique scalar parity check $H_{S_2}(u_0^{(1)} + z_1 u_1^{(1)}) = 0$ is a single linear equation in $z_1$ whose coefficient on the corrupted pair involves $\gamma \notin U_1$, yielding a unique solution $z_1 \notin \mathcal{R}(U_1, U_1)$ whenever the uncorrupted ratio lies generically outside $\mathcal{R}(U_1, U_1)$.
+
+For (3), define the valid-pair set $G_1 := \{u = \{y, -y\} \in D_2 : w^{(1)}(y) \in U_1 \text{ and } w^{(1)}(-y) \in U_1\}$ and, for any candidate $g \in \RS[\F_{p^m}, D_2, k_{\mathrm{RS}}/4]$, its valid agreement set $S_2^{\mathrm{valid}} := \{u \in G_1 : \mathrm{fold}_{z_1}(w^{(1)})(u) = g(u)\}$. Note first that if $z_0 \in \F_{p^2} \setminus \F_p$, then $U_1 = \F_{p^2}$ is a subfield, so $\mathcal{R}(U_1, U_1) = \F_{p^2}$ has size $p^2 < p^3$; hence $\Pr[E_0 \cup E_1] \le p^{-(m-1)} + p^{-(m-3)}$ uniformly. Outside $E_0 \cup E_1$, $U_1 \cap z_1 U_1 = \{0\}$. If $|S_2^{\mathrm{valid}}| \ge k_{\mathrm{RS}}/4 + 1$, then because $w^{(1)}|_{\pi_1^{-1}(G_1)}$ takes values $100\%$ inside $U_1$, Theorem~\ref{thm:round1} applies verbatim to the restriction on $G_1$, unfolding $g$ with exact correlated agreement to a unique $h \in \RS[U_1, D_1, k_{\mathrm{RS}}/2]$ agreeing with $w^{(1)}$ on all $2 |S_2^{\mathrm{valid}}|$ points of $\pi_1^{-1}(S_2^{\mathrm{valid}})$. The exact set of queries $y \in D_1$ passing Round~$0 \to 1$, the free sibling-$U_1$ check, and Round~$1 \to 2$ is $T_1 := \pi_1^{-1}(S_2^{\mathrm{valid}}) \setminus B_1 \subseteq D_1$, on which $h(y) = w^{(1)}(y) = \mathrm{fold}_{z_0}(w^{(0)})(y)$. If $|T_1| \ge k_{\mathrm{RS}}/2 + 1$, then $z_0 \notin \F_p$ forces $h$ to unfold to $f \in \RS[\F_p, D_0, k_{\mathrm{RS}}]$ agreeing with $w^{(0)}$ on $2 |T_1|$ points, so $2 |T_1| \le (1 - \delta) N$ and $|T_1|/(N/2) \le 1 - \delta$; otherwise $|T_1|/(N/2) \le k_{\mathrm{RS}}/N = \rho$. Either way, the query acceptance probability is at most $\max(\rho, 1 - \delta) = 1 - \delta$. (If $|S_2^{\mathrm{valid}}| \le k_{\mathrm{RS}}/4$, then $|T_1| \le 2 |S_2^{\mathrm{valid}}| \le k_{\mathrm{RS}}/2$, again giving $|T_1|/(N/2) \le \rho$.)
+
+For (4), $\dim_{\F_p}(U_2 \cap z U_2) = 8 - \dim_{\F_p}(U_2 + z U_2) \ge 8 - 6 = 2$ for every $z \in \F_{p^6}^*$. Since $U_2 = U_1 \oplus z_1 U_1$, $\dim(U_2 \cap z U_2) = 4$ iff $z \in \F_p^*$ ($p - 1$ elements), while $z \in \mathcal{R}(U_1, U_1) \setminus \F_p$ ($p^3 - p$ elements) aligns $U_1$ with $z U_1$ along a $1$-dimensional line in both $U_1$ and $z_1 U_1$ plus one cross-term, giving exact intersection dimension $3$; every remaining $z \in \F_{p^6} \setminus \mathcal{R}(U_1, U_1)$ ($p^6 - p^3$ elements) has intersection dimension $2$. Placing non-CA errors inside the $2$-dimensional intersection $V_{z^*} := U_2 \cap z^* U_2$ yields an explicit non-CA pair $(u_0, u_1) \in U_2^N \times U_2^N$ with $z^* \in Z_{\mathrm{bad}}(u_0, u_1)$ for any $r \ge 2$.
+\end{proof}
+
+\begin{remark}[Subtlety caught by Lean~4 formalization]
+\label{rem:k4-catch}
+Formalizing Theorem~\ref{thm:malicious-fri} in Lean~4.36.0 (\code{ratioSet\_self\_card\_le}) revealed that the naive extrapolation $|\mathcal{R}(U_2, U_2)| \le p^{2k - 1} = p^7$ fails at $k = 4$: exact finite-field counts give $|\mathcal{R}(U_2, U_2)| = 164 > 128 = 2^7$ in $\F_{2^8}$ and $2{,}979 > 2{,}187 = 3^7$ in $\F_{3^8}$ (unlike $k = 2$, where $\F_p^*$-collisions cancel $p^3 + p^2 - p$ down to exact $p^3$). The machine-checked bound $p + (p^4 - p)(1 + p + p^2 + p^3) = p^7 + p^6 + p^5 - p^3 - p^2$ holds unconditionally for every $p$ and still certifies $30.9887$ bits ($\ge 30.9875$b, $30.99$b rounded) on \code{KoalaBear.Ext8}.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Malicious-prover Singleton-capacity FRI soundness ($1 - \delta = \rho + O(1/N)$, zero $N$-loss, zero extra Merkle queries, zero prover overhead) on base-field traces in \code{KoalaBear} ($p = 2{,}130{,}706{,}433 \approx 2^{30.989}$) using the free sibling-$U_t$ check of Theorem~\ref{thm:malicious-fri}. All four \code{Ext4/5/6/8} two- and three-round schedules are machine-checked with zero axioms in \code{FRSKernel/BaseFieldDescent.lean} (App.~\ref{app:certs-pareto}, Table~\ref{tab:bfd-certs}).}
+\label{tab:round01}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{FRI Schedule (All $A \ge k_{\mathrm{RS}} + 1$)} & \textbf{\code{Ext4}} ($123.95$b) & \textbf{\code{Ext5}} ($154.94$b) & \textbf{\code{Ext6}} ($185.93$b) & \textbf{\code{Ext8}} ($247.91$b) \\
+\midrule
+Round~0 ($2$-fold, $k = 2$) & $92.97$b & $123.95$b & $154.94$b & $216.92$b \\
+Round~0 ($4$-fold, $k = 4$) & $30.99$b & $61.98$b & $92.97$b & $154.94$b \\
+\textbf{Round~0 + 1 ($2 \times 2 = 4$, full malicious)} & $\mathbf{30.99}$\textbf{b} & $\mathbf{61.98}$\textbf{b} & $\mathbf{92.97}$\textbf{b} & $\mathbf{154.94}$\textbf{b} \\
+\textbf{Round~0 + 1 ($2 \times 3 = 6$, full malicious)} & N/A & N/A & $\mathbf{30.99}$\textbf{b} & $\mathbf{92.97}$\textbf{b} \\
+\textbf{Round~0 + 1 + 2 ($2 \times 2 \times 2 = 8$, full malicious)} & N/A & N/A & N/A & $\mathbf{30.99}$\textbf{b} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exact finite-field verification.}
+We verified Theorems~\ref{thm:round0},~\ref{thm:round1}, and~\ref{thm:malicious-fri} exhaustively across small and medium extension fields (full summary in App.~\ref{app:descent}, Table~\ref{tab:app-bp}):
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Round-0 and honest Round-1:} Zero bad challenges outside $\F_7$ in $\F_{7^3}$, zero outside $\F_{17}$ in $\F_{17^2}$ Round-0 two-fold FRI ($98 \times 289$ checks), and exact $|\mathcal{R}(U_1, U_1)| = p^3$ across $\F_{5^4}$ ($125$), $\F_{7^4}$ ($343$, $0/40$ violations at $r = 1$), $\F_{7^5}$ ($343$), and $\F_{13^4}$ ($2{,}197$), with $100\%$ saturation in $\F_{7^3}$ ($342/342$).
+  \item \emph{Malicious-prover FRI over ALL $28{,}561$ challenges of $\F_{13^4}$ ($H_{12} \to H_6 \to H_3$, $k_{\mathrm{RS}} = 4 \to 2 \to 1$):} Under $b_1 = 1$ full-rank corruption ($w^{(1)}[3] \mathrel{+}= t^2 \notin U_1$), unmodified FRI had $0/20$ violations at $r_2 = 2 > b_1$ (Part~1) and $20/20$ breaks at $r_2 = 1 = b_1$ (Part~2). Enabling the free sibling-$U_1$ check yielded \emph{exact zero violations} across $60$ $100\%$-malicious mixed provers $\times$ all $28{,}561$ challenges $z_1$ (Part~3), plus a tight attainment witness ($|T_1|/6 = 3/6 \le 7/12$).
+  \item \emph{Round-2 \code{Ext6} wall and $2 \times 3$-fold:} Exhaustive sweeps over $\F_{5^6}$ ($15{,}625$ elements) and $\F_{7^6}$ ($117{,}649$ elements) confirmed the exact $\dim(U_2 \cap z U_2)$ histograms $\{2: 15{,}500,\; 3: 120,\; 4: 4\}$ and $\{2: 117{,}306,\; 3: 336,\; 4: 6\}$, $5/5$ saturation at $r = 1$, an explicit $r = 2$ non-CA counterexample hitting generic $z^* = t^3$, and exact $2 \times 3$-fold bad sets of size $1{,}825/15{,}625$ ($\F_{5^6}$) and $17{,}185/117{,}649$ ($\F_{7^6}$) generically, collapsing to exact $p^2$ when $U_1 = \F_{p^2}$ ($123.95$b on \code{Ext6}).
+\end{itemize}
+
+\subsection{Honest Boundaries of Base-Field Descent Beyond Round~1}
+\label{sec:descent-limits}
+
+Can base-field descent and product amplification also conquer full-rank FRI Rounds $\ge 2$ ($k_0 + k_1 > m$)? Our next theorem maps the exact boundary honestly, establishing both what \emph{does} transfer unconditionally and where product amplification breaks.
+
+\intuition{Once two-fold FRI reaches Round~2 on \code{KoalaBear.Ext6}, the rank sum $k_0 + k_1 = 8$ exceeds the extension degree $m = 6$, so subspace disjointness ends. One might still hope to bound the base-field bad count $B_p^{\mathrm{non\text{-}CA}}$ by a tiny constant and lift it to the $m$-th power, but two sharp obstructions stop that route: a universal linear lower bound forces $B_p^{\mathrm{non\text{-}CA}} = \Omega(N)$ on every domain, and coordinate coupling in full-rank Case~3 breaks $m$-fold product amplification, leaving only a $1\times$ line-slicing bound.}
+
+\begin{theorem}[Sharp Boundaries of Base-Field Descent]
+\label{thm:descent-limits}
+Fix any domain $D \subset \F_p$ of size $N$, parity dimension $M = N - k_{\mathrm{RS}}$, agreement $A = k_{\mathrm{RS}} + r$ ($r \ge 2$), and miss count $e = N - A$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Universal lower bound on $B_p^{\mathrm{non\text{-}CA}}$:} Let $L_{\mathrm{2D}} := \lfloor (M - 2) / (r - 1) \rfloor$. For every sufficiently large $p \gg L_{\mathrm{2D}}(e + 1)$ and every domain $D \subset \F_p$, there exists a non-CA base-field pair $(v, u_0) \in \F_p^N \times \F_p^N$ with
+  \[
+    B_p^{\mathrm{non\text{-}CA}}(v, u_0) \;\ge\; L_{\mathrm{2D}} \cdot (e + 1).
+  \]
+  On literal KoalaBear $H_{18}$ ($N = 2^{18}$), this forces $B_p^{\mathrm{non\text{-}CA}} \ge 169{,}280$ at $72.00$ bits and $B_p^{\mathrm{non\text{-}CA}} \ge 265{,}329 > N$ at $76.00$ bits, capping six-fold mixed-line amplification at $\le 77.83$ bits even if a linear $O(N)$ upper bound were proved.
+  \item \textbf{Unconditional $1\times$ line-slicing in full-rank Case~3:} For every non-CA pair $u_0, u_1 \in \F_{p^m}^N$ (arbitrary ranks $k_0, k_1$), partitioning $\F_{p^m}$ into $p^{m-1}$ parallel $\F_p$-lines gives
+  \[
+    \varepsilon_{\mathrm{Case\,3}}(\F_{p^m}) \;\le\; m \cdot \varepsilon_{\F_p},
+    \qquad \varepsilon_{\F_p} := \max_{(v, u_0) \text{ non-CA}} \frac{B_p^{\mathrm{non\text{-}CA}}(v, u_0)}{p}.
+  \]
+  \item \textbf{Failure of $m$-fold product amplification in full-rank Case~3:} Over $\F_{109^2}$ ($H_9, k_{\mathrm{RS}} = 4, A = 6, r = 2$), there exists an explicit full-rank non-CA pair $(u_0, u_1)$ whose four decoupled base-field projections all satisfy $B_{109}^{\mathrm{non\text{-}CA}} = 0$ (naive 1D product $= 0$), yet $|Z_{\mathrm{bad}}(u_0, u_1)| = 4$, exceeding even the coupled 2D affine-slice product $|X_0||X_1|/q^2$ by a factor of $6.74\times$.
+\end{enumerate}
+\end{theorem}
+
+The complete proof of Theorem~\ref{thm:descent-limits} and exhaustive finite-field tables across primes $p \in \{37, \dots, 2{,}130{,}706{,}433\}$ appear in App.~\ref{app:descent}. The architectural conclusion is crystal clear: base-field descent gives an immediate, zero-cost Singleton-capacity upgrade for FRI Rounds~0 and~1, while escaping the local-derivative wall at full rank and in characteristic~$2$ calls for the co-designed folded codes of Section~\ref{sec:frs}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Shift-Chain Folded RS, Characteristic-2 \texorpdfstring{$\AFRS_{s,x}$}{AFRS}, and Exact \texorpdfstring{$O(1/|K|)$}{O(1/|K|)} MCA}
+\label{sec:frs}
+% =============================================================================
+
+We now develop our characteristic-free escape: unmodified, rate-preserving shift-chain folded Reed-Solomon codes over both prime fields and binary fields, together with exact zero-Big-O mutual correlated agreement theorems that achieve $O(1/|K|)$ error (Theorem~A) and capacity-optimal $O(N/|K|)$ error (Theorem~B).
+
+\subsection{Shift-Chain \texorpdfstring{$\FRS_{s,\omega}$}{FRS} Versus FRI Cosets}
+\label{sec:shift-vs-coset}
+
+Let $K$ be \emph{any} commutative field (prime or characteristic~$2$), let $s \ge 1$ be the folding parameter, $M \ge 1$ the number of folded blocks, $N = s M$ the total number of field evaluations, and $1 \le k < N$ the polynomial dimension (rate $\rho = k/N$). Fix a shift multiplier $\omega \in K^*$ and $M$ block anchors $\alpha_0, \dots, \alpha_{M-1} \in K^*$ such that all $N = s M$ points $\{\omega^i \alpha_j : 0 \le j < M,\; 0 \le i < s\}$ are pairwise distinct.
+
+\begin{definition}[Shift-Chain Folded Reed-Solomon Code $\FRS_{s,\omega}$]
+\label{def:frs}
+For a polynomial $f \in K[X]_{< k}$, its shift-chain encoding $\Enc(f) \in (K^s)^M$ assigns to block $j \in \{0, \dots, M - 1\}$ the length-$s$ shift tuple
+\[
+  \Enc(f)_j \;:=\; \bigl(f(\alpha_j),\; f(\omega \alpha_j),\; \dots,\; f(\omega^{s-1}\alpha_j)\bigr) \;\in\; K^s.
+\]
+Two words $u, v \in (K^s)^M$ agree on block $j$ iff $u_j = v_j \in K^s$ across all $s$ coordinates.
+\end{definition}
+
+In a multiplicative subgroup $H = \langle \omega \rangle \subset K^*$ of order $N = s M$ (such as KoalaBear's $2$-adic domains $H_{20}, H_{22}, H_{24}$), there are two natural ways to pack $H$ into $M$ Merkle leaves of size $s$:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{Shift-chain packing:} $\alpha_j = \omega^{s j}$, grouping consecutive powers $(\omega^{s j}, \omega^{s j + 1}, \dots, \omega^{s j + s - 1})$.
+  \item \textbf{Standard FRI coset packing:} $\zeta = \omega^M$ ($\zeta^s = 1$), grouping cosets $(\omega^j, \zeta \omega^j, \dots, \zeta^{s-1}\omega^j)$.
+\end{itemize}
+They compute the \emph{exact same} $N$-point NTT values and differ only by natural-order versus bit-reversed leaf layout, yet their algebraic behavior under linear-algebraic decoding is night and day.
+
+\intuition{In standard FRI, folding groups a root-of-unity coset $\{x, \zeta x, \dots, \zeta^{s-1} x\}$ with $\zeta^s = 1$. That periodicity breaks the shift operator: every polynomial in $X^s$ lies in its kernel, inflating the solution dimension to $\lfloor k/s \rfloor$. Packing consecutive $\omega$-shifts into each leaf (at zero extra NTT butterfly cost) eliminates wrap-around, locks the kernel dimension to at most $t - 1$ in every characteristic, and preserves exact local $a$-to-$1$ block folding.}
+
+\begin{theorem}[Exact Shift-Chain vs.\ FRI-Coset Separation and Block Folding]
+\label{thm:separation}
+Let $K$ be any commutative field, $H = \langle \omega \rangle \subset K^*$ of order $N = s M$, and $1 \le k < N$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Shift-chain kernel lock:} For any nonzero shift operator $L_Q(h)(X) := \sum_{i=1}^t A_i(X)\, h(\omega^{i-1} X)$ ($1 \le t \le s$, $A_i \in K[X]$), the condition $\ord(\omega) \ge k$ ensures that $\omega^0, \dots, \omega^{k-1}$ are pairwise distinct, locking $\dim_K \ker(L_Q|_{K[X]_{< k}}) \le t - 1$.
+  \item \textbf{FRI-coset kernel blowup (machine-checked in Lean~4):} If instead $\zeta \in K^*$ satisfies $\zeta^s = 1$, then every monomial $g_r(X) = X^{s r}$ ($0 \le r < \lfloor k/s \rfloor$) satisfies $g_r(\zeta X) - g_r(X) = 0$ identically, forcing $\dim_K \ker\bigl(h \mapsto h(\zeta X) - h(X)\bigr) \ge \lfloor k/s \rfloor$.
+  \item \textbf{Zero NTT overhead and exact $a$-to-$1$ sibling-block folding:} Evaluating $f$ on $H$ in natural order places all shift-chains contiguously in memory ($1.00\times$ NTT cost, $0.00\%$ extra butterflies). For any $a \mid M$ and $\zeta_a = \omega^{N/a}$, decomposing $f(X) = \sum_{r=0}^{a-1} X^r f_r(X^a)$ and folding $f_\beta(Y) = \sum_{r=0}^{a-1} \beta^r f_r(Y)$ maps the $a$ sibling blocks $\{j + c(M/a) : 0 \le c < a\}$ via coordinate-wise $a$-point Vandermonde inversion directly to block $j$ of $\FRS_{s, \omega^a}(H^a, k/a)$, preserving shift-chain structure, rate $\rho$, and block agreement $|S_{\mathrm{parent}}| \ge a |S_{\mathrm{folded}}|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is a special case of Step~3 of Theorem~\ref{thm:thmA} (App.~\ref{app:frs-proofs}): writing $e_0$ for the minimum nonzero $X$-degree across $(A_1, \dots, A_t)$, the coefficient of $X^{e_0 + j}$ in $L_Q(h)$ equals $B(\omega^j) h_j$ plus terms in $h_0, \dots, h_{j-1}$, where $B(W) = \sum_{i=1}^t A_i[e_0] W^{i-1} \ne 0$ has degree $\le t - 1$. Distinctness of $\omega^0, \dots, \omega^{k-1}$ restricts $B(\omega^j) = 0$ to at most $t - 1$ indices, so lower-triangular back-substitution bounds $\dim_K \ker L_Q \le t - 1$.
+
+For Part~(2), each $g_r(X) = X^{sr}$ has degree $sr < k$ and satisfies $g_r(\zeta X) = (\zeta^s)^r X^{sr} = X^{sr} = g_r(X)$; the $\lfloor k/s \rfloor$ distinct monomials are $K$-linearly independent (verified directly in \code{FRSKernel.fri\_coset\_kernel\_blowup}).
+
+For Part~(3), the anchors of sibling blocks $j + c(M/a)$ satisfy $\alpha_{j + c(M/a)} = \omega^{s j + c s M/a} = \zeta_a^c \alpha_j$. Hence for each fixed coordinate $i \in \{0, \dots, s - 1\}$, the $i$-th entries across those $a$ sibling blocks are $\{f(\zeta_a^c \omega^i \alpha_j)\}_{c=0}^{a-1}$, an exact $a$-coset of $\zeta_a$. Applying the $a$-point inverse DFT coordinate-wise yields $f_\beta((\omega^i \alpha_j)^a) = f_\beta((\omega^a)^i \alpha_j^a)$, which is identically block $j$ of $\FRS_{s,\omega^a}(H^a, k/a)$.
+\end{proof}
+
+\subsection{Characteristic-2 Escape: Affine-Shifted Folded RS \texorpdfstring{$\AFRS_{s,x}$}{AFRS} on \code{BF64}}
+\label{sec:afrs}
+
+Binary-field zkVMs such as Binius~\cite{DP24} evaluate polynomials on $\F_2$-linear subspaces $V_m \subset \F_{2^{64}}$ using additive NTTs. In characteristic~$2$, naive additive coset grouping $x + W$ fails for the exact same reason as multiplicative FRI cosets: the vanishing polynomial $q_W(X) = \prod_{w \in W}(X - w)$ is $W$-invariant, forcing every composition $g(q_W(X))$ into the difference kernel ($\dim \ge \lfloor k/s \rfloor$).
+
+\intuition{Our shift-chain theorems never require the block anchors $\{\alpha_j\}$ to form a multiplicative subgroup, nor do they ever assume $\mathrm{char}(K) > k$. They require only $\ord(\gamma) \ge k$ and disjointness of the $s$ scaled slices $\gamma^i C_0$. In literal \code{BF64}, multiplying an affine $\F_2$-subspace $C_0 = x^m + V_m$ by $x^i$ shifts its polynomial degree by $i$, making all slices $100\%$ disjoint up to $s = 64 - m$ while keeping every slice compatible with native Binius additive NTTs.}
+
+\begin{theorem}[Characteristic-2 Escape: $\AFRS_{s,x}$ on \code{BF64}]
+\label{thm:afrs}
+Let $\code{BF64} = \F_2[x]/(x^{64} + x^4 + x^3 + x + 1)$.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Primitive shift and disjoint affine slices:} The indeterminate $\gamma = x \in \code{BF64}^*$ is primitive of exact order $2^{64} - 1 = 3 \cdot 5 \cdot 17 \cdot 257 \cdot 641 \cdot 65537 \cdot 6700417$. For any $1 \le m \le 63$, define $V_m := \spn_{\F_2}(1, x, \dots, x^{m-1})$ and the affine coset $C_0 := x^m + V_m$ ($|C_0| = 2^m$, $0 \notin C_0$). For every folding parameter $s \le 64 - m$, the $s$ scaled affine $\F_2$-cosets
+  \[
+    C_i \;:=\; x^i \cdot C_0 \qquad (0 \le i < s)
+  \]
+  are $100\%$ pairwise disjoint (in particular, $s \le 46$ for $m = 18$, $s \le 47$ for $m = 17$, and $s \le 48$ for $m = 16$, covering the entire Pareto-optimal regime $s \in \{8, 16, 32\}$ for $N = 2^{20}$ and $N = 2^{21}$). More generally, for larger $s \in \{64, 128\}$, any primitive $\gamma \in \code{BF64}^*$ with $\gamma^i C_0 \cap C_0 = \emptyset$ for $1 \le i < s$ defines an identical shift-chain $\AFRS_{s,\gamma}$ code.
+  \item \textbf{Native additive NTT encoding:} Each slice $C_i = x^i (x^m + V_m)$ is an affine $\F_2$-subspace of dimension $m = \log_2 M$. Evaluating $f \in \code{BF64}[X]_{< k}$ on $C_i$ reduces via sparse linearized remainder modulo $q_{C_i}(X)$ ($m + 1$ nonzero terms) to $s$ native additive NTTs of size $M = N/s$, requiring $N \log_2(N/s) / 2$ field multiplications (fewer butterfly multiplications than a single $N$-point additive NTT).
+  \item \textbf{Characteristic-2 multiplicative $3$-to-$1$ block folding:} Since $3 \mid (2^{64} - 1)$, \code{BF64} contains the exact primitive cube root of unity $\zeta_3 = \code{0x19c9369f278adc02} \in \F_4^*$. On the $\F_4$-closed subspace $V_{18} = \{1, \zeta_3\} \cdot \spn_{\F_2}(1, x, \dots, x^8)$ (simultaneously an $\F_2$-subspace and closed under $\zeta_3$), $V_{18} \setminus \{0\}$ partitions into disjoint $3$-orbits $\{y, \zeta_3 y, \zeta_3^2 y\}$. Because $3 = 1 \ne 0$ in characteristic~$2$, $3 \times 3$ Vandermonde inversion folds $\AFRS_{s,\gamma}$ locally into $\FRS_{s,\gamma^3}$ with $k \mapsto k/3$ (verified live in \code{BF64} for $\gamma = x^{23} + 1$, giving $33$ pairwise-disjoint shifts).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), exact prime factorization of $2^{64} - 1$ confirms $x^{(2^{64}-1)/q} \ne 1$ in \code{BF64} for every prime factor $q \mid (2^{64} - 1)$, so $\ord(x) = 2^{64} - 1$. Every element of $C_i = x^i(x^m + V_m)$ has exact polynomial degree $m + i$ in $x$ whenever $m + i \le 63$ (no reduction modulo $x^{64} + x^4 + x^3 + x + 1$ occurs). Distinct degrees $m + i$ force $C_i \cap C_{i'} = \emptyset$ for all $0 \le i < i' < 64 - m$. Parts~(2) and~(3) follow directly from $\F_2$-linearity of multiplication by $x^i$ and invertibility of the $3 \times 3$ Vandermonde matrix over $\F_4$ in characteristic~$2$, and were verified live in exact $\F_{2^{16}}$ and \code{BF64} arithmetic.
+\end{proof}
+
+\subsection{Theorem~A: Exact Zero-Big-O Constant-Operator MCA (\texorpdfstring{$D_Z = 0$}{DZ = 0})}
+\label{sec:thmA}
+
+We now state our flagship mutual correlated agreement theorem for curves of degree $d \ge 1$ over any shift-chain code $\FRS_{s,\omega}$ (including characteristic-2 $\AFRS_{s,x}$). Fix received words $u_0, \dots, u_d \in (K^s)^M$, defining the parameter curve $u(r) := \sum_{\ell = 0}^d r^\ell u_\ell \in (K^s)^M$ for $r \in K$. A codeword curve $F(Z) = \sum_{\ell = 0}^d Z^\ell F_\ell$ ($F_\ell \in K[X]_{< k}$) agrees globally with $u$ on block $j$ if $\Enc(F_\ell)_j = (u_\ell)_j$ for every $\ell = 0, \dots, d$; write $S^*(F)$ for the set of globally agreeing blocks.
+
+\intuition{In standard bivariate interpolation, allowing the shift operator $(A_1, \dots, A_t)$ to depend on the curve parameter $Z$ creates a determinant denominator $P(Z)$ of degree $O(k D_Z)$, forcing an $O(N/|K|)$ error term. If instead we keep the shift operator completely \emph{constant} in $Z$ ($D_Z = 0$), the linear-algebraic kernel basis $H_1(X), \dots, H_m(X)$ has zero $Z$-denominators! That drops the MCA soundness error to strictly sub-$N/|K|$ at zero proximity slack and $O(1/|K|)$ completely independent of $N$ with tiny slack $\eta$, eliminating the $N = 2^{24}$ field-width cliff and unlocking \code{KoalaBear.Ext5} at $128$-bit security. The entire proof is machine-checked in Lean~4.36.0.}
+
+\begin{theorem}[Theorem~A: Constant-Operator MCA, Machine-Checked in Lean~4]
+\label{thm:thmA}
+Let $K$ be any commutative field (prime or characteristic~$2$), and let $C = \FRS_{s,\omega}(\alpha, k)$ be a shift-chain code with $M$ blocks ($N = s M$, $1 \le k < N$, $\ord(\omega) \ge k$, and $s M$ distinct points $\omega^i \alpha_j$). Fix $1 \le t \le s$, curve degree $d \ge 1$, and received curve $u(r) = \sum_{\ell=0}^d r^\ell u_\ell \in (K^s)^M$. Choose integers $D \ge 0$ and $1 \le A_{\mathrm{CA}} \le A \le M$ satisfying
+\begin{equation}
+\label{eq:thmA-cond}
+  (d + 1) M (s - t + 1) \;<\; (d + 1)(D + k) + t (D + 1), \qquad
+  D + k \;\le\; A (s - t + 1).
+\end{equation}
+Let $G \subseteq K$ be any finite set of \emph{unexplained good parameters} $r \in K$, meaning there exists $f_r \in K[X]_{< k}$ agreeing with $u(r)$ on at least $A$ blocks, yet $f_r \ne F(r)$ for every degree-$\le d$ codeword curve $F$ with $|S^*(F)| \ge A_{\mathrm{CA}}$. Then:
+\begin{equation}
+\label{eq:thmA-bound}
+  |G| \cdot \bigl(A - \lfloor (k - 1) / s \rfloor\bigr)^{t - 1} \cdot (A - A_{\mathrm{CA}} + 1) \;\le\; M^t \cdot d.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Zero-Slack Sub-$N/|K|$ and $\eta$-Slack $O(1/|K|)$ Soundness]
+\label{cor:thmA}
+Write $\alpha := A / M$, $\rho := k / N$, and $\delta := 1 - \alpha$. Condition~\eqref{eq:thmA-cond} is satisfied up to the exact decoding radius
+\[
+  \delta \;<\; \frac{t}{t + d + 1}\!\left(1 - \frac{s \rho}{s - t + 1}\right).
+\]
+For any finite field $K$, bound~\eqref{eq:thmA-bound} yields explicit zero-Big-O soundness:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{Zero proximity slack ($A_{\mathrm{CA}} = A$):} $\displaystyle \frac{|G|}{|K|} \;\le\; \frac{d}{s \cdot (\alpha - \rho)^{t - 1}} \cdot \frac{N}{|K|}$ (strictly sub-$N/|K|$ by $1/s$).
+  \item \textbf{$\eta$-slack ($A - A_{\mathrm{CA}} + 1 \ge \eta M$):} $\displaystyle \frac{|G|}{|K|} \;\le\; \frac{d}{(\alpha - \rho)^{t - 1} \cdot \eta} \cdot \frac{1}{|K|}$ ($O(1/|K|)$, independent of $N$).
+\end{enumerate}
+\end{corollary}
+
+\paragraph{Proof overview (five steps, all formalized in \code{FRSKernel}).}
+Step~1 solves a homogeneous $K$-linear system for $A_{0,0}(X), \dots, A_{0,d}(X)$ (degree $< D + k$) and \emph{shared $Z$-independent} shift coefficients $A_1(X), \dots, A_t(X)$ (degree $\le D$) vanishing on all $(d + 1) M (s - t + 1)$ length-$t$ curve windows;~\eqref{eq:thmA-cond} guarantees a nonzero solution with $(A_1, \dots, A_t) \ne 0$. Step~2 uses $D + k \le A(s - t + 1)$ to force $A_0(r, X) + \sum_{i=1}^t A_i(X) f_r(\omega^{i-1} X) \equiv 0$ for every good $r \in G$. Step~3 divides out the minimal nonzero $X$-degree $e_0$ of $(A_1, \dots, A_t)$ and uses $\ord(\omega) \ge k$ plus lower-triangular back-substitution over $K$ (zero $Z$-denominators) to express every $f_r$ as $F_0(r, X) + \sum_{\nu = 1}^m c_\nu(r) H_\nu(X)$ with $m \le t - 1$ linearly independent $Z$-independent basis polynomials. Step~4 proves that every agreement set $S_r$ ($|S_r| \ge A$) contains at least $(A - \lfloor(k-1)/s\rfloor)^m$ ordered $m$-tuples $T \in S_r^m$ on which the block evaluation of $(H_1, \dots, H_m)$ has full column rank $m$. Step~5 uses a $Z$-independent left inverse $B_T$ to define a canonical candidate curve $F^{(T)}(Z, X)$ for each full-rank $T$: every unexplained $r \in G$ disagrees with $F^{(T)}$ on at least $A - A_{\mathrm{CA}} + 1$ blocks of $S_r$, while each fixed $(T, j)$ with $j \notin S^*(F^{(T)})$ holds for at most $d$ values of $r$. Double-counting over pairs $(r, (T, j))$ yields~\eqref{eq:thmA-bound}. The complete self-contained proof is given in App.~\ref{app:thmA-proof}.
+
+\subsection{Theorem~B: Capacity-Optimal Strictly Linear-in-\texorpdfstring{$N$}{N} MCA (\texorpdfstring{$D_Z \ge 1$}{DZ >= 1})}
+\label{sec:thmB}
+
+At $d = 1$ (lines), Theorem~A reaches radius $\frac{t}{t + 2}(1 - \frac{s\rho}{s - t + 1})$, which already surpasses both the Johnson bound and $72.00$ bits on \code{KoalaBear.Ext5} and \code{BF64.Ext3}. On wider fields such as \code{KoalaBear.Ext6} ($185.93$ bits) and \code{BF64.Ext3} ($192.00$ bits), allowing the shift operator $(A_1(Z, X), \dots, A_t(Z, X))$ to have a small constant $Z$-degree $D_Z \ge 1$ upgrades the leading factor from $\frac{t}{t + 2}$ to the full Guruswami-Wang / Chen-Zhang capacity radius $\frac{t}{t + 1}$ at moderate folding widths $s \in \{16, 32\}$.
+
+\intuition{Letting the shift operator vary slowly with $Z$ (degree $D_Z = O(d/\varepsilon_c)$) recovers the full capacity-approaching radius $\frac{t}{t+1}(1 - \frac{s\rho}{s-t+1})$ over any field. Naive rational back-substitution would blow up the $Z$-degree quadratically to $O(k^2 D_Z)$; instead, clearing the lower-triangular product denominator $P(Z)$ inductively keeps the numerator degree strictly linear at $k D_Z + d$, and clearing matrix inverses via the adjugate preserves every bad point without losing singular fibers.}
+
+\begin{theorem}[Theorem~B: Capacity-Optimal Strictly Linear-in-$N$ MCA, Machine-Checked in Lean~4]
+\label{thm:thmB}
+Under the setup of Theorem~\ref{thm:thmA}, let $R := M (s - t + 1)$ and choose integers $D \ge 0$, $D_Z \ge 1$, and $1 \le A_{\mathrm{CA}} \le A \le M$ such that $\Delta := (t + 1) D + k + t - R > 0$, $D + k \le A (s - t + 1)$, $k \le A_{\mathrm{CA}} s$ (automatic whenever $A_{\mathrm{CA}} = A$), and
+\begin{equation}
+\label{eq:thmB-cond}
+  d \cdot (R - D - k) \;<\; \Delta \cdot (D_Z + 1).
+\end{equation}
+Then over any commutative field $K$ (prime or characteristic~$2$), every finite set $G \subseteq K$ of unexplained good parameters satisfies the exact linear-in-$N$ bound
+\begin{equation}
+\label{eq:thmB-bound}
+  |G| \;\le\; \left(1 + \frac{t \cdot M / (A - A_{\mathrm{CA}} + 1) + (t - 1)}{\bigl((A - \lfloor (k - 1)/s \rfloor)/M\bigr)^{t - 1}}\right) \cdot \bigl(k D_Z + d\bigr).
+\end{equation}
+\end{theorem}
+
+Asymptotically,~\eqref{eq:thmB-cond} holds for every $\delta < \frac{t}{t+1}(1 - \frac{s\rho}{s - t + 1}) - \varepsilon_c$ with $D_Z = O(d / \varepsilon_c)$ independent of $N$, yielding strictly linear $O(N / |K|)$ MCA soundness across both prime and binary fields. Theorem~\ref{thm:thmB} is fully formalized end-to-end in \code{FRSKernel/TheoremBMCA.lean} ($5{,}006$ LOC, $204$ declarations, zero external dependencies, passing \code{leanchecker} and \code{leanchecker-paranoid}), with the complete proof (cleared-numerator induction, adjugate pole-clearing, Lagrange polynomiality descent, and three subtleties closed by Lean~4) given in App.~\ref{app:thmB-proof}.
+
+\paragraph{Why both Theorems~A and~B are structurally essential.}
+In Theorem~\ref{thm:thmB} ($D_Z \ge 1$), the linear factor $k D_Z + d \ge 2^{19}$ absorbs at least $19$ bits of field width at $N = 2^{20}, \rho = 1/2$, requiring $\ge 174.53$ bits at $128$-bit zero-PoW security (strictly exceeding \code{KoalaBear.Ext5}'s $154.94$ bits). Consequently, Theorem~\ref{thm:thmA} ($D_Z = 0$, $O(1/|K|)$) is what unlocks the flagship \code{KoalaBear.Ext6} $\to$ \code{Ext5} field-width drop at $128$-bit zero-PoW ($229.69$~KiB across $N = 2^{20}$ to $2^{24}$), whereas Theorem~\ref{thm:thmB} ($D_Z \ge 1$, $O(N/|K|)$) delivers the sharpest capacity-optimal bounds on \code{KoalaBear.Ext5} at $100$-bit zero-PoW ($176.19$~KiB), \code{KoalaBear.Ext6} at $128$-bit zero-PoW ($224.44$~KiB at $N = 2^{20}$ and $325.84$~KiB at $N = 2^{24}$), and characteristic-2 \code{BF64.Ext3} up to $99.58$ bits ($+34.94$ bits above the $64.64$-bit char-2 wall).
+
+\FloatBarrier
+
+% =============================================================================
+\section{Honest Merkle Engineering and Pure-Kernel Lean~4.36.0 Verification}
+\label{sec:engineering}
+% =============================================================================
+
+Mathematical radius alone does not shrink a zkVM proof: packing $s$ field elements into one Merkle leaf cuts tree height by $\log_2 s$ hashes per query, but increases leaf payload by $s$ field words. A serious systems evaluation must measure net deduplicated Merkle proof size apples-to-apples, including honest negative results.
+
+\subsection{Honest Negative Result: Why Constant-Rate \texorpdfstring{$\FRS_s$}{FRS}-FRI Loses}
+\label{sec:honest-negative}
+
+We implemented the exact deduplicated Merkle proof-size model of our companion calculator~\cite{ProximitySite} ($32$-byte hashes, Merkle cap $2^4$, final polynomial degree $2^6$, round-half-even arithmetic, exact per-level occupancy deduplication $n_{\mathrm{nodes}}(p_{\mathrm{hitOne}} - p_{\mathrm{hitBoth}})$). Parity against the reference calculator at \code{KoalaBear.Ext6}, $\rho = 1/2$, $N = 2^{20}$, $128$-bit zero-PoW security is exact ($0.00$~KiB divergence): Plain-RS Johnson FRI ($a = 4, q = 256$) is $362.19$~KiB ($148.00$~KiB leaves, $8{,}534$ verifier hashes) and Plain-RS $69.74$b ($q = 235$) is $337.39$~KiB.
+
+\begin{table}[htbp]
+\centering
+\caption{Honest negative result for pure constant-rate $\FRS_s$-FRI (\code{KoalaBear.Ext6}, $\rho = 1/2$, $N = 2^{20}$, $128$-bit zero-PoW). Keeping $2s$ extension-field elements in every inner FRI round inflates proof size by $5\times$ to $8\times$.}
+\label{tab:neg-fri}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}l l r r r r r@{}}
+\toprule
+\textbf{Architecture} & \textbf{Parameters} & \textbf{$\delta$} & \textbf{$q$} & \textbf{Leaf KiB} & \textbf{Net KiB} & \textbf{Delta vs.\ Base} \\
+\midrule
+Plain-RS FRI ($a = 4$) & $s = 1$ (Johnson) & $0.2929$ & $256$ & $148.00$ & $362.19$ & baseline \\
+Plain-RS FRI ($a = 4$) & $s = 1$ ($72.00$b) & $0.3229$ & $228$ & $131.81$ & $329.03$ & $-33.16$~KiB \\
+Pure Constant-Rate $\FRS_s$-FRI & $s = 16, t = 3$ (Thm~B) & $0.3206$ & $230$ & $1{,}753.75$ & $1{,}935.75$ & $+1{,}573.56$~KiB \\
+Pure Constant-Rate $\FRS_s$-FRI & $s = 32, t = 4$ (Thm~B) & $0.3579$ & $201$ & $2{,}763.75$ & $2{,}890.75$ & $+2{,}528.56$~KiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:neg-fri} exposes a critical systems lesson: \textbf{constant-rate $\FRS_s$-FRI is a net loss.} In every inner round ($\mathrm{rnd} \ge 1$), a constant-rate prover opens $2 s$ \emph{extension-field} elements ($2 \times 32 \times 24\text{ B} = 1{,}536$~bytes per query per round on \code{KoalaBear.Ext6}), swamping the $\log_2(s) \times 32$~bytes saved in authentication paths.
+
+\paragraph{The Co-Design Law.}
+Pair shift-chain $\FRS_s$ with \emph{rate-halving} STIR~\cite{ACFY24} or WHIR~\cite{ACFY25} ($\rho_0 \to \rho_0/2 \to \rho_0/4 \to \dots$). Then $\FRS_s$ is used \emph{exclusively in Round~0 on base-field leaves} ($4$~bytes per element in \code{KoalaBear}, $8$~bytes in \code{BF64}). From Round~1 onward, the code rate halves to $\rho_1 \le 1/4$, where standard $s = 1$ Johnson radius ($1 - \sqrt{1/4} = 0.5000$, then $0.6464$, $0.7500$) already exceeds Round~0's folded radius! Every doubling of $s$ in Round~0 saves $32$~bytes of Merkle path per query while adding only $s \cdot w_{\mathrm{base}}$ bytes of base-field leaf, creating a crisp U-shaped Pareto optimum at $s = 32$ for $4$-byte base fields (\code{KoalaBear}) and $s = 16$ for $8$-byte base fields (\code{BF64}).
+
+\subsection{U-Shaped Pareto Optimum and the \code{Ext6} \texorpdfstring{$\to$}{to} \code{Ext5} Field-Width Drop}
+\label{sec:pareto}
+
+Table~\ref{tab:pareto-main} and Fig.~\ref{fig:pareto} compare Round-0 $\FRS_s$-WHIR/STIR against Plain-RS WHIR/STIR (identical $s = 1, a = 4$ rate-halving inner rounds; Arch~1 opens $1 \cdot s$ base-field leaves in Round~0 versus $1 \cdot 1$ for Plain-RS, while Arch~2 opens $2 \cdot s$ versus $2 \cdot 1$). Every entry enforces strict $\lambda = 128$-bit algebraic MCA soundness (zero PoW on folding) and uses the conservative effective verification radius $\delta_{\mathrm{ver}} = 1 - A_{\mathrm{ver}}/M$.
+
+\begin{table}[htbp]
+\centering
+\caption{Deduplicated Merkle Pareto comparison for Round-0 $\FRS_s$-WHIR / $\AFRS_{s,x}$-STIR ($N = 2^{20}$, $\rho = 1/2$, $\lambda = 128$-bit zero-PoW; \code{KB} denotes \code{KoalaBear}). Bold rows mark the Arch~1 Pareto optimum per field. Full multi-rate ($\rho \in \{1/2, 1/4, 1/8\}$), multi-domain ($N \in \{2^{20}, 2^{22}, 2^{24}\}$), and $100$-bit tables appear in App.~\ref{app:certs-pareto}.}
+\label{tab:pareto-main}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l l l r r r r r r@{}}
+\toprule
+\textbf{Field (Width)} & \textbf{Scheme / $(s, t)$} & \textbf{Thm} & \textbf{Req.\ Bits} & \textbf{$\delta_{\mathrm{ver}}$} & \textbf{$128q$} & \textbf{$q$} & \textbf{Arch~1 KiB ($\Delta$)} & \textbf{Hashes ($\Delta$)} \\
+\midrule
+\code{KB.Ext5} ($154.94$b) & Plain-RS Johnson & $s = 1$ & $128+$ & $0.2929$ & $64.00$b & $256$ & $242.16$ (base) & $7{,}246$ (base) \\
+\code{KB.Ext5} & Plain-RS Beyond-J & $J = 2$ & $185.76$b & \multicolumn{2}{c}{\emph{blocked}} & $256$ & \emph{blocked} & \emph{blocked} \\
+\code{KB.Ext5} & $\FRS$ $s = 16, t = 3$ & Thm~A & $148.08$b & $0.2571$ & $54.9$b & $299$ & $235.34$ ($-6.82$) & $6{,}505$ ($-741$) \\
+\textbf{\code{KB.Ext5}} & \textbf{$\FRS$ $s = 32, t = 5$} & \textbf{Thm~A} & $\mathbf{152.47}$\textbf{b} & $\mathbf{0.3061}$ & $\mathbf{67.5}$\textbf{b} & $\mathbf{243}$ & $\mathbf{229.69}$ ($\mathbf{-12.47}$) & $\mathbf{5{,}894}$ ($\mathbf{-1{,}352}$) \\
+\code{KB.Ext5} & $\FRS$ $s = 64, t = 7$ & Thm~A ($\eta$) & $154.85$b & $0.3480$ & $79.0$b & $208$ & $239.56$ ($-2.60$) & $5{,}483$ ($-1{,}763$) \\
+\midrule
+\code{KB.Ext6} ($185.93$b) & Plain-RS Johnson & $s = 1$ & $128+$ & $0.2929$ & $64.00$b & $256$ & $248.56$ (base) & $7{,}246$ (base) \\
+\code{KB.Ext6} & Plain-RS $72.00$b & $J = 2/3$ & $\approx 186$b & $0.3229$ & $72.00$b & $228$ & $239.92$ ($-8.64$) & $6{,}881$ ($-365$) \\
+\code{KB.Ext6} & $\FRS$ $s = 8, t = 2$ & Thm~B & $173.80$b & $0.2847$ & $61.9$b & $265$ & $233.72$ ($-14.84$) & $6{,}547$ ($-699$) \\
+\code{KB.Ext6} & $\FRS$ $s = 16, t = 3$ & Thm~B & $176.13$b & $0.3206$ & $71.4$b & $230$ & $225.31$ ($-23.25$) & $6{,}048$ ($-1{,}198$) \\
+\textbf{\code{KB.Ext6}} & \textbf{$\FRS$ $s = 32, t = 4$} & \textbf{Thm~B} & $\mathbf{179.03}$\textbf{b} & $\mathbf{0.3579}$ & $\mathbf{81.8}$\textbf{b} & $\mathbf{201}$ & $\mathbf{224.44}$ ($\mathbf{-24.12}$) & $\mathbf{5{,}647}$ ($\mathbf{-1{,}599}$) \\
+\code{KB.Ext6} & $\FRS$ $s = 64, t = 6$ & Thm~B & $185.19$b & $0.3916$ & $91.8$b & $179$ & $235.00$ ($-13.56$) & $5{,}335$ ($-1{,}911$) \\
+\midrule
+\code{BF64.Ext3} ($192.00$b) & Plain-RS Johnson & $s = 1$ & $128+$ & $0.2929$ & $64.00$b & $256$ & $249.56$ (base) & $7{,}246$ (base) \\
+\textbf{\code{BF64.Ext3}} & \textbf{$\AFRS$ $s = 16, t = 3$} & \textbf{Thm~B} & $\mathbf{176.13}$\textbf{b} & $\mathbf{0.3206}$ & $\mathbf{71.4}$\textbf{b} & $\mathbf{230}$ & $\mathbf{239.69}$ ($\mathbf{-9.87}$) & $\mathbf{6{,}048}$ ($\mathbf{-1{,}198}$) \\
+\code{BF64.Ext3} & $\AFRS$ $s = 32, t = 4$ & Thm~B & $179.03$b & $0.3579$ & $81.8$b & $201$ & $247.31$ ($-2.25$) & $5{,}647$ ($-1{,}599$) \\
+\code{BF64.Ext3} & $\AFRS$ $s = 64, t = 7$ & Thm~B & $189.63$b & $0.3917$ & $91.8$b & $179$ & $282.59$ ($+33.03$) & $5{,}335$ ($-1{,}911$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+  % Coordinate mapping: x in [0..10] for s in {1, 8, 16, 32, 64} -> positions 0.6, 2.8, 5.0, 7.2, 9.4
+  % y in [0..4.8] for KiB in [215..290] -> y = (KiB - 215) * 4.8 / 75 = (KiB - 215) * 0.064
+  \def\ymin{215}
+  \def\yscale{0.064}
+
+  % Axes
+  \draw[->, line width=0.65pt] (0, 0) -- (10.3, 0) node[right] {Round-0 fold width $s$};
+  \draw[->, line width=0.65pt] (0, 0) -- (0, 5.1) node[above] {Net deduplicated proof size (KiB)};
+
+  % Horizontal gridlines and y ticks
+  \foreach \kib in {220, 230, 240, 250, 260, 270, 280} {
+    \pgfmathsetmacro{\yy}{(\kib - \ymin)*\yscale}
+    \draw[black!15, line width=0.35pt] (0, \yy) -- (10.0, \yy);
+    \draw (0, \yy) -- (-0.1, \yy) node[left, font=\scriptsize] {\kib};
+  }
+
+  % x ticks
+  \foreach \xx/\lbl in {0.6/{$s=1$\\(Plain RS)}, 2.8/{$s=8$}, 5.0/{$s=16$}, 7.2/{$s=32$}, 9.4/{$s=64$}} {
+    \draw (\xx, 0) -- (\xx, -0.1);
+    \node[below=2pt, align=center, font=\scriptsize] at (\xx, -0.1) {\lbl};
+  }
+
+  % Plain-RS Johnson reference lines
+  \pgfmathsetmacro{\yExtSixJ}{(248.56 - \ymin)*\yscale}
+  \draw[black!55, dotted, line width=0.7pt] (0.6, \yExtSixJ) -- (10.0, \yExtSixJ)
+    node[right, font=\scriptsize, text=black!75] {\code{Ext6} Johnson ($248.56$)};
+
+  % Curve 1: KoalaBear.Ext6 (solid black, filled circles)
+  % s=1: 248.56, s=8: 233.72, s=16: 225.31, s=32: 224.44, s=64: 235.00
+  \draw[black, line width=1.05pt]
+    (0.6, {(248.56-\ymin)*\yscale}) --
+    (2.8, {(233.72-\ymin)*\yscale}) --
+    (5.0, {(225.31-\ymin)*\yscale}) --
+    (7.2, {(224.44-\ymin)*\yscale}) --
+    (9.4, {(235.00-\ymin)*\yscale});
+  \foreach \xx/\kib in {0.6/248.56, 2.8/233.72, 5.0/225.31, 7.2/224.44, 9.4/235.00} {
+    \fill[black] (\xx, {(\kib-\ymin)*\yscale}) circle (2.2pt);
+  }
+  \node[below=4pt, font=\scriptsize\bfseries, fill=white, inner sep=1pt] at (7.2, {(224.44-\ymin)*\yscale}) {\code{Ext6} opt: $224.44$};
+
+  % Curve 2: KoalaBear.Ext5 (dashed black, hollow squares)
+  % s=1: 242.16, s=16: 235.34, s=32: 229.69, s=64: 239.56
+  \draw[black!85, dashed, line width=0.95pt]
+    (0.6, {(242.16-\ymin)*\yscale}) --
+    (5.0, {(235.34-\ymin)*\yscale}) --
+    (7.2, {(229.69-\ymin)*\yscale}) --
+    (9.4, {(239.56-\ymin)*\yscale});
+  \foreach \xx/\kib in {0.6/242.16, 5.0/235.34, 7.2/229.69, 9.4/239.56} {
+    \filldraw[fill=white, draw=black, line width=0.7pt]
+      (\xx - 0.08, {(\kib-\ymin)*\yscale - 0.08}) rectangle (\xx + 0.08, {(\kib-\ymin)*\yscale + 0.08});
+  }
+  \node[above=6pt, font=\scriptsize\bfseries, fill=white, inner sep=1pt] at (7.2, {(229.69-\ymin)*\yscale}) {\code{Ext5} opt: $229.69$};
+
+  % Curve 3: BF64.Ext3 (dash-dotted charcoal, triangles)
+  % s=1: 249.56, s=16: 239.69, s=32: 247.31, s=64: 282.59
+  \draw[black!65, dash pattern=on 4pt off 2pt on 1pt off 2pt, line width=0.95pt]
+    (0.6, {(249.56-\ymin)*\yscale}) --
+    (5.0, {(239.69-\ymin)*\yscale}) --
+    (7.2, {(247.31-\ymin)*\yscale}) --
+    (9.4, {(282.59-\ymin)*\yscale});
+  \foreach \xx/\kib in {0.6/249.56, 5.0/239.69, 7.2/247.31, 9.4/282.59} {
+    \fill[black!70] (\xx, {(\kib-\ymin)*\yscale + 0.11}) -- (\xx - 0.09, {(\kib-\ymin)*\yscale - 0.07}) -- (\xx + 0.09, {(\kib-\ymin)*\yscale - 0.07}) -- cycle;
+  }
+  \node[above=7pt, font=\scriptsize\bfseries, fill=white, inner sep=1pt] at (5.0, {(239.69-\ymin)*\yscale}) {\code{BF64.Ext3} opt: $239.69$};
+  \node[left=5pt, font=\scriptsize, fill=white, inner sep=1pt] at (9.4, {(282.59-\ymin)*\yscale}) {$8$B leaf rise ($282.59$)};
+
+  % Legend (top-left clean box)
+  \node[draw=black!60, fill=white, inner sep=4pt, anchor=north west, font=\scriptsize, align=left] at (0.35, 4.92) {
+    \begin{tabular}{@{}l@{\;}l@{}}
+      \tikz\draw[black, line width=1.0pt] (0,0)--(0.45,0) node[midway, circle, fill=black, inner sep=1.2pt]{}; & \code{KoalaBear.Ext6} ($4$B base, Thm~B) \\
+      \tikz\draw[black!85, dashed, line width=0.9pt] (0,0)--(0.45,0) node[midway, rectangle, draw=black, fill=white, inner sep=1.5pt]{}; & \code{KoalaBear.Ext5} ($4$B base, Thm~A) \\
+      \tikz{\draw[black!65, dash pattern=on 4pt off 2pt on 1pt off 2pt, line width=0.9pt] (0,0)--(0.45,0); \fill[black!70] (0.225,0.08)--(0.15,-0.06)--(0.30,-0.06)--cycle;} & \code{BF64.Ext3} ($8$B base, Thm~B)
+    \end{tabular}
+  };
+\end{tikzpicture}
+\caption{U-shaped deduplicated Merkle Pareto curve for Round-0 $\FRS_s$-WHIR / $\AFRS_{s,x}$-STIR ($N = 2^{20}$, $\rho = 1/2$, $128$-bit zero-PoW). Shorter authentication paths and fewer queries drive proof size down to an exact optimum ($s = 32$ for $4$-byte \code{KoalaBear}; $s = 16$ for $8$-byte \code{BF64}) before base-field leaf width rises at $s = 64$.}
+\label{fig:pareto}
+\end{figure}
+
+Three engineering takeaways stand out from Table~\ref{tab:pareto-main} and the full multi-domain matrix in App.~\ref{app:certs-pareto}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Dropping \code{KoalaBear.Ext6} to \code{Ext5} at $128$-bit zero-PoW:} Because Theorem~A has $O(1/|K|)$ scaling, \code{KoalaBear.Ext5} ($154.94$ bits, completely blocked in plain-RS beyond-Johnson) unlocks across $N = 2^{20}, 2^{22}, 2^{24}$. At $s = 32, t = 5$, \code{Ext5} achieves $229.69$~KiB at $N = 2^{20}$, beating \code{Ext6} Johnson ($248.56$~KiB) by $18.87$~KiB and even \code{Ext6} $72.00$b ($239.92$~KiB) by $10.23$~KiB, while cutting verifier hashes by $1{,}352$, folded RAM by $16.7\%$, and prover extension multiplications by roughly $30\%$.
+  \item \textbf{Strongest net savings on \code{KoalaBear.Ext6} and \code{BF64.Ext3}:} On \code{KoalaBear.Ext6}, $s = 32, t = 4$ (Theorem~B) cuts proofs to $224.44$~KiB ($-24.12$~KiB at $2^{20}$, $-27.63$~KiB at $2^{22}$, $-31.07$~KiB at $2^{24}$) and removes the $N = 2^{24}$ budget cliff completely. On binary \code{BF64.Ext3}, $s = 16, t = 3$ cuts proofs to $239.69$~KiB ($-9.87$ to $-13.16$~KiB, $-1{,}198$ to $-1{,}303$ hashes).
+  \item \textbf{Honest $100$-bit trade-off on $8$-byte base fields:} At $100$-bit zero-PoW security (App.~\ref{app:certs-pareto}), Theorem~A unlocks \code{KoalaBear.Ext4} ($123.95$b) with net savings ($180.72$~KiB, $-9.81$~KiB, $-1{,}059$ hashes). On $8$-byte $128$-bit fields (\code{Goldilocks.Ext2} and \code{BF64.Ext2}), Theorem~A achieves beyond-Johnson radius ($0.3488$, cutting queries from $200$ to $162$) and saves verifier hashes, but $8$-byte base leaves cause a slight $+1.29$ to $+9.00$~KiB proof-size overhead unless moving to \code{BF64.Ext3}.
+\end{itemize}
+
+\subsection{Pure-Kernel Lean~4.36.0 Verification (\code{FRSKernel}, 11,972 LOC)}
+\label{sec:lean}
+
+To place \emph{every} positive theorem of both escapes beyond subtle indexing, malicious-prover, rational-descent, or characteristic-2 edge cases, we formalized the entire paper end-to-end from scratch in $11{,}972$ lines of zero-dependency Lean~4.36.0 ($11{,}879$ library LOC plus a $93$-line axiom audit covering $87$ exported declarations; pure \code{Init} only, no Mathlib, no ArkLib, zero \code{sorry}, zero custom axioms, zero \code{native\_decide}). This covers $100\%$ of both escapes: Round-0/1/2 malicious-prover base-field descent, exact $|\mathcal{R}(U_1, U_1)| = p^3$, Theorem~A ($O(1/|K|)$), Theorem~B ($O(N/|K|)$), FRI-coset separation, and \textbf{twenty-eight} zero-axiom concrete zkVM declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Architecture and verification audit of the unified zero-dependency Lean~4.36.0 \code{FRSKernel} library ($11{,}879$ library LOC plus $93$-line axiom audit $= 11{,}972$ LOC total). Every module passes \code{lake build} ($16$ jobs), \code{\#print axioms} ($87$ declarations), \code{leanchecker}, and \code{leanchecker-paranoid} with $0$ errors and $0$ warnings.}
+\label{tab:lean-arch}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l r l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module} & \textbf{LOC} & \textbf{Axioms} & \textbf{Formalized Theorems} \\
+\midrule
+\code{FRSKernel/Algebra.lean} & $837$ & Standard $3$ & Characteristic-free \code{KField K}, \code{finSum} algebra, constructive Gaussian elimination (\code{exists\us nonzero\us nullspace}), Ruffini root bound (\code{poly\us roots\us le\us deg}). \\
+\code{FRSKernel/FRSInterpolation.lean} & $1{,}592$ & Standard $3$ & Shift-chain \code{FRSCode K}, \code{frs\us curve\us interpolation\us exists}, \code{frs\us agreeing\us satisfies\us recurrence}, \code{frs\us subspace\us decomposition} ($\le t - 1$), \code{fri\us coset\us kernel\us blowup} (\code{[propext, Quot.sound]}). \\
+\code{FRSKernel/LinearMCAReduction.lean} & $1{,}310$ & Standard $3$ & Constructive left inverse, finite double-counting, full-rank $m$-tuple lower bound, \code{frs\us constant\us operator\us mca} (Thm.~\ref{thm:thmA}), \code{theorem\us a\us soundness\us cert} and \code{theorem\us b\us soundness\us cert} (\code{[propext]}). \\
+\code{FRSKernel/ConcreteBounds.lean} & $206$ & \textbf{Zero axioms} & End-to-end bridge \code{certTheoremA\us implies\us mca\us soundness} + $11$ zero-axiom \code{decide} certificates (\code{KoalaBear.Ext4/5/6}, \code{BF64.Ext2/3}). \\
+\code{FRSKernel/BaseFieldDescent.lean} & $2{,}922$ & Standard $3$ / \textbf{Zero} & Characteristic-free \code{FieldExt F K}, Round-0 descent (\code{base\us field\us descent\us rs}, \code{round0\us bad\us challenges\us le\us p}), exact \code{ratioSet\us U1\us exact\us card\us eq\us p\us cube} ($= p^3$), general \code{ratioSet\us self\us card\us le}, free sibling-check malicious-prover soundness (\code{theorem\us f1b\us c\us round1\us malicious\us soundness}, \code{theorem\us f1b\us c\us two\us round\us end\us to\us end}, \code{theorem\us f1b\us c\us three\us round\us end\us to\us end}), and $4$ zero-axiom \code{Ext4/5/6/8} certificates. \\
+\code{FRSKernel/TheoremBMCA.lean} & $5{,}006$ & Standard $3$ / \textbf{Zero} & Characteristic-free \code{CRing}/\code{KPoly}, char-2-safe \code{det\us eq\us cols} and \code{cramer\us adj\us mul}, \code{exists\us nonzero\us minor\us of\us full\us col\us rank}, Lagrange descent \code{rational\us agreeing\us implies\us poly\us curve}, $K[Z]$ interpolation and pole-cleared back-substitution, \code{frs\us linear\us operator\us mca\us theorem\us b} (Thm.~\ref{thm:thmB}), \code{certTheoremB\us implies\us mca\us soundness}, and $13$ zero-axiom certificates/rate checks. \\
+\code{FRSKernel.lean} + \code{AxiomAudit.lean} & $6 + 93$ & Audit & Root exports and transitive \code{\#print axioms} verification harness across all $87$ audited declarations. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All abstract algebraic theorems depend strictly on Lean's three standard logical axioms \code{[propext, Classical.choice, Quot.sound]} (with four core ratio-set/sibling-rejection equivalences using \textbf{zero axioms}, \code{fri\_coset\_kernel\_blowup} using \code{[propext, Quot.sound]}, and parity-check / arithmetic soundness reductions using \code{[propext]}), while all \textbf{twenty-eight} concrete zkVM declarations depend on \textbf{zero axioms} (\code{[]}). Headline zero-axiom certificates (full tables in App.~\ref{app:certs-pareto}) include:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \code{cert\us koalaExt4\us baseFieldDescent}, \code{cert\us koalaExt5\us baseFieldDescent}, \code{cert\us koalaExt6\us baseFieldDescent}, and \code{cert\us koalaExt8\us threeRound\us baseFieldDescent}: four zero-axiom certificates linked end-to-end to malicious-prover Round-0/1/2 FRI soundness, certifying $92.97$b (Round~1 on \code{Ext6}), $61.98$b (\code{Ext5}), $30.99$b (\code{Ext4}), and $30.99$b across three full rounds on \code{Ext8}.
+  \item \code{cert\us koalaExt5\us N20\us s32\us t5\us 128b} and \code{cert\us koalaExt5\us N24\us s32\us t5\us 128b}: end-to-end Theorem~A unlock of \code{KoalaBear.Ext5} at $128$-bit zero-PoW across $N = 2^{20}$ and $N = 2^{24}$ ($229.69$~KiB, eliminating the plain-RS budget cliff), plus \code{cert\us koalaExt5\us N20\us s64\us t7\us 128b} ($\delta = 0.3480 > 0.3229$, beating plain-RS $72.00$b on \code{Ext5} itself).
+  \item \code{cert\us bf64Ext3\us N21\us s64\us t8\us 128b\us thmA} and \code{cert\us thmB\us bf64\us ext3\us s128\us t8\us 99b}: end-to-end Theorem~A and Theorem~B instantiations on literal characteristic-2 \code{BF64.Ext3} ($N = 2^{21}$), certifying $\delta = 0.3509$ ($79.80$b, $+15.16$b above the $64.64$-bit char-2 wall) and $\delta = 0.4168$ ($99.58$b, $+34.94$b above the wall, $q = 165$), alongside \code{cert\us thmB\us bf64\us ext3\us s46\us t5} ($87.19$b on literal max $x^i$-disjoint $\AFRS_{46}$).
+  \item \code{cert\us thmB\us koala\us ext6\us s32\us t4}, \code{cert\us thmB\us koala\us ext6\us N24\us s32\us t4}, and \code{cert\us thmB\us koala\us ext5\us s32\us t4\us 100b}: end-to-end Theorem~B certifications of the Table~\ref{tab:pareto-main} Pareto optima ($224.44$~KiB at $N = 2^{20}$ and $325.84$~KiB at $N = 2^{24}$ on \code{KoalaBear.Ext6} at $128$b zero-PoW; $176.19$~KiB on \code{KoalaBear.Ext5} at $100$b zero-PoW).
+\end{itemize}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Why Plain Reed-Solomon Hits the Local-Derivative Wall}
+\label{sec:wall}
+% =============================================================================
+
+A natural question remains: why not stay with plain Reed-Solomon codes ($s = 1$) on structured domains $H_N$ and $V_d$ and simply prove tighter beyond-Johnson bounds directly? In our companion paper~\cite{Paper2}, we carry out a systematic algebraic, differential-geometric, and computational audit across twenty-seven distinct proof strategies for plain Reed-Solomon proximity past the Johnson bound. We summarize the four structural barriers here so the motivation for escaping via Sections~\ref{sec:descent} and~\ref{sec:frs} is transparent and self-contained.
+
+\paragraph{1. Explicit post-$0.625$ list-decoding witnesses and fixed-margin exponential lines.}
+Even inside the regime $\alpha \in (0.625, 0.7071)$ on literal zkVM domains, structured subgroups $H_N$ and subspaces $V_d$ admit explicit $O(1)$ list-decoding clusters with zero generic-domain analogue. Companion Paper~II constructs explicit twisted coset lifts giving $L = 9$ distinct codewords on literal KoalaBear $H_{18}$ at $69.19$ bits, $L = 12$ codewords on literal \code{BF64} at $65.17$ bits (and $L = 315$ at $86.794$ bits), as well as multiplicative-coset witnesses with $L = 4$ on \code{BF64} at $\alpha = 0.7000$, and proves a $2$-adic folding equivalence connecting FRI folding rounds directly back to the Johnson geometry. At fixed margin $r = A - K \ge 2$, a twisted capacity-lifting line on $H_N$ pushes $B_p^{\mathrm{non\text{-}CA}}$ exponentially to $2^{\Omega(N/r)}$ ($\approx 249.5\text{M} > 14.87\, N^{r+1}$ on $H_{64}$ at $r = 3$), while the continuous $e$-secant variety $\mathrm{Sec}_e(v_{M-1}(\mathbb{P}^1))$ fills $\mathbb{P}^{M-1}$ for all $\alpha \le 0.75$, blocking continuous secant-pencil Bezout bounds.
+
+\paragraph{2. Characteristic-2 canonical 4-square collapse and the surviving degree-5 obstruction.}
+In characteristic~$2$, the first derivative kernel $\ker(D_1)$ is generated by $X^2$, $Y^2$, and the invariant $U_0 = Y + X S$ ($S = Y'$). Companion Paper~II proves a canonical symmetric-square elimination theorem on \code{BF64} ($V_{21}$) that closes every higher-degree prime factor ($k_i \in \{3, 4, 5, 6\}$) and every $S$-independent stratum through $66.83$ bits, isolating a \emph{single} surviving degree-5 differential surface $P_0(X, Y) + P_1(X, Y) S = 0$. Direct testing in exact $\F_{2^{16}}$ and $\F_{2^8}$ arithmetic then demonstrates that one-pole and two-pole residue methods suffer exact pole-order cancellation (falling $1{,}098\times$ to $2{,}200\times$ short of the grid deficit), sloped polygon boxes telescope to the same threshold, rational $S$-elimination loses $11\%$ to $20\%$ efficiency, and even a new characteristic-2 Hasse symbolic-power theorem shifts the moving-line grid balance strictly negative.
+
+\paragraph{3. Prime-field codimension-2 jet elimination and higher-order prolongation barriers.}
+Over prime fields, Companion Paper~II develops pure-kernel Lean~4.36.0 formalizations of linear Hasse differential-equation bounds and codimension-2 symbolic-power jet elimination ($3{,}978$ lines across three zero-sorry, standard-axiom modules, audited by \code{\#print axioms}). These tools resolve linear differential obstructions and eliminate codimension-2 jet strata cleanly up to $71.65$ bits at order~$3$ and across all $53/53$ order-$4$ strata at $72.00$ bits. Yet closing the remaining nonlinear order-$3$ static-ODE stratum hits sharp algebraic walls: higher-order prolongation boxes ($r = 4$ to $20$) fail symbolic-power exclusion by a constant factor ($< 0.692\times$), non-principal ideals break quotient additivity via site cancellation ($20/20$ in $\F_{1009}$), solution-restricted evaluation rank fails already at degree $3$, and bivariate base-point perturbation collapses to order $0$.
+
+\paragraph{4. Global matroid, combinatorial, and monodromy barriers.}
+Finally, global methods that avoid local derivatives altogether meet equally sharp walls on explicit domains $H_N$ and $V_d$:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Derandomizing generic-domain matroid proofs~\cite{BGM23,AGL24}:} A one-parameter coset-degeneration theorem collapses all $N$ generic evaluation variables to a single variable $t$ ($750/750$ full-rank trials), yet non-tight tuples define irreducible higher-degree hypersurfaces whose univariate specialization still vanishes at deterministic domain generators (explicit pair-free drops on \code{BF64} $V_4 = \F_{16}$ at $\alpha = 0.6875$; spiked two-pole cyclotomic roots $t^2 - \omega_{16}^2$ on KoalaBear $H_{16}$ surviving $H_8$-equivariance).
+  \item \emph{Combinatorial regularity and Berlekamp-Massey camouflage:} Combinatorial regularity thresholds miss $H_{18}$ by a factor of $2^{13{,}718}\times$, while balanced-disguise witnesses saturate full Sylvester rank and exhibit random-Sidon additive and multiplicative energies.
+  \item \emph{Global monodromy and Hurwitz genus:} While the canonical Hankel splitting cover shatters at $e = 2$ on $H_N$ (monodromy $(\Z/2)^{N/2 - 1}$ versus $S_{N-1}$), at every $e \ge 3, r \ge 2$ the cover on $H_N$ is geometrically irreducible with the \emph{exact same} Hurwitz genus and full symmetric monodromy $S_{\binom{N-r}{e-r}}$ as a random domain, with fiber degree $\binom{N-r}{e-r}$ exploding to $2^{161{,}813}$ on $H_{18}$ at $76.00$ bits.
+  \item \emph{Error-tolerant shift-chain, Kronecker pencil, line-polarization, hidden-shift, and binary subfield walls:} A five-line Fubini proof establishes a Universal Multivariate Johnson Barrier across all graded error-tolerant shift-chain schedules; the Kronecker canonical form of the Hankel syndrome pencil stays generic on both $2$D-kernel and $3$-coset $H_{N/3}$ lines; bivariate line-polarization hits maximal codeword span $s_{\mathrm{cw}} = K = 8$ on $\F_{97}$ $H_{16}$; derivative-free Shift-Casoratians suffer degree overflow $\approx (m/2) N > N$ ($m \ge 3$) while hidden-shift approaches incur non-locality decay ($\alpha^{k+1}$ on $H_N$, doubly exponential $\alpha^{2^k}$ in characteristic~$2$ on $V_d$); and on literal \code{BF64}, standard $V_{21}^{\mathrm{std}}$ avoids subfield collisions whereas trace-orthogonal pullbacks $V_{21}^* = Z_W^{-1}(\F_{2^c})$ admit explicit post-$0.625$ lists ($L = 134$ at $0.6333$, $L = 48$ at $0.6765$, and globally optimal $L = 11$ at $0.7000$ over $\F_{16}^{15}$).
+\end{itemize}
+
+\paragraph{The architectural takeaway.}
+Closing the full-rank plain-RS gap past the Johnson bound on explicit $H_N$ and $V_d$ remains a deep open problem in algebraic coding theory. Fortunately, practical zkVMs do not have to wait for it. Unmodified prime-field provers already achieve unconditional Singleton-capacity soundness through Round~1 via base-field descent (Sec.~\ref{sec:descent}), and a single Round-0 leaf-packing switch to shift-chain $\FRS_{s,\omega}$ or $\AFRS_{s,x}$ inside WHIR/STIR escapes the local-derivative wall entirely across prime and binary fields with machine-checked $O(1/|K|)$ guarantees (Secs.~\ref{sec:frs} and~\ref{sec:engineering}).
+
+\FloatBarrier
+\appendix
+
+% =============================================================================
+\section{Complete Self-Contained Proofs of Theorems~A and~B}
+\label{app:frs-proofs}
+% =============================================================================
+
+\subsection{Full Five-Step Proof of Theorem~\ref{thm:thmA} (Theorem~A, \texorpdfstring{$D_Z = 0$}{DZ = 0})}
+\label{app:thmA-proof}
+
+We present the exact proof formalized in \code{FRSKernel/FRSInterpolation.lean} and \code{FRSKernel/\allowbreak LinearMCAReduction.lean}. Every step works over an arbitrary commutative field $K$ with zero characteristic assumptions.
+
+\begin{proof}[Proof of Theorem~\ref{thm:thmA}]
+Write $u_\ell = ((u_{\ell, j, i})_{0 \le i < s})_{0 \le j < M} \in (K^s)^M$ for each $\ell \in \{0, \dots, d\}$.
+
+\paragraph{Step~1 (Shared constant-operator interpolation).}
+Consider polynomial tuples $(A_{0,0}, \dots, A_{0,d})$ with $A_{0,\ell} \in K[X]_{< D + k}$ ($0 \le \ell \le d$) and $(A_1, \dots, A_t)$ with $A_i \in K[X]_{\le D}$ ($1 \le i \le t$). The total number of $K$-coefficients is $(d + 1)(D + k) + t(D + 1)$. Impose the homogeneous $K$-linear vanishing constraints across all $\ell \in \{0, \dots, d\}$, $j \in \{0, \dots, M - 1\}$, and window shifts $a \in \{0, \dots, s - t\}$:
+\begin{equation}
+\label{eq:app-interp}
+  A_{0,\ell}(\omega^a \alpha_j) + \sum_{i=1}^t A_i(\omega^a \alpha_j) \, u_{\ell, j, a + i - 1} \;=\; 0.
+\end{equation}
+There are $(d + 1) M (s - t + 1)$ equations. By~\eqref{eq:thmA-cond}, the system is strictly underdetermined, so Gaussian elimination produces a nonzero solution $(A_{0,0}, \dots, A_{0,d}, A_1, \dots, A_t)$.
+
+We claim that $(A_1, \dots, A_t) \ne (0, \dots, 0)$. Indeed, if $A_1 = \dots = A_t = 0$, then~\eqref{eq:app-interp} forces every $A_{0,\ell}$ to vanish at the $M (s - t + 1)$ pairwise distinct points $\{\omega^a \alpha_j : 0 \le j < M,\; 0 \le a \le s - t\}$. Since $\deg A_{0,\ell} < D + k \le A (s - t + 1) \le M (s - t + 1)$, the univariate root bound forces $A_{0,\ell} \equiv 0$ for every $\ell$, contradicting non-triviality.
+
+\paragraph{Step~2 (Functional recurrence for every agreeing codeword).}
+Define the curve polynomial $A_0(r, X) := \sum_{\ell = 0}^d r^\ell A_{0,\ell}(X)$. Suppose $r \in K$ and $f_r \in K[X]_{< k}$ agrees with $u(r)$ on a set $S_r \subseteq \{0, \dots, M - 1\}$ of size $|S_r| \ge A$. Define
+\[
+  R_r(X) \;:=\; A_0(r, X) + \sum_{i=1}^t A_i(X) \, f_r(\omega^{i-1} X) \;\in\; K[X].
+\]
+For every $j \in S_r$ and $a \in \{0, \dots, s - t\}$, block agreement implies $f_r(\omega^{a + i - 1} \alpha_j) = u(r)_{j, a + i - 1} = \sum_{\ell = 0}^d r^\ell u_{\ell, j, a + i - 1}$ for all $i = 1, \dots, t$. Taking the $\sum_{\ell=0}^d r^\ell$-linear combination of~\eqref{eq:app-interp} gives $R_r(\omega^a \alpha_j) = 0$ at $A (s - t + 1)$ distinct points. Because $\deg R_r < D + k \le A (s - t + 1)$, we conclude $R_r(X) \equiv 0$ identically in $K[X]$.
+
+\paragraph{Step~3 (Lower-triangular $\dim \le t - 1$ decomposition with zero $Z$-denominators).}
+Since $(A_1, \dots, A_t) \ne 0$, let $e_0 \ge 0$ be the smallest exponent such that at least one $A_i$ has a nonzero $X^{e_0}$-coefficient, and set
+\[
+  B(W) \;:=\; \sum_{i=1}^t A_i[e_0] \, W^{i - 1} \;\in\; K[W] \setminus \{0\}, \qquad \deg B \le t - 1.
+\]
+If there exists $n < e_0$ such that $A_{0,\ell}[n] \ne 0$ for some $\ell$, then comparing the $X^n$-coefficient of $R_r(X) \equiv 0$ forces the nonzero degree-$\le d$ polynomial $\sum_{\ell=0}^d A_{0,\ell}[n] \, r^\ell = 0$, giving $|G| \le d$ immediately and making~\eqref{eq:thmA-bound} trivial since $(A - \lfloor(k-1)/s\rfloor)^{t-1}(A - A_{\mathrm{CA}} + 1) \le M^t$.
+
+Assume therefore that $A_{0,\ell}[n] = 0$ for all $n < e_0$ and all $\ell$. Define the free-index set
+\[
+  Z_B \;:=\; \bigl\{\, j \in \{0, \dots, k - 1\} \;:\; B(\omega^j) = 0 \,\bigr\}, \qquad m := |Z_B|.
+\]
+Because $\ord(\omega) \ge k$, the $k$ elements $\omega^0, \dots, \omega^{k-1} \in K^*$ are pairwise distinct, so $m \le \deg B \le t - 1$. Writing $f_r(X) = \sum_{j=0}^{k-1} f_{r, j} X^j$ and reading the $X^{e_0 + j}$-coefficient of $R_r(X) \equiv 0$ gives, for every $j \in \{0, \dots, k - 1\}$,
+\[
+  B(\omega^j) \, f_{r, j} \;=\; -A_0(r, X)[e_0 + j] - \sum_{p = 0}^{j - 1} \left(\sum_{i=1}^t A_i[e_0 + j - p] \, \omega^{(i-1)p}\right) f_{r, p}.
+\]
+Whenever $j \notin Z_B$, $B(\omega^j) \in K^*$ is an invertible \emph{constant} independent of $r$. Lower-triangular induction on $j = 0, \dots, k - 1$ yields a degree-$\le d$ polynomial curve $F_0(Z, X) = \sum_{\ell=0}^d Z^\ell F_{0,\ell}(X)$ ($F_{0,\ell} \in K[X]_{< k}$) and $m$ polynomials $H_1(X), \dots, H_m(X) \in K[X]_{< k}$ (independent of $Z$!) such that:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item $H_\nu$ has coefficient $1$ at the $\nu$-th element of $Z_B$ and $0$ at all other elements of $Z_B$ (hence $H_1, \dots, H_m$ are $K$-linearly independent), and
+  \item every agreeing $f_r$ lies in the affine subspace $F_0(r, X) + \spn_K(H_1, \dots, H_m)$:
+  \[
+    f_r(X) \;=\; F_0(r, X) + \sum_{\nu = 1}^m c_\nu(r) H_\nu(X) \qquad (c(r) \in K^m).
+  \]
+\end{enumerate}
+
+\paragraph{Step~4 (Full-rank $m$-tuple lower bound).}
+For any ordered $m$-tuple of blocks $T = (j_1, \dots, j_m) \in \{0, \dots, M - 1\}^m$, let $E_T \in K^{(m s) \times m}$ be the block evaluation matrix whose $\nu$-th column stacks $\Enc(H_\nu)_{j_1}, \dots, \Enc(H_\nu)_{j_m}$. We claim that for every subset $S \subseteq \{0, \dots, M - 1\}$ of size $|S| \ge A$, the number of tuples $T \in S^m$ with $\rank(E_T) = m$ is at least $(A - \lfloor(k-1)/s\rfloor)^m$.
+
+We prove by induction on $q = 0, 1, \dots, m$ that there are at least $(|S| - \lfloor(k-1)/s\rfloor)^q$ ordered $q$-tuples $(j_1, \dots, j_q) \in S^q$ whose stacked evaluation matrix $E_{(j_1, \dots, j_q)} \in K^{(q s) \times m}$ has rank at least $q$. The base case $q = 0$ is $1 \ge 1$. Given $(j_1, \dots, j_{q-1})$ of rank $r' \ge q - 1$, if $r' \ge q$ then every $j_q \in S$ keeps rank $\ge q$. If $r' = q - 1 < m$, pick a nonzero vector $v \in \ker(E_{(j_1, \dots, j_{q-1})}) \subset K^m$, and set $h^*(X) := \sum_{\nu=1}^m v_\nu H_\nu(X) \in K[X]_{< k}$. Since $H_1, \dots, H_m$ are linearly independent, $h^* \ne 0$, so $h^*$ has at most $k - 1$ roots in $K$. Any block $j$ on which $\Enc(h^*)_j = 0$ contributes $s$ distinct roots of $h^*$, so at most $\lfloor (k - 1)/s \rfloor$ blocks in $S$ vanish on $h^*$. Every remaining $j_q \in S$ (at least $|S| - \lfloor(k-1)/s\rfloor$ choices) satisfies $\Enc(h^*)_{j_q} \ne 0$, strictly increasing the rank to $\ge q$. Setting $q = m$ gives the claim.
+
+\paragraph{Step~5 (Constructive left inverse and double-counting).}
+Fix any ordered tuple $T \in \{0, \dots, M - 1\}^m$ with $\rank(E_T) = m$. By linear algebra over $K$, $E_T$ admits a $Z$-independent left inverse $B_T \in K^{m \times (m s)}$ satisfying $B_T E_T = I_m$. Define the $m$-vector of degree-$\le d$ polynomials
+\[
+  c^{(T)}(Z) \;:=\; B_T \bigl(u|_T(Z) - \Enc(F_0(Z))|_T\bigr) \;\in\; K[Z]_{\le d}^m,
+\]
+and the canonical candidate codeword curve $F^{(T)}(Z, X) := F_0(Z, X) + \sum_{\nu=1}^m c^{(T)}_\nu(Z) H_\nu(X)$ of $Z$-degree $\le d$. If $r \in G$ has $T \in S_r^m$, then evaluating $f_r = F_0(r) + \sum_\nu c_\nu(r) H_\nu$ on $T$ gives $E_T c(r) = u(r)|_T - \Enc(F_0(r))|_T$; multiplying on the left by $B_T$ forces $c(r) = c^{(T)}(r)$ and hence $f_r = F^{(T)}(r)$.
+
+Now count triples $(r, T, j)$ with $r \in G$, $T \in S_r^m$ full-rank, and $j \in S_r \setminus S^*(F^{(T)})$:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Lower bound:} For every unexplained $r \in G$ and every full-rank $T \in S_r^m$, we have $f_r = F^{(T)}(r)$, so by the unexplained hypothesis $|S^*(F^{(T)})| < A_{\mathrm{CA}}$. Hence $|S_r \setminus S^*(F^{(T)})| \ge A - A_{\mathrm{CA}} + 1$. Combined with Step~4, the total count is at least $|G| \cdot (A - \lfloor(k-1)/s\rfloor)^m \cdot (A - A_{\mathrm{CA}} + 1)$.
+  \item \emph{Upper bound:} There are at most $M^{m + 1}$ pairs $(T, j)$ with $T$ full-rank and $j \notin S^*(F^{(T)})$. For each such pair, there exists a coordinate $i \in \{0, \dots, s - 1\}$ on which the degree-$\le d$ polynomial $P_{T, j, i}(Z) := F^{(T)}(Z, \omega^i \alpha_j) - u(Z)_{j, i}$ is not identically zero. Every $r \in G$ counted for $(T, j)$ satisfies $P_{T, j, i}(r) = 0$, giving at most $d$ values of $r$ per pair $(T, j)$.
+\end{itemize}
+Hence $|G| \cdot (A - \lfloor(k-1)/s\rfloor)^m \cdot (A - A_{\mathrm{CA}} + 1) \le M^{m + 1} d$. Multiplying both sides by $(A - \lfloor(k-1)/s\rfloor)^{t - 1 - m} \le M^{t - 1 - m}$ (since $m \le t - 1$) yields~\eqref{eq:thmA-bound}.
+\end{proof}
+
+\subsection{Full Proof of Theorem~\ref{thm:thmB} (Theorem~B, \texorpdfstring{$D_Z \ge 1$}{DZ >= 1})}
+\label{app:thmB-proof}
+
+We present the exact proof formalized end-to-end in \code{FRSKernel/TheoremBMCA.lean} ($5{,}006$ LOC, zero dependencies, valid over arbitrary characteristic including characteristic~$2$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:thmB}]
+We adapt the five-step blueprint over the univariate polynomial ring $K[Z]$ while preventing quadratic $Z$-degree blowup.
+
+\paragraph{Step~1 ($K[Z]$-interpolation).}
+Seek $A_0(Z, X)$ of $X$-degree $< D + k$ and $Z$-degree $\le D_Z + d$, and $A_1(Z, X), \dots, A_t(Z, X)$ of $X$-degree $\le D$ and $Z$-degree $\le D_Z$, satisfying
+\[
+  A_0(Z, \omega^a \alpha_j) + \sum_{i=1}^t A_i(Z, \omega^a \alpha_j) \, u(Z)_{j, a + i - 1} \;\equiv\; 0 \quad \text{in } K[Z]
+\]
+for all $0 \le j < M$ and $0 \le a \le s - t$. Each window produces a polynomial in $Z$ of degree $\le D_Z + d$, giving $R (D_Z + d + 1)$ linear constraints over $K$, where $R = M(s - t + 1)$. The number of $K$-unknowns is $(D + k)(D_Z + d + 1) + t(D + 1)(D_Z + 1)$. Their difference equals
+\[
+  \Delta (D_Z + 1) - d (R - D - k) \;>\; 0
+\]
+by~\eqref{eq:thmB-cond}, guaranteeing a nonzero solution with $(A_1, \dots, A_t) \ne 0$ (again by $D + k \le R$).
+
+\paragraph{Step~2 (Cleared-numerator lower-triangular induction: linear $Z$-degree!).}
+Let $e_0$ be the smallest $X$-degree appearing in $(A_1(Z, X), \dots, A_t(Z, X))$ and set $B(Z, W) := \sum_{i=1}^t A_i[e_0](Z) W^{i-1} \in K[Z][W] \setminus \{0\}$. Define $I_{\mathrm{free}} := \{j < k : B(Z, \omega^j) \equiv 0 \text{ in } K[Z]\}$ ($m := |I_{\mathrm{free}}| \le t - 1$), and define the partial product denominators
+\[
+  P_e(Z) \;:=\; \prod_{\substack{0 \le j \le e \\ j \notin I_{\mathrm{free}}}} B(Z, \omega^j) \;\in\; K[Z] \setminus \{0\}, \qquad P(Z) := P_{k - 1}(Z).
+\]
+Notice $\deg_Z P_e \le (e + 1 - |I_{\mathrm{free}} \cap [0, e]|) D_Z$, so $\deg_Z P \le (k - m) D_Z$. If any $n < e_0$ has $A_0(Z, X)[n] \not\equiv 0$, then $|G| \le D_Z + d$ immediately. Otherwise, solving the $X^{e_0 + e}$-coefficient recurrence over the fraction field $K(Z)$ gives $f_e(Z) = N_e(Z) / P_e(Z)$ (with $P_{-1} = 1$). Multiplying the $e$-th recurrence by $P_{e - 1}(Z)$ yields
+\[
+  P_e(Z) \, f_e(Z) \;=\; -P_{e-1}(Z) A_0[e_0 + e](Z) - \sum_{p = 0}^{e - 1} \frac{P_{e-1}(Z)}{P_p(Z)} \left(\sum_{i=1}^t A_i[e_0 + e - p](Z) \omega^{(i-1)p}\right) \bigl(P_p(Z) f_p(Z)\bigr).
+\]
+Every ratio $P_{e-1}(Z) / P_p(Z)$ is a polynomial in $K[Z]$ of degree $\deg_Z P_{e-1} - \deg_Z P_p$. By induction on $e$, the cleared numerators satisfy exact linear $Z$-degree bounds with \emph{zero quadratic blowup}:
+\[
+  \deg_Z\bigl(\widetilde{F}_0(Z, X)\bigr) \;\le\; (k - m) D_Z + d, \qquad
+  \deg_Z\bigl(\widetilde{H}_\nu(Z, X)\bigr) \;\le\; (k - m) D_Z \quad (1 \le \nu \le m),
+\]
+where $\widetilde{F}_0 = P(Z) F_0 \in K[Z, X]$ and $\widetilde{H}_\nu = P(Z) H_\nu \in K[Z, X]$.
+
+\paragraph{Step~3 (Adjugate pole-clearing and exact double-counting).}
+Partition $G = G_{\mathrm{deg}} \sqcup G_{\mathrm{reg}}$, where $G_{\mathrm{deg}} := \{r \in G : P(r) = 0\}$ satisfies $|G_{\mathrm{deg}}| \le \deg_Z P \le (k - m) D_Z$. For every $r \in G_{\mathrm{reg}}$, $P(r) \ne 0$, so the specialization $H_\nu(r, X) = \widetilde{H}_\nu(r, X) / P(r)$ ($1 \le \nu \le m$) remains $K$-linearly independent (having the identity matrix on $I_{\mathrm{free}}$) and contains $f_r \in F_0(r) + \spn_K(H_1(r), \dots, H_m(r))$.
+
+By Step~4 of Theorem~\ref{thm:thmA}, each $r \in G_{\mathrm{reg}}$ has at least $(A - \lfloor(k-1)/s\rfloor)^m$ full-rank $m$-tuples $T \in S_r^m$ where $E_T(r)$ has rank $m$. Select a fixed $m \times m$ row subset $I_T$ of $E_T(Z)$ whose minor $\Delta_T(Z) := \det(\widetilde{E}_{T, I_T}(Z)) \in K[Z]$ (with cleared entries in $\widetilde{H}_\nu$) is nonzero at $r$, and set $\widetilde{c}^{(T)}(Z) := \adj(\widetilde{E}_{T, I_T}(Z)) \bigl(P(Z) u|_{I_T}(Z) - \Enc(\widetilde{F}_0)|_{I_T}(Z)\bigr)$. Then
+\[
+  \deg_Z \Delta_T \;\le\; m (k - m) D_Z, \qquad
+  \deg_Z \widetilde{c}^{(T)} \;\le\; m (k - m) D_Z + d.
+\]
+Two cases arise for each full-rank $(r, T)$:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Singular minor ($\Delta_T(r) = 0$):} This happens only if $E_T(Z)$ over $K(Z)$ has rank $m$ yet the chosen $m \times m$ minor drops at $r$, which holds for at most $\deg_Z \Delta_T \le (t - 1)(k D_Z + d)$ values of $r$ per tuple $T$ (summed over all $M^m$ tuples).
+  \item \emph{Nonsingular minor ($\Delta_T(r) \ne 0$):} Here $F^{(T)}(Z) := F_0(Z) + \Delta_T(Z)^{-1} \sum_\nu \widetilde{c}^{(T)}_\nu(Z) H_\nu(Z)$ specializes cleanly to $f_r$ at $r$. By the unexplained hypothesis, at least $A - A_{\mathrm{CA}} + 1$ blocks $j \in S_r \setminus S^*(F^{(T)})$ exist. On each such block, the cleared discrepancy $P(Z) \Delta_T(Z) (F^{(T)}(Z) - u(Z))_j$ has $Z$-degree at most $(m + 1)(k - m) D_Z + d \le t (k D_Z + d)$, and thus vanishes for at most $t (k D_Z + d)$ values of $r$.
+\end{enumerate}
+Summing both contributions over $(r, T)$ and dividing by $(A - \lfloor(k-1)/s\rfloor)^m$, then adding $|G_{\mathrm{deg}}| \le k D_Z + d$ and using $m \le t - 1$, yields~\eqref{eq:thmB-bound}.
+\end{proof}
+
+\begin{remark}[Three mathematical refinements caught and closed by Lean~4 formalization]
+\label{rem:thmB-lean-catches}
+Formalizing Theorem~\ref{thm:thmB} from scratch in pure-kernel Lean~4.36.0 (\code{FRSKernel/TheoremBMCA.lean}) surfaced and resolved three genuine algebraic subtleties that are easy to overlook on paper:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Lagrange polynomiality descent ($k \le A_{\mathrm{CA}} s$):} Cramer's rule over $K[Z]$ produces a \emph{rational} curve $F^{(T)}(Z, X) = N^{(T)}(Z, X) / D^{(T)}(Z)$ agreeing with the degree-$\le d$ polynomial curve $u(Z)$ on a block subset $S^*(F^{(T)})$ of size $\ge A_{\mathrm{CA}}$. Proving that $D^{(T)}(Z)$ divides $N^{(T)}(Z, X)$ cleanly in $K[Z][X]$ so $F^{(T)}$ is a genuine polynomial curve in $K[Z]_{\le d}[X]_{< k}$ requires interpolating on $k$ distinct coordinates inside $S^*(F^{(T)})$ via $K$-constant Lagrange basis polynomials (\code{rational\us agreeing\us implies\us poly\us curve}), which holds unconditionally whenever $k \le A_{\mathrm{CA}} s$. At zero proximity slack ($A_{\mathrm{CA}} = A$), this follows automatically from $D + k \le A(s - t + 1)$ (\code{certTheoremB\us zeroSlack\us implies\us mca\us soundness}); for nonzero-slack certificates ($A_{\mathrm{CA}} < A$), $k \le A_{\mathrm{CA}} s$ is verified with zero axioms.
+  \item \emph{Challenge-independent minor selector $I_T$:} Avoiding a combinatorial $\binom{m s}{m}$ union-bound blowup across the $M^m$ tuples $T$ requires selecting a single $r$-independent $m \times m$ row subset $I_T$ per full-rank tuple $T$ whose polynomial minor $\det(\widetilde{E}_{T, I_T})(Z)$ is nonzero in $K[Z]$ (\code{exists\us nonzero\us minor\us of\us full\us col\us rank}), preserving the exact $M^m$ and $M^{m + 1}$ counts in~\eqref{eq:thmB-bound}.
+  \item \emph{Characteristic-2-safe determinant alternation:} The standard proof that two equal columns force $\det = 0$ invokes $\det = -\det \Rightarrow 2\det = 0$, which fails in characteristic~$2$ (\code{BF64}). Proving duplicate-column vanishing directly via antisymmetric pairing (\code{det\us eq\us cols} and \code{cSum\us antisym\us zero}) over an arbitrary commutative ring \code{CRing R} without dividing by $2$ ensures \code{cramer\us adj\us mul} and Theorem~\ref{thm:thmB} hold identically in prime and binary fields.
+\end{enumerate}
+\end{remark}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Proofs and Finite-Field Verification of Base-Field Descent}
+\label{app:descent}
+% =============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:descent-limits}]
+\emph{Part~(1) (Universal lower bound on $B_p^{\mathrm{non\text{-}CA}}$):} Let $L_{\mathrm{2D}} = \lfloor (M - 2)/(r - 1) \rfloor$ and choose $L_{\mathrm{2D}}$ subsets $E_1, \dots, E_{L_{\mathrm{2D}}} \subset D$ of size $e + 1$ with pairwise overlaps $\le 2(e + 1) - M$. For each $E_i$, let $\Lambda_{E_i}(X) = \prod_{x \in E_i}(X - x)$, and form the Sylvester syndrome matrix $\widetilde{H}_{L_{\mathrm{2D}}} \in \F_p^{(L_{\mathrm{2D}}(r - 1)) \times M}$ whose $i$-th block consists of the $r - 1$ shifted coefficient rows of $X^t \Lambda_{E_i}(X)$ ($0 \le t < r - 1$). Since $L_{\mathrm{2D}}(r - 1) \le M - 2$, $\dim_{\F_p} \ker(\widetilde{H}_{L_{\mathrm{2D}}}) \ge 2$. Pick two generic linearly independent syndromes $\vec{s}(u_0), \vec{s}(v) \in \ker(\widetilde{H}_{L_{\mathrm{2D}}})$ and lift them to non-CA words $u_0, v \in \F_p^N$.
+
+For every $i \in \{1, \dots, L_{\mathrm{2D}}\}$ and every $x \in E_i$, set $E'_i := E_i \setminus \{x\}$ (size $e$, agreement set $S'_i = D \setminus E'_i$ of size $A$). Since $(X - x)\Lambda_{E'_i}(X) = \Lambda_{E_i}(X)$ annihilates both $\vec{s}(u_0)$ and $\vec{s}(v)$ across all $r - 1$ shifts, the $r$-entry syndrome vectors $H_{\mathrm{syn}}(E'_i)\vec{s}(u_0) = a_0 (1, x, \dots, x^{r-1})^\top$ and $H_{\mathrm{syn}}(E'_i)\vec{s}(v) = b_0 (1, x, \dots, x^{r-1})^\top$ are identically collinear. Generically $a_0 \ne 0$, so $c_{i, x} := -b_0 / a_0 \in \F_p$ satisfies $H_{S'_i}(v + c_{i, x} u_0) = 0$ with $H_{S'_i} u_0 \ne 0$. For $p \gg L_{\mathrm{2D}}(e + 1)$ the $L_{\mathrm{2D}}(e + 1)$ ratios $c_{i, x}$ are generically distinct, giving $B_p^{\mathrm{non\text{-}CA}}(v, u_0) \ge L_{\mathrm{2D}}(e + 1)$.
+
+\emph{Part~(2) (Unconditional $1\times$ line-slicing):} Fix any $\alpha \in \F_{p^m}^*$ and partition $\F_{p^m}$ into $p^{m-1}$ parallel $\F_p$-lines $L_{z_0} = \{z_0 + c \alpha : c \in \F_p\}$. Pick an $\F_p$-basis of $\F_{p^m}$ and expand $(u_0 + z_0 u_1)_b, (\alpha u_1)_b \in \F_p^N$ ($0 \le b < m$). If $z = z_0 + c \alpha \in L_{z_0}$ is bad with witness $S$, then $H_S(\alpha u_1) \ne 0$ (otherwise $H_S u_1 = 0$ and $H_S u_0 = 0$, giving CA), so there exists at least one coordinate $b$ with $H_S(\alpha u_1)_b \ne 0$ and $H_S((u_0 + z_0 u_1)_b + c (\alpha u_1)_b) = 0$. Hence $|Z_{\mathrm{bad}} \cap L_{z_0}| \le \sum_{b=0}^{m-1} B_p^{\mathrm{non\text{-}CA}}((u_0 + z_0 u_1)_b, (\alpha u_1)_b) \le m B_p^{\max}$. Averaging over all $p^{m-1}$ lines gives $\varepsilon_{\mathrm{Case\,3}} \le m \cdot B_p^{\max} / p = m \cdot \varepsilon_{\F_p}$.
+\end{proof}
+
+Table~\ref{tab:app-bp} summarizes our exact finite-field verification of Theorems~\ref{thm:round0} to~\ref{thm:descent-limits} across prime fields up to literal KoalaBear ($p = 2{,}130{,}706{,}433$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact finite-field verification of base-field descent, Round-1 malicious-prover FRI, Round-2 \code{Ext6} stratification, universal $B_p^{\mathrm{non\text{-}CA}}$ lower bounds, and Case-3 counterexamples.}
+\label{tab:app-bp}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l l r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Experiment} & \textbf{Field / Domain} & \textbf{Params} & \textbf{Measured} & \textbf{Exact Theoretical Match} \\
+\midrule
+Round-0 curve (Thm.~\ref{thm:round0}) & $\F_{7^3}$, all $D$ & $r = 1, 2$ & $0$ bad $z \notin \F_7$ & Exact match to $p / p^3 = 1/49$. \\
+Round-0 2-fold FRI & $\F_{17^2}$, $H_8 \to H_4$ & $A_{\mathrm{fold}} = 3$ & $0 / (98 \times 289)$ & Zero bad $z \notin \F_{17}$ at $r = 1$ capacity. \\
+Round-1 2-fold FRI (Thm.~\ref{thm:round1}) & $\F_{7^4}$, $N=6, k=3$ & $A = 4, r = 1$ & $0 / 40$ outside $\mathcal{R}$ & $|\mathcal{R}(U, U)| = 343 = 7^3$ exact; $\max |Z_{\mathrm{bad}}| = 15$. \\
+Round-1 sharpness & $\F_{7^3}$, $k_0 = k_1 = 2$ & $A = 4, r = 1$ & $342/342$ nonzero & $100\%$ saturation since $k_0 + k_1 = 4 > 3$. \\
+Malicious FRI sparse (Thm.~\ref{thm:malicious-fri}) & $\F_{13^4}$, $H_{12} \to H_3$ & $b_1 = 1, r_2 = 2$ & $0 / 20$ violations & Unmodified FRI holds across all $28{,}561$ challenges $z_1$. \\
+Malicious FRI break (Thm.~\ref{thm:malicious-fri}) & $\F_{13^4}$, $H_{12} \to H_3$ & $b_1 = 1, r_2 = 1$ & $20 / 20$ breaks & Single non-$U_1$ corruption breaks unmodified capacity FRI. \\
+Free sibling-$U_1$ check (Thm.~\ref{thm:malicious-fri}) & $\F_{13^4}$, $H_{12} \to H_3$ & $100\%$ malicious & $0 / (60 \times 28{,}561)$ & Exact zero violations; tight witness $|T_1|/6 = 3/6 \le 7/12$. \\
+Round-2 \code{Ext6} wall (Thm.~\ref{thm:malicious-fri}) & $\F_{5^6}$, $\F_{7^6}$ & $k = 4, m = 6$ & $\{2, 3, 4\}$ exact & $\{4: p-1,\; 3: p^3-p,\; 2: p^6-p^3\}$; $r=2$ hits generic $z^*=t^3$. \\
+\midrule
+$B_p^{\mathrm{non\text{-}CA}}$ scaling & $H_{16}$, $p = 37..2.13\mathrm{e}9$ & $\alpha = 0.6875$ & $18..21$ (flat in $p$) & Matches $L_{\mathrm{2D}}(e + 1) = 3 \cdot 6 = 18$; Sidon $E_+ / B^2 = 1.94$. \\
+$B_p^{\mathrm{non\text{-}CA}}$ scaling & $H_{32}$, KB $2.13\mathrm{e}9$ & $\alpha = 0.6563$ & $36$ & Exact match to $L_{\mathrm{2D}}(e + 1) = 3 \cdot 12 = 36$. \\
+$B_p^{\mathrm{non\text{-}CA}}$ boundary & $H_{16}$, KB $2.13\mathrm{e}9$ & $\alpha = 0.6250$ & $213$ ($13.3 N$) & $2$-pole $(A-1)$-list amplifies $5\times$ over $D_{\mathrm{rand}}$ ($44$). \\
+Case-3 line slicing & $\F_{17^2}$, $H_8$ & $r = 2$ & $\max = 2$ & Verified $\le 2 B_{17}^{\max} = 14$ on every line. \\
+Case-3 counterex.\ 1 & $\F_{109^2}$, $H_9$ & $A = 6, r = 2$ & $|Z_{\mathrm{bad}}| = 4$ & All 4 1D $B_{109} = 0$; $6.74\times$ above 2D product $|X_0||X_1|/q^2$. \\
+Case-3 counterex.\ 2 & $\F_{7^3}$, $N=7, k=3$ & $A = 5, r = 2$ & $|X_b|/q \approx 0.34$ & $r = 2 < m = 3$ forces $\F_7$-line saturation per set $S$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% =============================================================================
+\section{Full Lean~4.36.0 Certificate Suite and Multi-Domain Pareto Matrix}
+\label{app:certs-pareto}
+% =============================================================================
+
+Tables~\ref{tab:bfd-certs},~\ref{tab:all-certs}, and~\ref{tab:thmb-certs} list all twenty-eight zero-axiom pure-kernel declarations in \code{FRSKernel/}: four in \code{BaseFieldDescent.lean}, eleven in \code{ConcreteBounds.lean}, and thirteen in \code{TheoremBMCA.lean}, all verified by \code{lake build} ($16$ jobs), \code{\#print axioms} ($87$ declarations), \code{leanchecker}, and \code{leanchecker-paranoid}. Tables~\ref{tab:pareto-128} and~\ref{tab:pareto-100} report the complete Arch~1 deduplicated Merkle Pareto matrix across rates $\rho \in \{1/2, 1/4, 1/8\}$, domains $N \in \{2^{20}, 2^{22}, 2^{24}\}$, and $128$-bit / $100$-bit security ($0$-bit and $16$-bit PoW).
+
+\begin{table}[htbp]
+\centering
+\caption{All four zero-axiom Lean~4.36.0 malicious-prover Base-Field Descent certificates in \code{FRSKernel/\allowbreak BaseFieldDescent.lean} (\code{KoalaBear}, $p = 2{,}130{,}706{,}433$), linked end-to-end to bad-challenge bounds via \code{certTwoRound\us implies\us bad\us challenge\us bounds} and \code{certThreeRound\us implies\us bad\us challenge\us bounds}.}
+\label{tab:bfd-certs}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+\textbf{Lean Certificate Name (Zero Axioms)} & \textbf{Field} & \textbf{Round~0} & \textbf{Round~1} & \textbf{Round~2} & \textbf{Union Bound} \\
+\midrule
+\code{cert\_koalaExt4\_baseFieldDescent} & \code{KB.Ext4} ($m=4$) & $\ge 92.965$b & $\ge 30.9875$b & N/A & $\ge 30.9875$b \\
+\code{cert\_koalaExt5\_baseFieldDescent} & \code{KB.Ext5} ($m=5$) & $\ge 123.950$b & $\ge 61.9750$b & N/A & $\ge 61.9750$b \\
+\code{cert\_koalaExt6\_baseFieldDescent} & \code{KB.Ext6} ($m=6$) & $\ge 154.940$b & $\ge 92.9650$b & N/A & $\ge 92.9650$b \\
+\code{cert\_koalaExt8\_threeRound\_baseFieldDescent} & \code{KB.Ext8} ($m=8$) & $\ge 216.920$b & $\ge 154.9400$b & $\ge 30.9875$b & $\ge 30.9875$b \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Eleven zero-axiom Lean~4.36.0 folded-RS certificates in \code{FRSKernel/ConcreteBounds.lean} ($\rho = 1/2$, zero-PoW algebraic soundness). Certificates 1 to 6 instantiate \code{CertTheoremA} (linked to \code{frs\us constant\us operator\us mca}); certificates 7 to 11 instantiate \code{CertTheoremB} (linked to \code{frs\us linear\us operator\us mca\us theorem\us b} via \code{cert\us existing\us thmB\us all\us rate\us ok}).}
+\label{tab:all-certs}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l r c r r r r r@{}}
+\toprule
+\textbf{Lean Theorem Name} & \textbf{Field} & \textbf{$N$} & \textbf{$(s, t, D_Z)$} & \textbf{$A_{\mathrm{CA}} / A_{\mathrm{ver}}$} & \textbf{$\delta_{\mathrm{ver}}$} & \textbf{$128q$ Score} & \textbf{$\lambda$} & \textbf{$q$} \\
+\midrule
+\code{cert\_koalaExt5\_N20\_s32\_t5\_128b} & \code{KB.Ext5} & $2^{20}$ & $(32, 5, 0)$ & $22737 / 22737$ & $0.3061$ & $67.50$b & $128$ & $243$ \\
+\code{cert\_koalaExt5\_N20\_s64\_t7\_128b} & \code{KB.Ext5} & $2^{20}$ & $(64, 7, 0)$ & $10672 / 10682$ & $0.3480$ & $78.99$b & $128$ & $208$ \\
+\code{cert\_koalaExt5\_N24\_s32\_t5\_128b} & \code{KB.Ext5} & $2^{24}$ & $(32, 5, 0)$ & $363792 / 363794$ & $0.3061$ & $67.50$b & $128$ & $243$ \\
+\code{cert\_bf64Ext3\_N21\_s64\_t8\_128b\_thmA} & \code{BF64.Ext3} & $2^{21}$ & $(64, 8, 0)$ & $21271 / 21271$ & $0.3509$ & $79.80$b & $128$ & $206$ \\
+\code{cert\_koalaExt4\_N20\_s32\_t5\_100b} & \code{KB.Ext4} & $2^{20}$ & $(32, 5, 0)$ & $22737 / 22738$ & $0.3061$ & $67.49$b & $100$ & $190$ \\
+\code{cert\_bf64Ext2\_N20\_s64\_t7\_100b} & \code{BF64.Ext2} & $2^{20}$ & $(64, 7, 0)$ & $10672 / 10677$ & $0.3483$ & $79.08$b & $100$ & $162$ \\
+\midrule
+\code{cert\_koalaExt6\_N20\_s32\_t4\_128b} & \code{KB.Ext6} & $2^{20}$ & $(32, 4, 16)$ & $21154 / 21154$ & $0.3544$ & $80.81$b & $128$ & $203$ \\
+\code{cert\_koalaExt6\_N20\_s64\_t6\_128b} & \code{KB.Ext6} & $2^{20}$ & $(64, 6, 12)$ & $10028 / 10028$ & $0.3879$ & $90.66$b & $128$ & $181$ \\
+\code{cert\_koalaExt6\_N24\_s32\_t4\_128b} & \code{KB.Ext6} & $2^{24}$ & $(32, 4, 8)$ & $340355 / 340355$ & $0.3508$ & $79.78$b & $128$ & $206$ \\
+\code{cert\_bf64Ext3\_N21\_s64\_t7\_128b} & \code{BF64.Ext3} & $2^{21}$ & $(64, 7, 16)$ & $20009 / 20009$ & $0.3894$ & $91.09$b & $128$ & $180$ \\
+\code{cert\_bf64Ext3\_N21\_s128\_t8\_128b} & \code{BF64.Ext3} & $2^{21}$ & $(128, 8, 16)$ & $9569 / 9572$ & $0.4158$ & $99.25$b & $128$ & $166$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{All thirteen zero-axiom Lean~4.36.0 Theorem~B certificates and rate-check closures in \code{FRSKernel/\allowbreak TheoremBMCA.lean} ($\rho = 1/2$, zero-PoW algebraic soundness, linked end-to-end to \code{frs\us linear\us operator\us mca\us theorem\us b}).}
+\label{tab:thmb-certs}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l l r c r r r r r@{}}
+\toprule
+\textbf{Lean Theorem Name (Zero Axioms)} & \textbf{Field} & \textbf{$N$} & \textbf{$(s, t, D_Z)$} & \textbf{$A_{\mathrm{CA}} / A_{\mathrm{ver}}$} & \textbf{$\delta_{\mathrm{ver}}$} & \textbf{$128q$ Score} & \textbf{$\lambda$} & \textbf{$q$} \\
+\midrule
+\code{cert\_thmB\_bf64\_ext3\_s16\_t3} & \code{BF64.Ext3} & $2^{20}$ & $(16, 3, 96)$ & $44525 / 44525$ & $0.3206$ & $71.38$b & $128$ & $230$ \\
+\code{cert\_thmB\_bf64\_ext3\_s16\_t3\_N21} & \code{BF64.Ext3} & $2^{21}$ & $(16, 3, 96)$ & $89050 / 89050$ & $0.3206$ & $71.38$b & $128$ & $230$ \\
+\code{cert\_thmB\_bf64\_ext3\_s32\_t4} & \code{BF64.Ext3} & $2^{21}$ & $(32, 4, 96)$ & $42082 / 42082$ & $0.3579$ & $81.80$b & $128$ & $201$ \\
+\code{cert\_thmB\_bf64\_ext3\_s46\_t5} & \code{BF64.Ext3} & $46\cdot 2^{18}$ & $(46, 5, 96)$ & $163490 / 163490$ & $0.3763$ & $87.19$b & $128$ & $188$ \\
+\code{cert\_thmB\_bf64\_ext3\_s64\_t7\_91b} & \code{BF64.Ext3} & $2^{21}$ & $(64, 7, 64)$ & $19940 / 19940$ & $0.3915$ & $91.73$b & $128$ & $179$ \\
+\code{cert\_thmB\_bf64\_ext3\_s128\_t8\_99b} & \code{BF64.Ext3} & $2^{21}$ & $(128, 8, 32)$ & $9547 / 9555$ & $0.4168$ & $99.58$b & $128$ & $165$ \\
+\code{cert\_thmB\_koala\_ext5\_s32\_t4\_100b} & \code{KB.Ext5} & $2^{20}$ & $(32, 4, 96)$ & $21041 / 21041$ & $0.3579$ & $81.80$b & $100$ & $157$ \\
+\code{cert\_thmB\_koala\_ext5\_s32\_t5\_100b} & \code{KB.Ext5} & $2^{20}$ & $(32, 5, 96)$ & $21086 / 21086$ & $0.3565$ & $81.41$b & $100$ & $158$ \\
+\code{cert\_thmB\_koala\_ext6\_s32\_t4} & \code{KB.Ext6} & $2^{20}$ & $(32, 4, 96)$ & $21041 / 21041$ & $0.3579$ & $81.80$b & $128$ & $201$ \\
+\code{cert\_thmB\_koala\_ext6\_N24\_s32\_t4} & \code{KB.Ext6} & $2^{24}$ & $(32, 4, 96)$ & $336655 / 336657$ & $0.3579$ & $81.80$b & $128$ & $201$ \\
+\midrule
+\code{cert\_thmB\_bf64\_ext3\_s128\_t8\_rate\_ok} & \multicolumn{8}{l@{}}{Lagrange check $k = 2^{20} \le 9547 \cdot 128$ (closes \code{s128\_t8\_99b} above).} \\
+\code{cert\_thmB\_koala\_ext6\_N24\_s32\_t4\_rate\_ok} & \multicolumn{8}{l@{}}{Lagrange check $k = 2^{23} \le 336655 \cdot 32$ (closes \code{N24\_s32\_t4} above).} \\
+\code{cert\_existing\_thmB\_all\_rate\_ok} & \multicolumn{8}{l@{}}{Rate checks upgrading all $5$ \code{ConcreteBounds.lean} Thm~B certs.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $128$-bit Arch~1 Pareto matrix across $N \in \{2^{20}, 2^{22}, 2^{24}\}$, $\rho \in \{1/2, 1/4, 1/8\}$, and $\mathrm{PoW} \in \{0\text{b}, 16\text{b}\}$ (strict $128$-bit algebraic folding soundness; PoW applies to spot-check queries only).}
+\label{tab:pareto-128}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}r r r l r r l r r r r r@{}}
+\toprule
+$N$ & $\rho$ & PoW & \textbf{Field} & $q_J$ & \textbf{Plain KiB} & \textbf{Opt $(s, t, \text{Thm})$} & $\delta_{\FRS}$ & $q_{\FRS}$ & \textbf{FRS KiB} & \textbf{$\Delta$ KiB} & \textbf{Hashes Saved} \\
+\midrule
+$2^{20}$ & $1/2$ & $0$b & \code{KB.Ext5} & $256$ & $242.16$ & $(32, 5, \text{A})$ & $0.3061$ & $243$ & $229.69$ & $-12.47$ & $1{,}352$ \\
+$2^{20}$ & $1/2$ & $0$b & \code{KB.Ext6} & $256$ & $248.56$ & $(32, 4, \text{B})$ & $0.3579$ & $201$ & $224.44$ & $-24.12$ & $1{,}599$ \\
+$2^{20}$ & $1/2$ & $0$b & \code{BF64.Ext3} & $256$ & $249.56$ & $(16, 3, \text{B})$ & $0.3206$ & $230$ & $239.69$ & $-9.87$ & $1{,}198$ \\
+$2^{20}$ & $1/4$ & $0$b & \code{KB.Ext5} & $128$ & $169.12$ & $(32, 8, \text{A})$ & $0.5435$ & $114$ & $160.38$ & $-8.74$ & $734$ \\
+$2^{20}$ & $1/4$ & $0$b & \code{KB.Ext6} & $128$ & $174.03$ & $(32, 7, \text{B})$ & $0.6049$ & $96$ & $159.69$ & $-14.34$ & $859$ \\
+$2^{20}$ & $1/4$ & $0$b & \code{BF64.Ext3} & $128$ & $174.53$ & $(16, 5, \text{B})$ & $0.5546$ & $110$ & $167.47$ & $-7.06$ & $652$ \\
+$2^{20}$ & $1/8$ & $0$b & \code{KB.Ext5} & $86$ & $125.77$ & $(32, 9, \text{A})$ & $0.6783$ & $79$ & $120.50$ & $-5.27$ & $481$ \\
+$2^{20}$ & $1/8$ & $0$b & \code{KB.Ext6} & $86$ & $129.34$ & $(32, 9, \text{B})$ & $0.7459$ & $65$ & $119.47$ & $-9.87$ & $586$ \\
+$2^{20}$ & $1/8$ & $0$b & \code{BF64.Ext3} & $86$ & $129.67$ & $(16, 6, \text{B})$ & $0.7003$ & $74$ & $124.75$ & $-4.92$ & $444$ \\
+\midrule
+$2^{20}$ & $1/2$ & $16$b & \code{KB.Ext5} & $224$ & $215.56$ & $(32, 5, \text{A})$ & $0.3061$ & $213$ & $204.69$ & $-10.87$ & $1{,}183$ \\
+$2^{20}$ & $1/2$ & $16$b & \code{KB.Ext6} & $224$ & $221.16$ & $(32, 4, \text{B})$ & $0.3579$ & $176$ & $199.78$ & $-21.38$ & $1{,}408$ \\
+$2^{20}$ & $1/2$ & $16$b & \code{BF64.Ext3} & $224$ & $222.03$ & $(16, 3, \text{B})$ & $0.3206$ & $201$ & $213.16$ & $-8.87$ & $1{,}055$ \\
+\midrule
+$2^{22}$ & $1/2$ & $0$b & \code{KB.Ext5} & $256$ & $294.84$ & $(32, 5, \text{A})$ & $0.3061$ & $243$ & $281.50$ & $-13.34$ & $1{,}380$ \\
+$2^{22}$ & $1/2$ & $0$b & \code{KB.Ext6} & $256$ & $301.75$ & $(32, 4, \text{B})$ & $0.3579$ & $201$ & $274.12$ & $-27.63$ & $1{,}711$ \\
+$2^{22}$ & $1/2$ & $0$b & \code{BF64.Ext3} & $256$ & $302.75$ & $(16, 3, \text{B})$ & $0.3206$ & $230$ & $291.19$ & $-11.56$ & $1{,}252$ \\
+$2^{24}$ & $1/2$ & $0$b & \code{KB.Ext5} & $256$ & $349.55$ & $(32, 5, \text{A})$ & $0.3061$ & $243$ & $335.39$ & $-14.16$ & $1{,}406$ \\
+$2^{24}$ & $1/2$ & $0$b & \code{KB.Ext6} & $256$ & $356.91$ & $(32, 4, \text{B})$ & $0.3579$ & $201$ & $325.84$ & $-31.07$ & $1{,}821$ \\
+$2^{24}$ & $1/2$ & $0$b & \code{BF64.Ext3} & $256$ & $357.91$ & $(16, 3, \text{B})$ & $0.3206$ & $230$ & $344.75$ & $-13.16$ & $1{,}303$ \\
+$2^{24}$ & $1/2$ & $16$b & \code{KB.Ext5} & $224$ & $309.73$ & $(32, 5, \text{A})$ & $0.3061$ & $213$ & $297.42$ & $-12.31$ & $1{,}229$ \\
+$2^{24}$ & $1/2$ & $16$b & \code{KB.Ext6} & $224$ & $316.16$ & $(32, 4, \text{B})$ & $0.3579$ & $176$ & $288.72$ & $-27.44$ & $1{,}602$ \\
+$2^{24}$ & $1/2$ & $16$b & \code{BF64.Ext3} & $224$ & $317.03$ & $(16, 3, \text{B})$ & $0.3206$ & $201$ & $305.25$ & $-11.78$ & $1{,}148$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{$100$-bit zero-PoW Arch~1 Pareto matrix ($N = 2^{20}$), unlocking \code{KoalaBear.Ext4} with net proof-size savings and exposing the honest $8$-byte leaf trade-off on \code{Goldilocks.Ext2} / \code{BF64.Ext2}.}
+\label{tab:pareto-100}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}r l r r l r r r r r@{}}
+\toprule
+$\rho$ & \textbf{Field (Width)} & $q_J$ & \textbf{Plain KiB} & \textbf{Opt $(s, t, \text{Thm})$} & $\delta_{\FRS}$ & $q_{\FRS}$ & \textbf{FRS KiB} & \textbf{$\Delta$ KiB} & \textbf{Max $\delta$ ($s = 64$)} \\
+\midrule
+$1/2$ & \code{KB.Ext4} ($123.95$b) & $200$ & $190.53$ & $(32, 5, \text{A})$ & $0.3061$ & $190$ & $180.72$ & $-9.81$ & $0.3444$ ($q = 165$) \\
+$1/2$ & \code{KB.Ext5} ($154.94$b) & $200$ & $195.53$ & $(32, 4, \text{B})$ & $0.3579$ & $157$ & $176.19$ & $-19.34$ & $0.3911$ ($q = 140$) \\
+$1/2$ & \code{GL.Ext2} / \code{BF64.Ext2} & $200$ & $191.31$ & $(16, 3, \text{A})$ & $0.2571$ & $234$ & $200.31$ & $+9.00$ & $0.3488$ ($q = 162$) \\
+$1/4$ & \code{KB.Ext4} ($123.95$b) & $100$ & $132.67$ & $(32, 8, \text{A})$ & $0.5405$ & $90$ & $126.00$ & $-6.67$ & $0.5666$ ($q = 83$) \\
+$1/4$ & \code{KB.Ext5} ($154.94$b) & $100$ & $136.50$ & $(32, 7, \text{B})$ & $0.6045$ & $75$ & $124.98$ & $-11.52$ & $0.6321$ ($q = 70$) \\
+$1/4$ & \code{GL.Ext2} / \code{BF64.Ext2} & $100$ & $133.06$ & $(16, 6, \text{A})$ & $0.4773$ & $107$ & $134.69$ & $+1.63$ & $0.5793$ ($q = 80$) \\
+$1/8$ & \code{KB.Ext4} ($123.95$b) & $67$ & $98.61$ & $(32, 8, \text{A})$ & $0.6682$ & $63$ & $94.94$ & $-3.67$ & $0.6816$ ($q = 61$) \\
+$1/8$ & \code{KB.Ext5} ($154.94$b) & $67$ & $101.39$ & $(32, 8, \text{B})$ & $0.7429$ & $52$ & $93.97$ & $-7.42$ & $0.7583$ ($q = 49$) \\
+$1/8$ & \code{GL.Ext2} / \code{BF64.Ext2} & $67$ & $98.87$ & $(16, 7, \text{A})$ & $0.6222$ & $72$ & $100.16$ & $+1.29$ & $0.6976$ ($q = 58$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0.2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AGL24}
+O.~Alrabiah, V.~Guruswami, and R.~Li.
+\newblock Randomly punctured Reed-Solomon codes achieve list-decoding capacity over linear-sized fields.
+\newblock In \emph{Proc.\ STOC 2024}, pp.~1458-1469, 2024.
+
+\bibitem{ACFY24}
+G.~Arnon, A.~Chiesa, G.~Fenzi, and E.~Yogev.
+\newblock STIR: Reed-Solomon proximity testing with fewer queries.
+\newblock In \emph{Proc.\ CRYPTO 2024}, LNCS, pp.~380-413, 2024.
+
+\bibitem{ACFY25}
+G.~Arnon, A.~Chiesa, G.~Fenzi, and E.~Yogev.
+\newblock WHIR: Reed-Solomon proximity testing with super-fast verification.
+\newblock IACR Cryptology ePrint Archive, Report 2024/1586, 2024/2025.
+
+\bibitem{BBHR18}
+E.~Ben-Sasson, I.~Bentov, Y.~Horesh, and M.~Riabzev.
+\newblock Fast Reed-Solomon interactive oracle proofs of proximity.
+\newblock In \emph{Proc.\ ICALP 2018}, LIPIcs~107, pp.~14:1-14:17, 2018.
+
+\bibitem{BCIKS20}
+E.~Ben-Sasson, D.~Carmon, Y.~Ishai, S.~Kopparty, and S.~Saraf.
+\newblock Proximity gaps for Reed-Solomon codes.
+\newblock \emph{J.~ACM}, 70(5):31:1-31:57, 2023 (preliminary version in FOCS~2020).
+
+\bibitem{BCHKS25}
+E.~Ben-Sasson, D.~Carmon, U.~Hab\"ock, S.~Kopparty, and S.~Saraf.
+\newblock On proximity gaps for Reed-Solomon codes.
+\newblock IACR Cryptology ePrint Archive, Report 2025/2055 (ECCC TR25-169), 2025.
+
+\bibitem{BCPZZ26}
+J.~Brakensiek, Y.~Chen, A.~Putterman, Z.~Zhang, and Z.~Zheng.
+\newblock Deterministic list decoding of Reed-Solomon codes up to capacity.
+\newblock arXiv:2609.08005, September~2026.
+
+\bibitem{BGM23}
+J.~Brakensiek, S.~Gopi, and V.~Makam.
+\newblock Generic Reed-Solomon codes achieve list-decoding capacity.
+\newblock In \emph{Proc.\ STOC 2023}, pp.~1488-1501, 2023.
+
+\bibitem{CZ25}
+Y.~Chen and Z.~Zhang.
+\newblock Explicit folded Reed-Solomon and multiplicity codes achieve relaxed generalized Singleton bounds.
+\newblock In \emph{Proc.\ STOC 2025}, arXiv:2408.15925, 2025.
+
+\bibitem{DP24}
+B.~E.~Diamond and J.~Posen.
+\newblock Succinct arguments over towers of binary fields.
+\newblock In \emph{Proc.\ EUROCRYPT 2024}, LNCS, 2024.
+
+\bibitem{ProxPrize}
+Ethereum Foundation.
+\newblock Proximity Prize: Public Repository and Verified Benchmarks (including merged PR~\#887 at $71.00$b, PR~\#892 at $71.01$b on KoalaBear, and PR~\#891 at $64.64$b on Binary \code{BF64}).
+\newblock \url{https://github.com/proximity-prize/proximity-prize}, 2025/2026.
+
+\bibitem{GG25}
+Z.~Goyal and V.~Guruswami.
+\newblock Proximity gaps for folded Reed-Solomon and subspace-design codes up to capacity.
+\newblock ECCC TR25-166 (STOC~2026), 2025.
+
+\bibitem{GW13}
+V.~Guruswami and C.~Wang.
+\newblock Linear-algebraic list decoding for variants of Reed-Solomon codes.
+\newblock \emph{IEEE Trans.\ Inf.\ Theory}, 59(6):3257-3268, 2013.
+
+\bibitem{Hab24}
+U.~Hab\"ock.
+\newblock A summary on the FRI low degree test and mutual correlated agreement.
+\newblock IACR Cryptology ePrint Archive, Report 2024/1571, 2024.
+
+\bibitem{ProximitySite}
+J.~Hertner.
+\newblock Brave New Cryptography: Interactive Reed-Solomon and Folded Proximity Parameter Calculator.
+\newblock \url{https://brave.new/proximity}, 2026.
+
+\bibitem{Paper2}
+J.~Hertner.
+\newblock The Local-Derivative Wall for Plain Reed-Solomon Proximity: Characteristic-2 Collapse, Codimension-2 Jet Elimination, and the Complete Obstruction Atlas.
+\newblock Companion manuscript, December~2026.
+
+\bibitem{JLR26}
+F.~G.~Jeronimo, Z.~Liu, and S.~Rajpal.
+\newblock Optimal proximity gaps for folded Reed-Solomon codes.
+\newblock arXiv:2601.10047, January~2026.
+
+\end{thebibliography}
+
+\end{document}
