@@ -242,7 +242,7 @@ Both escapes become immediate on tiny numbers:
 We organize our results into eight headline theorems and a complete pure-kernel formalization:
 
 \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
-  \item \textbf{Zero-prover-change Singleton-capacity FRI through Round~1 (Sec.~\ref{sec:descent}, Thms.~\ref{thm:round0} to~\ref{thm:descent-limits}; positive Thms.~\ref{thm:round0} to~\ref{thm:malicious-fri} and four \code{Ext4/5/6/8} certificates machine-checked in Lean~4).} For any base-field commitment over $\F_p$ folded with challenges in $\F_{p^m}$, two-fold FRI retains unconditional correlated agreement all the way to literal Singleton capacity with zero $N$-loss across both Round~0 ($2^{-154.94}$ on \code{KoalaBear.Ext6}) and Round~1 ($2^{-92.97}$). Against arbitrarily malicious interactive provers who corrupt Round-1 oracles, we prove sparse-perturbation resilience, a sharp single-point break of unmodified verifiers at capacity, and a zero-extra-query check on the already-opened Round-1 sibling that restores unconditional capacity query soundness completely (extending through three rounds on \code{Ext8}). We also establish the exact onset of full-rank interaction in Round~2 and prove sharp lower bounds (Thm.~\ref{thm:descent-limits}) showing where base-field descent stops.
+  \item \textbf{Zero-prover-change Singleton-capacity FRI through Round~1 (Sec.~\ref{sec:descent}, Thms.~\ref{thm:round0} to~\ref{thm:descent-limits}; positive Thms.~\ref{thm:round0} to~\ref{thm:malicious-fri} and four \code{Ext4/5/6/8} certificates machine-checked in Lean~4).} For any base-field commitment over $\F_p$ folded with challenges in $\F_{p^m}$, two-fold FRI retains unconditional correlated agreement all the way to literal Singleton capacity with zero $N$-loss across both Round~0 ($2^{-154.94}$ on \code{KoalaBear.Ext6}) and Round~1 ($2^{-92.97}$). Against arbitrarily malicious interactive provers who corrupt Round-1 oracles, we prove sparse-perturbation resilience, a sharp single-point break of unmodified verifiers at capacity, and a zero-extra-query check on the already-opened Round-1 sibling that restores unconditional capacity query soundness completely (extending through three rounds on \code{Ext8}). We also establish the exact onset of full-rank interaction in Round~2 and prove universal linear lower bounds, a factor-$m$ line-slicing transfer bound, and a full-rank product-amplification counterexample (Thm.~\ref{thm:descent-limits}) showing where base-field descent stops.
   \item \textbf{Shift-chain folded RS, characteristic-2 $\AFRS_{s,\gamma}$, and explicit constant-free curve-explained correlated agreement (Sec.~\ref{sec:frs}, Thms.~\ref{thm:separation} to~\ref{thm:thmB}; Thm.~\ref{thm:separation} Parts~1 and~2, Thms.~\ref{thm:thmA} and~\ref{thm:thmB}, and $24$ parameter certificates machine-checked in Lean~4).} We prove an exact kernel separation between shift-chain leaf packing and standard FRI cosets (zero extra NTT butterflies, exact local block folding) and construct a characteristic-$2$ escape $\AFRS_{s,\gamma}$ on literal \code{BF64} from pairwise-disjoint scaled affine $\F_2$-cosets compatible with native additive NTTs, supplying both $\gamma = x$ ($s \le 64 - m$) and an explicit weight-$2$ primitive multiplier $\gamma_* = x^{19} + 1 = \code{0x0000000000080001}$ verified by exact $\F_2$ linear algebra up to $s = 256$ (explicitly covering $s = 64$ and $s = 128$). Over \emph{every} commutative field (prime or characteristic~$2$), we prove and formalize end-to-end in Lean~4.36.0 both Theorem~A and Theorem~B for \emph{curve-explained correlated agreement} (bounding unexplained good parameters and directly implying standard correlated agreement with slack $A - A_{\mathrm{CA}}$, while clearly contrasting this property with WHIR Definition~4.8 mutual correlated agreement in Remark~\ref{rem:whir-mca}). Under proportional proximity slack ($A - A_{\mathrm{CA}} + 1 \ge \eta M$), Theorem~A achieves $O(1/|K|)$ error independent of $N$ ($O(N/(s|K|))$ at zero slack), while Theorem~B approaches the Guruswami-Wang / Chen-Zhang radius with strictly linear $O(N/|K|)$ error ($O(N^2/(s|K|))$ at zero slack).
   \item \textbf{Honest deduplicated Merkle modeling, qualified protocol targets, and complete $11{,}972$-LOC Lean~4.36.0 verification (Sec.~\ref{sec:engineering}).} Replicating the exact deduplicated Merkle estimator of our companion calculator~\cite{ProximitySite} to $0.00$~KiB parity, we first document an honest negative result: constant-rate $\FRS_s$-FRI bloats proof sizes by $5\times$ to $8\times$. Pairing Round-0 base-field shift-chains with rate-halving STIR or WHIR produces a clean U-shaped Pareto curve in our deduplicated Merkle model: single-round algebraic parameter certificates and modeled proof-size estimates indicate that \code{KoalaBear.Ext5} can replace \code{Ext6} at $128$-bit zero-PoW parameter targets ($229.69$~KiB modeled across $N = 2^{20}$ to $2^{24}$), save up to $31.07$~KiB on \code{KoalaBear.Ext6}, and lift single-round binary \code{BF64.Ext3} $128$-query certificates from the $64.64$-bit plain-RS baseline up to $99.58$ bits (at $s = 128$ via $\gamma_*$). We emphasize that these protocol-level comparisons rest on single-round parameter certificates and proof-size models rather than complete end-to-end interactive security reductions for modified multi-round WHIR/STIR. Every positive theorem of both escapes (Theorems~\ref{thm:round0} to~\ref{thm:malicious-fri}, Theorem~\ref{thm:separation} Parts~1 and~2, and Theorems~\ref{thm:thmA} and~\ref{thm:thmB}) and twenty-eight concrete parameter certificates are machine-checked in $11{,}972$ lines of zero-dependency, \code{leanchecker-paranoid}-verified Lean~4.36.0.
   \item \textbf{Why plain Reed-Solomon stalls (Sec.~\ref{sec:wall}).} Section~\ref{sec:wall} summarizes the twenty-seven-route plain-RS obstruction atlas proved in full in our companion paper~\cite{Paper2}, clarifying why escaping via base-field descent and shift-chain folding is structurally necessary.
@@ -277,7 +277,7 @@ Do \emph{not} deploy constant-rate $\FRS_s$-FRI (inner extension leaves bloat pr
 \textbf{Work} & \textbf{Code Family} & \textbf{Radius} & \textbf{Char.\ Req.} & \textbf{Soundness / Concrete Impact} \\
 \midrule
 BCIKS20~\cite{BCIKS20} & Plain RS & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ lines; universal baseline, leaves capacity gap. \\
-Hab24 / WHIR~\cite{Hab24,ACFY25} & Plain RS (MCA) & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ proven MCA (Def.~4.8); conjectured to capacity. \\
+Hab25 / WHIR~\cite{Hab24,ACFY25} & Plain RS (MCA) & $1 - \sqrt{\rho}$ & Any & $O(N^2/|K|)$ proven MCA (Def.~4.8); conjectured to capacity. \\
 BCHKS25~\cite{BCHKS25} & Plain RS & Beyond Johnson & Explicit & Counterexamples and structural limits near capacity. \\
 Prox.\ Prize~\cite{ProxPrize} & Plain RS & $71.01$b / $64.64$b & $\mathrm{char} > k$ & PR~\#887 ($71.00$b), PR~\#892 ($71.01$b) KB; PR~\#891 ($64.64$b) \code{BF64}. \\
 BCPZZ26~\cite{BCPZZ26} & Plain RS & $1 - \rho - \varepsilon$ & $p \gg N^{O(d^2)}$ & Hidden Hasse derivatives; inapplicable to $31$-bit primes / \code{BF64}. \\
@@ -315,7 +315,7 @@ $t$, $d$, $D_Z$ & Interpolation window width $1 \le t \le s$, curve degree $d \g
 \end{table}
 
 \paragraph{Reader's roadmap.}
-\emph{zkVM engineers and protocol designers} can start with the callout box, read the sibling check in Section~\ref{sec:malicious-fri}, and jump to Section~\ref{sec:engineering} for Merkle Pareto sizing and Lean~4 certificates. \emph{Coding theorists and cryptographers} will find base-field descent and its sharp boundaries in Section~\ref{sec:descent}, shift-chain folding and Theorems~A and~B in Section~\ref{sec:frs}, and complete proofs in Appendices~\ref{app:frs-proofs} and~\ref{app:descent}. \emph{Formal-verification readers} should consult Section~\ref{sec:lean}, Remarks~\ref{rem:k4-catch},~\ref{rem:whir-mca}, and~\ref{rem:thmB-lean-catches}, and Appendix~\ref{app:certs-pareto} for \code{FRSKernel} and its $28$ zero-axiom certificates.
+\emph{zkVM engineers and protocol designers} can start with the callout box, read the sibling check in Section~\ref{sec:malicious-fri}, and jump to Section~\ref{sec:engineering} for Merkle Pareto sizing and Lean~4 certificates. \emph{Coding theorists and cryptographers} will find base-field descent and its boundaries in Section~\ref{sec:descent}, shift-chain folding and Theorems~A and~B in Section~\ref{sec:frs}, and complete proofs in Appendices~\ref{app:frs-proofs} and~\ref{app:descent}. \emph{Formal-verification readers} should consult Section~\ref{sec:lean}, Remarks~\ref{rem:k4-catch},~\ref{rem:whir-mca}, and~\ref{rem:thmB-lean-catches}, and Appendix~\ref{app:certs-pareto} for \code{FRSKernel} and its $28$ zero-axiom certificates.
 
 \paragraph{Attribution and companion resources.}
 Every theorem, Lean~4 module, finite-field verification, and Merkle benchmark in this paper is independently proved and audited from first principles. Public baselines from the Ethereum Foundation Proximity Prize are cited from its official repository (\href{https://github.com/proximity-prize/proximity-prize}{github.com/proximity-prize/proximity-prize})~\cite{ProxPrize}. Our interactive deduplicated Merkle calculator is maintained at \href{https://brave.new/proximity}{brave.new/proximity}~\cite{ProximitySite}, and the complete \code{FRSKernel} Lean~4 source archive is hosted at \href{https://github.com/jonashertner/escaping-local-derivative-wall}{github.com/jonashertner/escaping-local-derivative-wall}.
@@ -510,27 +510,40 @@ We verified Theorems~\ref{thm:round0},~\ref{thm:round1}, and~\ref{thm:malicious-
 
 Folding a pair of words $(u_0, u_1)$ over $\F_{p^m}$ falls into three natural $\F_p$-rank regimes: pure base-field lines (Case~1, $k_0 = k_1 = 1$), sub-full-rank lines (Case~2, $k_0 + k_1 \le m$), and the full-rank regime (Case~3, $k_0 + k_1 > m$). Can base-field descent and product amplification also conquer full-rank FRI Rounds $\ge 2$? Our next theorem maps the exact boundary honestly, establishing both what transfers unconditionally and where product amplification breaks.
 
-\intuition{Once two-fold FRI reaches Round~2 on \code{KoalaBear.Ext6}, the rank sum $k_0 + k_1 = 8$ exceeds the extension degree $m = 6$, so subspace disjointness ends. One might still hope to bound the base-field bad count $B_p^{\mathrm{non\text{-}CA}}$ by a tiny constant and lift it to the $m$-th power, but two sharp obstructions stop that route: a universal linear lower bound forces $B_p^{\mathrm{non\text{-}CA}} = \Omega(N)$ on every domain, and coordinate coupling in the full-rank regime breaks $m$-fold product amplification, leaving only a factor-$m$ line-slicing bound.}
+\intuition{Once two-fold FRI reaches Round~2 on \code{KoalaBear.Ext6}, the rank sum $k_0 + k_1 = 8$ exceeds the extension degree $m = 6$, so subspace disjointness ends. One might still hope to bound the base-field bad count $B_p^{\mathrm{non\text{-}CA}}$ by a tiny constant and lift it to the $m$-th power, but two structural obstructions stop that route: universal linear lower bounds force $B_p^{\mathrm{non\text{-}CA}} \ge e + 1$ on every domain (rising unconditionally to $2(e + 1)$ past unique decoding whenever $k_{\mathrm{RS}} \ge 2$), and coordinate coupling in the full-rank regime breaks $m$-fold product amplification, leaving only a factor-$m$ line-slicing bound.}
 
-\begin{theorem}[Sharp Boundaries of Base-Field Descent]
+\begin{theorem}[Boundaries of Base-Field Descent]
 \label{thm:descent-limits}
-Fix any domain $D \subset \F_p$ of size $N$, parity dimension $M = N - k_{\mathrm{RS}}$, agreement $A = k_{\mathrm{RS}} + r$ ($r \ge 2$), and miss count $e = N - A$.
+Fix any domain $D \subset \F_p$ of size $N$, Reed-Solomon dimension $1 \le k_{\mathrm{RS}} < N$, parity dimension $M = N - k_{\mathrm{RS}}$, agreement threshold $A = k_{\mathrm{RS}} + r$ ($1 \le r \le M$), and miss count $e = N - A$.
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Universal lower bound on $B_p^{\mathrm{non\text{-}CA}}$:} Let $L_{\mathrm{2D}} := \lfloor (M - 2) / (r - 1) \rfloor$. For every sufficiently large $p \gg L_{\mathrm{2D}}(e + 1)$ and every domain $D \subset \F_p$, there exists a non-CA base-field pair $(v, u_0) \in \F_p^N \times \F_p^N$ with
-  \[
-    B_p^{\mathrm{non\text{-}CA}}(v, u_0) \;\ge\; L_{\mathrm{2D}} \cdot (e + 1).
-  \]
-  On literal KoalaBear $H_{18}$ ($N = 2^{18}$), this forces $B_p^{\mathrm{non\text{-}CA}} \ge 169{,}280$ at $72.00$ bits and $B_p^{\mathrm{non\text{-}CA}} \ge 265{,}329 > N$ at $76.00$ bits, capping six-fold mixed-line amplification at $\le 77.83$ bits even if a linear $O(N)$ upper bound were proved.
+  \item \textbf{Universal linear lower bounds on $B_p^{\mathrm{non\text{-}CA}}$:}
+  \begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, label=(\alph*)]
+    \item \textbf{General $L = 1$ bound (all $k_{\mathrm{RS}} \ge 1, r \ge 1$):} Fix any subset $S_1 \subset D$ of size $A - 1$ ($E_1 := D \setminus S_1$, $|E_1| = e + 1$), and set $\mathcal{F} := \bigl\{S \in \binom{D}{A} : |S \cap S_1| \le k_{\mathrm{RS}} - 1\bigr\}$ ($|\mathcal{F}| \le \binom{N}{e}$; $\mathcal{F} = \emptyset$ whenever $e < r$). Whenever $e < r$ (unconditional for all $p \ge N$) or $(p - 1)^{e + 1} > |\mathcal{F}| \cdot p^{e + 1 - r}$ (automatic for every sufficiently large $p$, and holding whenever $p^r (1 - 1/p)^{e + 1} > \binom{N}{e}$), there exists a non-CA base-field pair $(v, u_0) \in \F_p^N \times \F_p^N$ with
+    \[
+      B_p^{\mathrm{non\text{-}CA}}(v, u_0) \;\ge\; e + 1.
+    \]
+    \item \textbf{Beyond-unique-decoding $L = 2$ bound ($k_{\mathrm{RS}} \ge 2, e \ge r$):} Whenever $k_{\mathrm{RS}} \ge 2$, $e \ge r$ (equivalently $2A \le N + k_{\mathrm{RS}}$), and $p$ satisfies $\binom{N}{A}/p^2 + (e + 1)(2e + 3)/p < 1$, there exists a non-CA base-field pair $(v, u_0) \in \F_p^N \times \F_p^N$ with
+    \[
+      B_p^{\mathrm{non\text{-}CA}}(v, u_0) \;\ge\; 2(e + 1).
+    \]
+    Both hypotheses are sharp: when $k_{\mathrm{RS}} = 1$ ($N = 6, r = 2, e + 1 = 4$), every non-CA pair over any field $K$ satisfies $B_K^{\mathrm{non\text{-}CA}}(v, u_0) \le 5 < 8 = 2(e + 1)$, with $5$ attained whenever $|K| \ge 6$; and when $e = 1 < r$ ($r \ge 2$, e.g.\ $N = 6, k_{\mathrm{RS}} = 2, r = 3$), every non-CA pair over any field satisfies $B_K^{\mathrm{non\text{-}CA}}(v, u_0) \le 2 = e + 1 < 4 = 2(e + 1)$ (showing Part~(1)(a) is exact there; App.~\ref{app:descent}, Remark~\ref{rem:n6-obstruction}).
+    \item \textbf{General multi-set Sylvester criterion ($L \ge 2$):} For any $L$ subsets $S_1, \dots, S_L \in \binom{D}{A - 1}$ ($E_i := D \setminus S_i$) with $W := \spn_{\F_p}\{X^t \Lambda_{E_i} : 1 \le i \le L,\; 0 \le t < r - 1\} \subset \F_p[X]_{< M}$ and $\dim_{\F_p}(W^\perp) \ge 2$, suppose:
+    (i)~$\Lambda_{E_i \setminus \{x\}} \notin W$ for all $(i, x)$ ($x \in E_i$);
+    (ii)~$\Lambda_{E_i \setminus \{x\}}$ and $\Lambda_{E_j \setminus \{y\}}$ are linearly independent modulo $W$ for all distinct $(i, x) \ne (j, y)$; and
+    (iii)~no $S \in \binom{D}{A}$ has all $r$ parity-check polynomials $\{X^t \Lambda_{D \setminus S} : 0 \le t < r\}$ contained in $W$.
+    Then for every prime $p$ with $\binom{N}{A}/p^2 + \binom{L(e + 1) + 1}{2}/p < 1$, there exists a non-CA pair $(v, u_0) \in \F_p^N \times \F_p^N$ with $B_p^{\mathrm{non\text{-}CA}}(v, u_0) \ge L(e + 1)$.
+  \end{enumerate}
+  In particular, on literal KoalaBear $H_N$ ($\rho = 1/2$, $p = 2{,}130{,}706{,}433$), the hypothesis of Part~(1)(a) holds with over $10^6$ bits of margin already at $N = 2^{18}$ ($p^r > 2^{1.3 \times 10^6} \gg 2^N$), unconditionally forcing $B_p^{\mathrm{non\text{-}CA}} \ge 84{,}640$ at $72.00$ bits ($A = 177{,}505$) and $B_p^{\mathrm{non\text{-}CA}} \ge 88{,}443$ at $76.00$ bits ($A = 173{,}702$) on $H_{18}$, and capping six-fold mixed-line product amplification $\bigl(B_p^{\mathrm{non\text{-}CA}}/p\bigr)^6$ at $\le 87.72$ bits ($H_{18}$), $\le 75.72$ bits ($H_{20}$, $A = 710{,}019$), and $\le 51.72$ bits ($H_{24}$, $A = 11{,}360{,}318$), well below $128$-bit security.
   \item \textbf{Unconditional factor-$m$ line-slicing in the full-rank regime (Case~3):} For every non-CA pair $u_0, u_1 \in \F_{p^m}^N$ (arbitrary ranks $k_0, k_1$), partitioning $\F_{p^m}$ into $p^{m-1}$ parallel $\F_p$-lines gives
   \[
     \varepsilon_{\mathrm{full}}(\F_{p^m}) \;\le\; m \cdot \varepsilon_{\F_p},
-    \qquad \varepsilon_{\F_p} := \max_{(v, u_0) \text{ non-CA}} \frac{B_p^{\mathrm{non\text{-}CA}}(v, u_0)}{p}.
+    \qquad \varepsilon_{\F_p} := \max_{v, u_0 \in \F_p^N} \frac{B_p^{\mathrm{non\text{-}CA}}(v, u_0)}{p}.
   \]
-  \item \textbf{Failure of $m$-fold product amplification in the full-rank regime:} Over $\F_{109^2}$ ($H_9, k_{\mathrm{RS}} = 4, A = 6, r = 2$), there exists an explicit full-rank non-CA pair $(u_0, u_1)$ whose four decoupled base-field projections all satisfy $B_{109}^{\mathrm{non\text{-}CA}} = 0$ (naive 1D product $= 0$), yet $|Z_{\mathrm{bad}}(u_0, u_1)| = 4$, exceeding even the coupled 2D affine-slice product $|X_0||X_1|/q^2$ by a factor of $6.74\times$.
+  \item \textbf{Failure of $m$-fold product amplification in the full-rank regime:} Over $\F_{109^2}$ ($H_9, k_{\mathrm{RS}} = 4, A = 6, r = 2$), there exists an explicit full-rank non-CA pair $(u_0, u_1)$ whose four decoupled base-field projections all satisfy $B_{109}^{\mathrm{non\text{-}CA}} = 0$ (naive 1D product $= 0$), yet $|Z_{\mathrm{bad}}(u_0, u_1)| = 4$, exceeding even the coupled 2D affine-slice product $|X_0||X_1|/q^2$ by a factor of at least $6.74\times$ (exact $7.86\times$ on our verified witness in App.~\ref{app:descent}).
 \end{enumerate}
 \end{theorem}
 
-The complete proof of Theorem~\ref{thm:descent-limits} and exhaustive finite-field verification tables for primes $p \in \{37, \dots, 2{,}130{,}706{,}433\}$ appear in App.~\ref{app:descent}. The architectural conclusion is crystal clear: base-field descent gives an immediate, zero-cost Singleton-capacity upgrade for FRI Rounds~0 and~1, while escaping the local-derivative wall at full rank and in characteristic~$2$ calls for the co-designed folded codes of Section~\ref{sec:frs}.
+The complete proof of Theorem~\ref{thm:descent-limits} and exhaustive finite-field verification tables for primes $p \in \{5, 7, \dots, 2{,}130{,}706{,}433\}$ appear in App.~\ref{app:descent}. The architectural conclusion is crystal clear: base-field descent gives an immediate, zero-cost Singleton-capacity upgrade for FRI Rounds~0 and~1, while escaping the local-derivative wall at full rank and in characteristic~$2$ calls for the co-designed folded codes of Section~\ref{sec:frs}.
 
 \FloatBarrier
 
@@ -903,7 +916,7 @@ Three modeling takeaways stand out from Table~\ref{tab:pareto-main} and the full
 \subsection{Pure-Kernel Lean~4.36.0 Verification (\code{FRSKernel}, 11,972 LOC)}
 \label{sec:lean}
 
-To place the positive algebraic theorems of both escapes beyond subtle indexing, malicious-prover, rational-descent, or characteristic-$2$ edge cases, we formalized them end-to-end from scratch in $11{,}972$ lines of zero-dependency Lean~4.36.0. The suite comprises $11{,}879$ library lines and a $93$-line axiom audit covering $87$ exported declarations, built on Lean's core \code{Init} alone with no Mathlib, no ArkLib, zero \code{sorry}, zero custom axioms, and zero \code{native\_decide}. It formally verifies Theorems~\ref{thm:round0} to~\ref{thm:malicious-fri} (Round-0/1/2 malicious-prover base-field descent and exact $|\mathcal{R}(U_1, U_1)| = p^3$), Theorem~\ref{thm:separation} Parts~1 and~2 (shift-chain kernel lock and FRI-coset kernel blowup), Theorems~\ref{thm:thmA} and~\ref{thm:thmB} (curve-explained correlated agreement and implied standard correlated agreement; recall Remark~\ref{rem:whir-mca} on Lean identifiers containing \code{mca}), and \textbf{twenty-eight} zero-axiom concrete parameter certificates. (The negative counterexamples of Theorem~\ref{thm:descent-limits}, the NTT/block-folding layout of Theorem~\ref{thm:separation} Part~3, and the explicit \code{BF64} multipliers of Theorem~\ref{thm:afrs} are proved directly in the paper and verified by exact finite-field computation, including \code{verify\_bf64\_multipliers.py}.)
+To place the positive algebraic theorems of both escapes beyond subtle indexing, malicious-prover, rational-descent, or characteristic-$2$ edge cases, we formalized them end-to-end from scratch in $11{,}972$ lines of zero-dependency Lean~4.36.0. The suite comprises $11{,}879$ library lines and a $93$-line axiom audit covering $87$ exported declarations, built on Lean's core \code{Init} alone with no Mathlib, no ArkLib, zero \code{sorry}, zero custom axioms, and zero \code{native\_decide}. It formally verifies Theorems~\ref{thm:round0} to~\ref{thm:malicious-fri} (Round-0/1/2 malicious-prover base-field descent and exact $|\mathcal{R}(U_1, U_1)| = p^3$), Theorem~\ref{thm:separation} Parts~1 and~2 (shift-chain kernel lock and FRI-coset kernel blowup), Theorems~\ref{thm:thmA} and~\ref{thm:thmB} (curve-explained correlated agreement and implied standard correlated agreement; recall Remark~\ref{rem:whir-mca} on Lean identifiers containing \code{mca}), and \textbf{twenty-eight} zero-axiom concrete parameter certificates. (The lower bounds and full-rank counterexample of Theorem~\ref{thm:descent-limits}, the NTT/block-folding layout of Theorem~\ref{thm:separation} Part~3, and the explicit \code{BF64} multipliers of Theorem~\ref{thm:afrs} are proved directly in the paper and verified by exact finite-field computation, including \code{verify\_bf64\_multipliers.py}.)
 
 \begin{table}[htbp]
 \centering
@@ -1110,18 +1123,68 @@ Formalizing Theorem~\ref{thm:thmB} from scratch in pure-kernel Lean~4.36.0 (\cod
 % =============================================================================
 
 \begin{proof}[Proof of Theorem~\ref{thm:descent-limits}]
-\emph{Part~(1) (Universal lower bound on $B_p^{\mathrm{non\text{-}CA}}$):} Let $L_{\mathrm{2D}} = \lfloor (M - 2)/(r - 1) \rfloor$ and choose $L_{\mathrm{2D}}$ subsets $E_1, \dots, E_{L_{\mathrm{2D}}} \subset D$ of size $e + 1$ with pairwise overlaps $\le 2(e + 1) - M$. For each $E_i$, let $\Lambda_{E_i}(X) = \prod_{x \in E_i}(X - x)$, and form the Sylvester syndrome matrix $\widetilde{H}_{L_{\mathrm{2D}}} \in \F_p^{(L_{\mathrm{2D}}(r - 1)) \times M}$ whose $i$-th block consists of the $r - 1$ shifted coefficient rows of $X^t \Lambda_{E_i}(X)$ ($0 \le t < r - 1$). Since $L_{\mathrm{2D}}(r - 1) \le M - 2$, $\dim_{\F_p} \ker(\widetilde{H}_{L_{\mathrm{2D}}}) \ge 2$. Pick two generic linearly independent syndromes $\vec{s}(u_0), \vec{s}(v) \in \ker(\widetilde{H}_{L_{\mathrm{2D}}})$ and lift them to non-CA words $u_0, v \in \F_p^N$.
+Throughout, for any $w \in \F_p^N$, define its dual Reed-Solomon syndrome $\vec{s}(w) \in \F_p^M$ by $s_j(w) := \sum_{y \in D} \lambda_y w(y) y^j$ ($0 \le j < M$), where $\lambda_y := \prod_{z \in D \setminus \{y\}} (y - z)^{-1} \in \F_p^*$. By Lagrange interpolation, $\langle q, \vec{s}(f) \rangle := \sum_{y \in D} \lambda_y f(y) q(y) = 0$ for every $f \in \F_p[X]_{< k_{\mathrm{RS}}}$ and every $q \in \F_p[X]_{< M}$. For any subset $S \subseteq D$ of size $s' \ge k_{\mathrm{RS}}$ and complement $E := D \setminus S$, $\lambda_y \Lambda_E(y) = \prod_{z \in S \setminus \{y\}} (y - z)^{-1}$ is the exact dual weight of $\RS[\F_p, S, k_{\mathrm{RS}}]$, where $\Lambda_E(X) := \prod_{z \in E}(X - z)$. Hence $w|_S \in \RS[\F_p, S, k_{\mathrm{RS}}]$ if and only if $\langle X^t \Lambda_E, \vec{s}(w) \rangle = 0$ for all $0 \le t < s' - k_{\mathrm{RS}}$.
 
-For every $i \in \{1, \dots, L_{\mathrm{2D}}\}$ and every $x \in E_i$, set $E'_i := E_i \setminus \{x\}$ (size $e$, agreement set $S'_i = D \setminus E'_i$ of size $A$). Since $(X - x)\Lambda_{E'_i}(X) = \Lambda_{E_i}(X)$ annihilates both $\vec{s}(u_0)$ and $\vec{s}(v)$ across all $r - 1$ shifts, the $r$-entry syndrome vectors $H_{\mathrm{syn}}(E'_i)\vec{s}(u_0) = a_0 (1, x, \dots, x^{r-1})^\top$ and $H_{\mathrm{syn}}(E'_i)\vec{s}(v) = b_0 (1, x, \dots, x^{r-1})^\top$ are identically collinear. Generically $a_0 \ne 0$, so $c_{i, x} := -b_0 / a_0 \in \F_p$ satisfies $H_{S'_i}(v + c_{i, x} u_0) = 0$ with $H_{S'_i} u_0 \ne 0$. For $p \gg L_{\mathrm{2D}}(e + 1)$ the $L_{\mathrm{2D}}(e + 1)$ ratios $c_{i, x}$ are generically distinct, giving $B_p^{\mathrm{non\text{-}CA}}(v, u_0) \ge L_{\mathrm{2D}}(e + 1)$.
+\emph{Part~(1)(a) (Universal $L = 1$ lower bound):} Fix $S_1 \subset D$ of size $A - 1 = k_{\mathrm{RS}} + r - 1 \ge k_{\mathrm{RS}}$ and $E_1 := D \setminus S_1$ ($|E_1| = e + 1$). Consider all $(p - 1)^{e + 1}$ words $u_0 \in \F_p^N$ satisfying $u_0|_{S_1} = 0$ and $a := u_0|_{E_1} \in (\F_p^*)^{e + 1}$. Take any $S \in \binom{D}{A}$ and write $T := S \cap S_1$ ($t := |T|$) and $U := S \cap E_1$ ($u := |U| = A - t \ge 1$, since $|S_1| = A - 1 < A$).
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $t \ge k_{\mathrm{RS}}$, any $f \in \F_p[X]_{< k_{\mathrm{RS}}}$ agreeing with $u_0$ on $S$ vanishes on $T$, forcing $f \equiv 0$, which contradicts $u_0(x) = a_x \ne 0$ for $x \in U$. Thus \emph{no} $a \in (\F_p^*)^{e + 1}$ satisfies $H_S u_0 = 0$.
+  \item If $t \le k_{\mathrm{RS}} - 1$ (so $S \in \mathcal{F}$), then $u = (k_{\mathrm{RS}} - t) + r \ge r + 1$; in particular, $e + 1 \ge u \ge r + 1$, so $\mathcal{F} = \emptyset$ whenever $e < r$ (and $e + 1 - r \ge 1$ whenever $\mathcal{F} \ne \emptyset$). Any $f \in \F_p[X]_{< k_{\mathrm{RS}}}$ agreeing with $u_0$ on $S$ lies in $W_T := \{f \in \F_p[X]_{< k_{\mathrm{RS}}} : f|_T = 0\}$ ($|W_T| = p^{k_{\mathrm{RS}} - t}$) and uniquely determines $a|_U = f|_U$, leaving at most $(p - 1)^{e + 1 - u}$ choices on $E_1 \setminus U$. Hence at most $p^{k_{\mathrm{RS}} - t} (p - 1)^{e + 1 - u} \le p^{k_{\mathrm{RS}} - t + e + 1 - (k_{\mathrm{RS}} - t + r)} = p^{e + 1 - r}$ vectors $a \in (\F_p^*)^{e + 1}$ satisfy $H_S u_0 = 0$.
+\end{itemize}
+Whenever $e < r$ (so $\mathcal{F} = \emptyset$) or $(p - 1)^{e + 1} > |\mathcal{F}| \cdot p^{e + 1 - r}$, there exists $a \in (\F_p^*)^{e + 1}$ whose word $u_0$ satisfies $H_S u_0 \ne 0$ for \emph{every} $S \in \binom{D}{A}$. Since $e + 1 \le N - 1 < p$, choose any $e + 1$ pairwise distinct elements $\{c_x : x \in E_1\} \subset \F_p$ and define $v \in \F_p^N$ by $v|_{S_1} := 0$ and $v(x) := -c_x a_x$ for $x \in E_1$. Then $(v, u_0)$ is strictly non-CA at threshold $A$ (no $S \in \binom{D}{A}$ satisfies $H_S u_0 = 0$), while for every $x \in E_1$ the set $S'_x := S_1 \cup \{x\} \in \binom{D}{A}$ satisfies $H_{S'_x} u_0 \ne 0$ and $(v + c_x u_0)|_{S'_x} \equiv 0$, hence $H_{S'_x}(v + c_x u_0) = 0$. Because the $e + 1$ elements $c_x$ are explicitly pairwise distinct, $B_p^{\mathrm{non\text{-}CA}}(v, u_0) \ge e + 1$.
 
-\emph{Part~(2) (Unconditional factor-$m$ line-slicing):} Fix any $\alpha \in \F_{p^m}^*$ and partition $\F_{p^m}$ into $p^{m-1}$ parallel $\F_p$-lines $L_{z_0} = \{z_0 + c \alpha : c \in \F_p\}$. Pick an $\F_p$-basis of $\F_{p^m}$ and expand $(u_0 + z_0 u_1)_b, (\alpha u_1)_b \in \F_p^N$ ($0 \le b < m$). If $z = z_0 + c \alpha \in L_{z_0}$ is bad with witness $S$, then $H_S(\alpha u_1) \ne 0$ (otherwise $H_S u_1 = 0$ and $H_S u_0 = 0$, giving CA), so there exists at least one coordinate $b$ with $H_S(\alpha u_1)_b \ne 0$ and $H_S((u_0 + z_0 u_1)_b + c (\alpha u_1)_b) = 0$. Hence $|Z_{\mathrm{bad}} \cap L_{z_0}| \le \sum_{b=0}^{m-1} B_p^{\mathrm{non\text{-}CA}}((u_0 + z_0 u_1)_b, (\alpha u_1)_b) \le m B_p^{\max}$. Averaging over all $p^{m-1}$ lines gives $\varepsilon_{\mathrm{full}} \le m \cdot B_p^{\max} / p = m \cdot \varepsilon_{\F_p}$.
+\emph{Part~(1)(c) (General multi-set Sylvester criterion):} By the duality identity above, $W^\perp = \{\vec{s}(w) \in \F_p^M : w|_{S_i} \in \RS[\F_p, S_i, k_{\mathrm{RS}}] \text{ for all } 1 \le i \le L\}$. For any $w \in \F_p^N$ with $\vec{s}(w) \in W^\perp$ and each $i$, let $f_{w, i} \in \F_p[X]_{< k_{\mathrm{RS}}}$ be the unique polynomial agreeing with $w$ on $S_i$ (unique since $|S_i| = A - 1 \ge k_{\mathrm{RS}}$). For every $x \in E_i$, $\deg \Lambda_{E_i \setminus \{x\}} = e = M - r < M$, and since $\langle \Lambda_{E_i \setminus \{x\}}, \vec{s}(f_{w, i}) \rangle = 0$ and $w - f_{w, i}$ vanishes on $S_i$, only $y = x$ survives in the sum:
+\[
+  \phi_{i, x}(\vec{s}(w)) \;:=\; \langle \Lambda_{E_i \setminus \{x\}}, \vec{s}(w) \rangle
+  \;=\; \lambda_x \Lambda_{E_i \setminus \{x\}}(x) \cdot \bigl(w(x) - f_{w, i}(x)\bigr),
+\]
+where $\lambda_x \Lambda_{E_i \setminus \{x\}}(x) \in \F_p^*$ is a fixed nonzero constant. Sample $(\vec{s}_0, \vec{s}_1) \in W^\perp \times W^\perp$ uniformly at random and bound the three bad events via linear hyperplane counting:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{CA on some $S \in \binom{D}{A}$:} By~(iii), at least one parity-check polynomial $q_S \in \{X^t \Lambda_{D \setminus S} : 0 \le t < r\}$ lies outside $W$, so $\vec{s} \mapsto \langle q_S, \vec{s} \rangle$ is a nonzero linear functional on $W^\perp$. Thus $\Pr[H_S \vec{s}_0 = 0 \text{ and } H_S \vec{s}_1 = 0] \le 1/p^2$, giving $\le \binom{N}{A}/p^2$ over all $S \in \binom{D}{A}$.
+  \item \emph{Zero denominator $\phi_{i, x}(\vec{s}_0) = 0$:} By~(i), each $\phi_{i, x}|_{W^\perp}$ is a nonzero linear functional, so $\Pr[\phi_{i, x}(\vec{s}_0) = 0] = 1/p$, giving $\le T/p$ over all $T := L(e + 1)$ pairs $(i, x)$.
+  \item \emph{Colliding ratios $c_{i, x} = c_{j, y}$ for distinct $(i, x) \ne (j, y)$:} By~(ii), $\phi_{i, x}|_{W^\perp}$ and $\phi_{j, y}|_{W^\perp}$ are linearly independent. Conditioned on any $\vec{s}_0$ with $\phi_{i, x}(\vec{s}_0) \ne 0$ and $\phi_{j, y}(\vec{s}_0) \ne 0$, the linear functional $\vec{s}_1 \mapsto \phi_{i, x}(\vec{s}_0) \phi_{j, y}(\vec{s}_1) - \phi_{j, y}(\vec{s}_0) \phi_{i, x}(\vec{s}_1)$ on $W^\perp$ is nonzero, so it vanishes with probability exactly $1/p$ over $\vec{s}_1$. Summing over all $\binom{T}{2}$ pairs gives probability $\le \binom{T}{2}/p$.
+\end{enumerate}
+Since $\binom{N}{A}/p^2 + (T + \binom{T}{2})/p = \binom{N}{A}/p^2 + \binom{T + 1}{2}/p < 1$, there exists $(\vec{s}_0, \vec{s}_1) \in W^\perp \times W^\perp$ avoiding all three events. Lifting to $(u_0, v) \in \F_p^N \times \F_p^N$, event~(1) makes $(v, u_0)$ strictly non-CA; for each $(i, x)$, event~(2) gives $u_0(x) \ne f_{u_0, i}(x)$ (hence $H_{S_i \cup \{x\}} u_0 \ne 0$), while $c_{i, x} := -\phi_{i, x}(\vec{s}_1)/\phi_{i, x}(\vec{s}_0) = -(v(x) - f_{v, i}(x))/(u_0(x) - f_{u_0, i}(x))$ satisfies $H_{S_i \cup \{x\}}(v + c_{i, x} u_0) = 0$ via $f_{v, i} + c_{i, x} f_{u_0, i}$; and event~(3) ensures all $T = L(e + 1)$ values $c_{i, x}$ are pairwise distinct.
+
+\emph{Part~(1)(b) (Unconditional $L = 2$ bound for $k_{\mathrm{RS}} \ge 2, e \ge r$):} Choose $S_1, S_2 \in \binom{D}{A - 1}$ whose intersection $P := S_1 \cap S_2$ has minimum size $|P| = \max(0, 2(A - 1) - N)$. Since $k_{\mathrm{RS}} \ge 2$ and $2(A - 1) - N = k_{\mathrm{RS}} + r - e - 2 \le k_{\mathrm{RS}} - 2$ (as $e \ge r$), we have $|P| \le k_{\mathrm{RS}} - 2$, so $d_P := k_{\mathrm{RS}} - |P| \ge 2$. Set $U_0 := E_1 \cap E_2 = D \setminus (S_1 \cup S_2)$ and $K_2 := \{w \in \F_p^N : w|_{S_1} = 0 \text{ and } w|_{S_2} \in \RS[\F_p, S_2, k_{\mathrm{RS}}]\}$. Every $\vec{s} \in W^\perp$ lifts to a unique $w \in K_2$ (subtracting $f_{w, 1}|_D$ leaves $\vec{s}$ unchanged, and any $w \in K_2 \cap \RS[\F_p, D, k_{\mathrm{RS}}]$ vanishes on $S_1$ of size $\ge k_{\mathrm{RS}}$, forcing $w \equiv 0$), so $w \mapsto \vec{s}(w)$ is an $\F_p$-linear isomorphism $K_2 \xrightarrow{\sim} W^\perp$. Explicitly, writing $q(X) := \Lambda_P(X)$ ($\deg q = |P|$), every $w \in K_2$ is uniquely parameterized by $(h, a) \in \F_p[X]_{< d_P} \times \F_p^{U_0}$ via $w|_{S_1} = 0$, $w|_{S_2 \setminus S_1} = (q h)|_{S_2 \setminus S_1}$, and $w|_{U_0} = a$; thus $\dim(W^\perp) = d_P + |U_0| = e - r + 2 \ge 2$. We verify Conditions~(i), (ii), and~(iii) of Part~(1)(c) on $K_2$:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Conditions~(i) and~(ii):} Up to fixed nonzero scalars $\lambda_x \Lambda_{E_i \setminus \{x\}}(x)$, the $2(e + 1)$ functionals $\phi_{1, x}, \phi_{2, y}$ on $K_2$ are $q(x) h(x)$ ($x \in S_2 \setminus S_1$), $-q(y) h(y)$ ($y \in S_1 \setminus S_2$), and $a_z$ and $a_z - q(z) h(z)$ ($z \in U_0$). Since $q$ is nonzero outside $P$, none is identically zero, establishing~(i). Any two functionals from the first two groups correspond to distinct points $x_1 \ne x_2 \in S_1 \triangle S_2$ and are separated by the linear polynomial $h(X) = X - x_1 \in \F_p[X]_{< d_P}$ ($d_P \ge 2$). Any functional in the third group has a nonzero $a_z$-coordinate, separating it from the first two groups and from any $z' \ne z \in U_0$, while $a_z$ and $a_z - q(z) h(z)$ are separated by $(h, a) = (1, 0)$. This proves~(ii).
+  \item \emph{Condition~(iii):} Take any $S \in \binom{D}{A}$; we must find $w \in K_2$ with $w|_S \notin \RS[\F_p, S, k_{\mathrm{RS}}]$. If $S \cap U_0 \ne \emptyset$, picking $z \in S \cap U_0$ and setting $h = 0, a_z = 1, a_{z'} = 0$ ($z' \ne z$) gives a weight-$1$ spike on $S$, which cannot lie in $\RS[\F_p, S, k_{\mathrm{RS}}]$ since $|S \setminus \{z\}| = A - 1 \ge k_{\mathrm{RS}}$. Assume therefore $S \subseteq S_1 \cup S_2$; since $|S_1| = |S_2| = A - 1 < A$, both $T_1 := S \cap (S_1 \setminus S_2)$ and $T_2 := S \cap (S_2 \setminus S_1)$ are nonempty. If $|S \cap S_1| \ge k_{\mathrm{RS}}$, taking $h \equiv 1$ gives $w|_{S \cap S_1} = 0$ yet $w(x) = q(x) \ne 0$ for $x \in T_2$, so $w|_S \notin \RS[\F_p, S, k_{\mathrm{RS}}]$; symmetrically if $|S \cap S_2| \ge k_{\mathrm{RS}}$, $h \equiv 1$ gives $w|_{S \cap S_2} = q|_{S \cap S_2}$ yet $w(y) = 0 \ne q(y)$ for $y \in T_1$.
+
+  It remains to rule out the case where $|S \cap S_1| \le k_{\mathrm{RS}} - 1$, $|S \cap S_2| \le k_{\mathrm{RS}} - 1$, and yet every $w_h \in K_2$ ($h \in \F_p[X]_{< d_P}$) satisfies $w_h|_S = f_h|_S$ for some $f_h \in \F_p[X]_{< k_{\mathrm{RS}}}$. Write $T_P := S \cap P$ and $t_1 := |T_1|, t_2 := |T_2|, t_P := |T_P|$, so $t_1 + t_2 + t_P = A = k_{\mathrm{RS}} + r$, $t_1 = A - |S \cap S_2| \ge r + 1$, and $t_2 = A - |S \cap S_1| \ge r + 1$. Since $f_h$ vanishes on $T_1 \sqcup T_P$, $f_h = \Lambda_{T_1} \Lambda_{T_P} g_h$ with $\deg g_h < k_{\mathrm{RS}} - t_1 - t_P$. Equating $f_h = q h = \Lambda_{T_P} \Lambda_{P \setminus T_P} h$ on $T_2$ and canceling $\Lambda_{T_P}(x) \ne 0$ ($x \in T_2$) yields a polynomial $Q_h \in \F_p[X]$ such that
+  \[
+    \Lambda_{P \setminus T_P}(X) \, h(X) \;=\; \Lambda_{T_1}(X) \, g_h(X) - \Lambda_{T_2}(X) \, Q_h(X).
+  \]
+  Since $\deg(\Lambda_{T_1} g_h) < k_{\mathrm{RS}} - t_P$ and $\deg(\Lambda_{P \setminus T_P} h) < (|P| - t_P) + (k_{\mathrm{RS}} - |P|) = k_{\mathrm{RS}} - t_P$, we have $\deg Q_h < k_{\mathrm{RS}} - t_P - t_2 = t_1 - r$. Applying this to $h_j(X) = X^j$ ($0 \le j \le d_P - 1$) and forming $X(\text{eq}_j) - (\text{eq}_{j+1})$ yields $\Lambda_{T_1}(X g_{h_j} - g_{h_{j+1}}) = \Lambda_{T_2}(X Q_{h_j} - Q_{h_{j+1}})$. Because $\gcd(\Lambda_{T_1}, \Lambda_{T_2}) = 1$ and $\deg(X Q_{h_j} - Q_{h_{j+1}}) \le t_1 - r < t_1 = \deg \Lambda_{T_1}$ (as $r \ge 1$), we obtain $Q_{h_{j+1}} = X Q_{h_j}$ and $g_{h_{j+1}} = X g_{h_j}$ for all $0 \le j \le d_P - 2$, so $g_{h_{d_P - 1}} = X^{d_P - 1} g_{h_0}$ and $Q_{h_{d_P - 1}} = X^{d_P - 1} Q_{h_0}$. In $\Lambda_{P \setminus T_P} = \Lambda_{T_1} g_{h_0} - \Lambda_{T_2} Q_{h_0}$, coprimality of $\Lambda_{T_1}$ and $\Lambda_{T_2}$ with $\Lambda_{P \setminus T_P}$ (and $t_1, t_2 \ge 2$) forces $g_{h_0} \not\equiv 0$ and $Q_{h_0} \not\equiv 0$. Consequently,
+  \begin{align*}
+    d_P - 1 \;\le\; \deg g_{h_{d_P - 1}} \;\le\; k_{\mathrm{RS}} - t_1 - t_P - 1 &\;\Longrightarrow\; t_1 + t_P \;\le\; |P|, \\
+    d_P - 1 \;\le\; \deg Q_{h_{d_P - 1}} \;\le\; t_1 - r - 1 &\;\Longrightarrow\; t_2 + t_P \;=\; k_{\mathrm{RS}} + r - t_1 \;\le\; |P|.
+  \end{align*}
+  Adding gives $A + t_P = t_1 + t_2 + 2 t_P \le 2|P|$. Yet $T_1 \sqcup P \subseteq S_1$ and $T_2 \sqcup P \subseteq S_2$ give $t_1 + |P| \le A - 1$ and $t_2 + |P| \le A - 1$, whose sum is $(A - t_P) + 2|P| \le 2A - 2$, i.e.\ $2|P| \le A - 2 + t_P$. Thus $A + t_P \le 2|P| \le A - 2 + t_P$, contradiction ($0 \le -2$).
+\end{itemize}
+Applying Part~(1)(c) with $L = 2$ (noting $\binom{2(e + 1) + 1}{2} = (e + 1)(2e + 3)$) yields $B_p^{\mathrm{non\text{-}CA}}(v, u_0) \ge 2(e + 1)$.
+
+\emph{Part~(2) (Unconditional factor-$m$ line-slicing):} Fix any $\alpha \in \F_{p^m}^*$ and partition $\F_{p^m}$ into $p^{m-1}$ parallel $\F_p$-lines $L_{z_0} = \{z_0 + c \alpha : c \in \F_p\}$. Pick an $\F_p$-basis of $\F_{p^m}$ and expand $(u_0 + z_0 u_1)_b, (\alpha u_1)_b \in \F_p^N$ ($0 \le b < m$). If $z = z_0 + c \alpha \in L_{z_0}$ is bad with witness $S$, then $H_S(\alpha u_1) \ne 0$ (otherwise $H_S u_1 = 0$ and $H_S u_0 = 0$, giving CA), so there exists at least one coordinate $b$ with $H_S(\alpha u_1)_b \ne 0$ and $H_S((u_0 + z_0 u_1)_b + c (\alpha u_1)_b) = 0$. Hence $|Z_{\mathrm{bad}} \cap L_{z_0}| \le \sum_{b=0}^{m-1} B_p^{\mathrm{non\text{-}CA}}((u_0 + z_0 u_1)_b, (\alpha u_1)_b) \le m B_p^{\max}$, where $B_p^{\max} := \max_{v, u_0 \in \F_p^N} B_p^{\mathrm{non\text{-}CA}}(v, u_0)$. Averaging over all $p^{m-1}$ lines gives $\varepsilon_{\mathrm{full}} \le m \cdot B_p^{\max} / p = m \cdot \varepsilon_{\F_p}$.
+
+\emph{Part~(3) (Explicit Case-3 counterexample):} Over $\F_{109^2} = \F_{109}[t]/(t^2 - 2)$ on $H_9 = \langle 16 \rangle \subset \F_{109}^*$ ($k_{\mathrm{RS}} = 4, A = 6, r = 2$), imposing $H_{S_i}(u_0 + z_i u_1) = 0$ on four subsets $S_i \in \binom{H_9}{6}$ at four non-base challenges $z_i \in \F_{109^2} \setminus \F_{109}$ yields an $8 \times 18$ homogeneous linear system over $\F_{109^2}$ with a $10$-dimensional solution space. Exact exhaustive evaluation over all $\binom{9}{6} = 84$ subsets verifies explicit non-CA solutions $(u_0, u_1)$ with $|Z_{\mathrm{bad}}(u_0, u_1)| = 4$, all four decoupled 1D base-field projections satisfying $B_{109}^{\mathrm{non\text{-}CA}} = 0$, and coupled 2D affine-slice sets $|X_0| = 72, |X_1| = 84$ (so $|X_0||X_1|/109^2 = 0.5090 \le 84^2/109^2 = 0.5939$, exceeded by $7.86\times$, and at least $6.74\times$ whenever every $2 \times 2$ subset block is nonsingular).
 \end{proof}
+
+\begin{remark}[Exact maximum at $N = 6, k_{\mathrm{RS}} = 1, r = 2$ and why naive multi-set generic distinctness fails]
+\label{rem:n6-obstruction}
+For $N = 6, k_{\mathrm{RS}} = 1, r = 2$ ($M = 5, A = 3, e = 3$), codewords are constant functions, so any pair $(v, u_0) \in K^6 \times K^6$ defines a multiset of six points $P_j = (u_0(j), v(j)) \in K^2$. Non-CA at $A = 3$ forbids any point of multiplicity $\ge 3$, and $B_K^{\mathrm{non\text{-}CA}}(v, u_0)$ counts distinct non-vertical lines containing at least $3$ indices (with multiplicity). Let $m_2 \in \{0, 1, 2, 3\}$ be the number of multiplicity-$2$ points:
+(i)~if $m_2 = 0$, each of the $6$ distinct points lies on at most $\lfloor 5/2 \rfloor = 2$ three-rich lines, so double-counting gives $\le \lfloor 12/3 \rfloor = 4$ lines;
+(ii)~if $m_2 = 1$ (one double point $Q$ and $4$ simple points), at most $4$ lines pass through $Q$ and at most $1$ line contains $\ge 3$ simple points, giving $\le 5$ lines;
+(iii)~if $m_2 = 2$ ($4$ distinct points in total), at most $\binom{4}{2} - 1 = 5$ lines have weight $\ge 3$ (the line through the two simple points alone has weight $2$); and
+(iv)~if $m_2 = 3$ ($3$ distinct points), at most $\binom{3}{2} = 3$ lines exist.
+Thus $B_K^{\mathrm{non\text{-}CA}}(v, u_0) \le 5$ over \emph{every} field $K$, attained by $u_0 = (0, 0, a_1, a_2, a_3, a_4), v = (0, 0, 1, 1, 1, 1)$ ($a_i \in K^*$ pairwise distinct) whenever $|K| \ge 6$ (compared with Part~(1)(a)'s bound $e + 1 = 4$). Likewise, whenever $e = 1$ and $r \ge 2$ (e.g.\ $N = 6, k_{\mathrm{RS}} = 2, r = 3$), suppose three distinct challenges $c_1, c_2, c_3$ had witnesses $S_i = D \setminus \{x_i\}$ with $H_{S_i} u_0 \ne 0$ and $H_{S_i}(v + c_i u_0) = 0$. The missing points $x_1, x_2, x_3$ must be pairwise distinct (otherwise $S_i = S_j$ forces $(c_i - c_j) H_{S_i} u_0 = 0$). On $S_1 \cap S_2$ (size $N - 2 \ge k_{\mathrm{RS}}$), subtracting yields unique $g_u, g_v \in K[X]_{< k_{\mathrm{RS}}}$ agreeing with $(u_0, v)$. Because $|S_1 \cap S_2 \cap S_3| = N - 3 = k_{\mathrm{RS}} + r - 2 \ge k_{\mathrm{RS}}$, the codewords for $c_1$ and $c_3$ equal $g_v + c_1 g_u$ and $g_v + c_3 g_u$; evaluating both at $x_2 \in S_1 \cap S_3$ and subtracting forces $(u_0(x_2), v(x_2)) = (g_u(x_2), g_v(x_2))$, giving CA on $S_1$. Thus $B_K^{\mathrm{non\text{-}CA}}(v, u_0) \le 2 = e + 1 < 4 = 2(e + 1)$ over every field, showing both sharpness of $e \ge r$ in Part~(1)(b) and exact tightness of Part~(1)(a).
+
+This also pinpoints why a naive multi-set Sylvester argument claiming $L_{\mathrm{2D}}(e + 1)$ ($\lfloor (M - 2)/(r - 1) \rfloor (e + 1) = 12$ at $N = 6, k_{\mathrm{RS}} = 1, r = 2$) fails at the generic-distinctness step: whenever two subsets $S_i, S_j \in \binom{D}{A - 1}$ satisfy $|S_i \cap S_j| = k_{\mathrm{RS}} - 1$ (unavoidable for all $L \ge 2$ when $k_{\mathrm{RS}} = 1$ or $e < r$), the difference $f_{w, j} - f_{w, i}$ is proportional to $\Lambda_{S_i \cap S_j}$ on all of $W^\perp$, collapsing all $2r$ functionals $\{\phi_{i, x} : x \in S_j \setminus S_i\} \cup \{\phi_{j, y} : y \in S_i \setminus S_j\}$ to a single projective class modulo $W$ (violating Condition~(ii) of Theorem~\ref{thm:descent-limits}(1)(c)). Even when $|S_i \cap S_j| \le k_{\mathrm{RS}} - 2$ for every pair, higher-order syzygies among $L \ge 3$ sets can still induce collisions (e.g.\ at $N = 9, k_{\mathrm{RS}} = 4, r = 2$ for $L = 3$). Explicitly verifying Conditions~(i) to~(iii) of Part~(1)(c) resolves this gap completely and exhaustively certifies $L = 3$ ($B = 18$ across all $4{,}368$ subsets) and $L = 6$ ($B = 42$ across all $8{,}008$ subsets) on literal KoalaBear $H_{16}$ in Table~\ref{tab:app-bp}.
+\end{remark}
 
 Table~\ref{tab:app-bp} summarizes our exact finite-field verification of Theorems~\ref{thm:round0} to~\ref{thm:descent-limits} across prime fields up to literal KoalaBear ($p = 2{,}130{,}706{,}433$).
 
 \begin{table}[htbp]
 \centering
-\caption{Exact finite-field verification of base-field descent, Round-1 malicious-prover FRI, Round-2 \code{Ext6} stratification, universal $B_p^{\mathrm{non\text{-}CA}}$ lower bounds, and Case-3 counterexamples.}
+\caption{Exact finite-field verification of base-field descent, Round-1 malicious-prover FRI, Round-2 \code{Ext6} stratification, universal $B_p^{\mathrm{non\text{-}CA}}$ lower bounds, multi-set Sylvester certificates, and Case-3 counterexamples.}
 \label{tab:app-bp}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -1138,11 +1201,13 @@ Malicious FRI break (Thm.~\ref{thm:malicious-fri}) & $\F_{13^4}$, $H_{12} \to H_
 Free sibling-$U_1$ check (Thm.~\ref{thm:malicious-fri}) & $\F_{13^4}$, $H_{12} \to H_3$ & Full malicious & $0 / (60 \times 28{,}561)$ & Exact zero violations; tight witness $|T_1|/6 = 3/6 \le 7/12$. \\
 Round-2 \code{Ext6} wall (Thm.~\ref{thm:malicious-fri}) & $\F_{5^6}$, $\F_{7^6}$ & $k = 4, m = 6$ & $\{2, 3, 4\}$ exact & $\{4: p-1,\; 3: p^3-p,\; 2: p^6-p^3\}$; $r=2$ hits generic $z^*=t^3$. \\
 \midrule
-$B_p^{\mathrm{non\text{-}CA}}$ scaling & $H_{16}$, $p = 37..2.13\mathrm{e}9$ & $\alpha = 0.6875$ & $18..21$ (flat in $p$) & Matches $L_{\mathrm{2D}}(e + 1) = 3 \cdot 6 = 18$; Sidon $E_+ / B^2 = 1.94$. \\
-$B_p^{\mathrm{non\text{-}CA}}$ scaling & $H_{32}$, KB $2.13\mathrm{e}9$ & $\alpha = 0.6563$ & $36$ & Exact match to $L_{\mathrm{2D}}(e + 1) = 3 \cdot 12 = 36$. \\
+Thm.~\ref{thm:descent-limits}(1)(a) sweep & $\F_{1009}$, $2 \le N \le 9$ & All $k, r \ge 1$ & $120/120$ pass & Explicit non-CA witnesses attain $B_p^{\mathrm{non\text{-}CA}} \ge e + 1$ on all $120$ triples. \\
+Thm.~\ref{thm:descent-limits}(1)(b) sweep & $\F_{10007}$, $4 \le N \le 10$ & $k \ge 2, e \ge r$ & $50/50$ pass & Explicit non-CA witnesses attain $B_p^{\mathrm{non\text{-}CA}} \ge 2(e + 1)$ ($70/70$ conds.\ up to $N = 11$). \\
+Remark~\ref{rem:n6-obstruction} tightness & $\F_7, \F_{11}, \F_{1009}$, $N=6$ & $k=1, r=2$ & $B = 5$ exact & Matches universal cap $\le 5$ ($L = 1$ gives $e + 1 = 4$). \\
+Thm.~\ref{thm:descent-limits}(1)(c) ($L=3, 6$) & KB $H_{16}$ ($2.13\mathrm{e}9$) & $\alpha = \frac{11}{16}, \frac{10}{16}$ & $B = 18, 42$ & Exhaustive Conds.~(i) to~(iii) over all $4{,}368$ and $8{,}008$ subsets on literal KB. \\
 $B_p^{\mathrm{non\text{-}CA}}$ boundary & $H_{16}$, KB $2.13\mathrm{e}9$ & $\alpha = 0.6250$ & $213$ ($13.3 N$) & $2$-pole $(A-1)$-list amplifies $5\times$ over $D_{\mathrm{rand}}$ ($44$). \\
 Case-3 line slicing & $\F_{17^2}$, $H_8$ & $r = 2$ & $\max = 2$ & Verified $\le 2 B_{17}^{\max} = 14$ on every line. \\
-Case-3 counterex.\ 1 & $\F_{109^2}$, $H_9$ & $A = 6, r = 2$ & $|Z_{\mathrm{bad}}| = 4$ & All 4 1D $B_{109} = 0$; $6.74\times$ above 2D product $|X_0||X_1|/q^2$. \\
+Case-3 counterex.\ 1 & $\F_{109^2}$, $H_9$ & $A = 6, r = 2$ & $|Z_{\mathrm{bad}}| = 4$ & All 4 1D $B_{109} = 0$; $7.86\times$ above $|X_0||X_1|/q^2$ ($\ge 6.74\times$ generic). \\
 Case-3 counterex.\ 2 & $\F_{7^3}$, $N=7, k=3$ & $A = 5, r = 2$ & $|X_b|/q \approx 0.34$ & $r = 2 < m = 3$ forces $\F_7$-line saturation per set $S$. \\
 \bottomrule
 \end{tabularx}
@@ -1309,7 +1374,7 @@ G.~Arnon, A.~Chiesa, G.~Fenzi, and E.~Yogev.
 \bibitem{ACFY25}
 G.~Arnon, A.~Chiesa, G.~Fenzi, and E.~Yogev.
 \newblock WHIR: Reed-Solomon proximity testing with super-fast verification.
-\newblock IACR Cryptology ePrint Archive, Report 2024/1586, 2024/2025.
+\newblock In \emph{Proc.\ EUROCRYPT 2025}, LNCS (IACR Cryptology ePrint Archive, Report 2024/1586), 2025.
 
 \bibitem{BBHR18}
 E.~Ben-Sasson, I.~Bentov, Y.~Horesh, and M.~Riabzev.
@@ -1327,8 +1392,8 @@ E.~Ben-Sasson, D.~Carmon, U.~Hab\"ock, S.~Kopparty, and S.~Saraf.
 \newblock IACR Cryptology ePrint Archive, Report 2025/2055 (ECCC TR25-169), 2025.
 
 \bibitem{BCPZZ26}
-J.~Brakensiek, Y.~Chen, A.~Putterman, Z.~Zhang, and Z.~Zheng.
-\newblock Deterministic list decoding of Reed-Solomon codes up to capacity.
+J.~Brakensiek, Y.~Chen, A.~Putterman, Z.~Zhang, and K.~Z.~Zheng.
+\newblock Algorithmic list decoding of Reed-Solomon codes up to capacity.
 \newblock arXiv:2609.08005, September~2026.
 
 \bibitem{BGM23}
@@ -1344,7 +1409,7 @@ Y.~Chen and Z.~Zhang.
 \bibitem{DP24}
 B.~E.~Diamond and J.~Posen.
 \newblock Succinct arguments over towers of binary fields.
-\newblock In \emph{Proc.\ EUROCRYPT 2024}, LNCS, 2024.
+\newblock In \emph{Proc.\ EUROCRYPT 2025}, LNCS (IACR Cryptology ePrint Archive, Report 2023/1784), 2025.
 
 \bibitem{ProxPrize}
 Ethereum Foundation.
@@ -1352,8 +1417,8 @@ Ethereum Foundation.
 \newblock \url{https://github.com/proximity-prize/proximity-prize}, 2025/2026.
 
 \bibitem{GG25}
-Z.~Goyal and V.~Guruswami.
-\newblock Proximity gaps for folded Reed-Solomon and subspace-design codes up to capacity.
+R.~Goyal and V.~Guruswami.
+\newblock Optimal proximity gaps for subspace-design codes and (random) Reed-Solomon codes.
 \newblock ECCC TR25-166 (STOC~2026), 2025.
 
 \bibitem{GW13}
@@ -1363,8 +1428,8 @@ V.~Guruswami and C.~Wang.
 
 \bibitem{Hab24}
 U.~Hab\"ock.
-\newblock A summary on the FRI low degree test and mutual correlated agreement.
-\newblock IACR Cryptology ePrint Archive, Report 2024/1571, 2024.
+\newblock A note on mutual correlated agreement for Reed-Solomon codes.
+\newblock IACR Cryptology ePrint Archive, Report 2025/2110, 2025.
 
 \bibitem{ProximitySite}
 J.~Hertner.
@@ -1377,9 +1442,9 @@ J.~Hertner.
 \newblock Companion manuscript, December~2026.
 
 \bibitem{JLR26}
-F.~G.~Jeronimo, Z.~Liu, and S.~Rajpal.
-\newblock Optimal proximity gaps for folded Reed-Solomon codes.
-\newblock arXiv:2601.10047, January~2026.
+F.~G.~Jeronimo, L.~Liu, and P.~Rajpal.
+\newblock Optimal proximity gap for folded Reed-Solomon codes via subspace designs.
+\newblock arXiv:2601.10047 (withdrawn, subsumed by~\cite{GG25}), January~2026.
 
 \end{thebibliography}
 
